@@ -144,7 +144,7 @@
     virtual Status DeSerialize(Object*, const Slice& input) const = 0;
   };
   template<class Object>
-  using SerDeFactory = PluginFactory<const SerDeFunc<Object>*>;
+  using SerDeFactory = PluginFactory<std::shared_ptr<SerDeFunc<Object> > >;
 ```
 以及 PluginManipFunc：
 ```c++
