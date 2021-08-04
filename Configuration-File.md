@@ -12,7 +12,8 @@ DBOptions 和 CFOptions 中包含二级配置对象，有些二级对象还进�
 ```json
   {
     "http": {
-      "document_root": "/", "listening_ports": "8081"
+      "document_root": "/path/to/dbname",
+      "listening_ports": "8081"
     },
     "setenv": {
       "DictZipBlobStore_zipThreads" : 8
