@@ -13,7 +13,7 @@
 当年在 `TerarkDB` 中，我为了实现无缝集成 `TerarkZipTable`，避免用户修改代码，使用了一种非常 Hack 的方案：在 `DB::Open` 中拦截配置，如果发现了相关的环境变量，就启用 `TerarkZipTable`。
 这样就允许用户不用修改代码，只需要定义环境变量就能使用 `TerarkZipTable`。
 
-这种配置方式实现了 TerarkDB 的预期目标，但只是一个简陋的补丁！
+这种配置方式实现了 TerarkDB 当时的预期目标，但只是一个简陋的补丁！
 
 作为一个完备的、系统化的解决方案，我们(ToplingDB)期望的插件化，仍以 `TableFactory` 为例，应该让用户可以这样定义 `TableFactory`：
 ```c++
