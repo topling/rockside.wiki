@@ -96,7 +96,7 @@ for i in $nodeset; do
         TerarkZipTable_localTempDir=/dev/shm \
         TerarkZipTable_warmupLevel=kValue \
         numactl --cpunodebind=$i -- $dbg ./dcompact_worker.exe \
-	-D listening_ports=$((8080+i)) -D document_root=/ &
+	-D listening_ports=$((8080+i)) &
 done
 wait
 ```
