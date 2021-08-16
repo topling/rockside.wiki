@@ -39,8 +39,8 @@
         "http_max_retry": 999,
         "http_timeout": 30,
         "http_workers": [
-          "http://active-host:8080/dcompact",
-          "//http://commented-host:8080/dcompact",
+          "http://active-host:8080",
+          "//http://commented-host:8080",
           "//end_http_workers"
         ],
         "dcompact_min_level": 2
