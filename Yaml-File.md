@@ -13,4 +13,5 @@ class SidePluginRepo {
 };
 ```
 [YAML 入门教程](https://www.runoob.com/w3cnote/yaml-intro.html)
+
 [阮一峰 的 Yaml 教程](http://www.ruanyifeng.com/blog/2016/07/yaml.html)
