@@ -1,0 +1,16 @@
+# 概述
+Yaml 通常被认为是 json 的一个超集，相比 json，Yaml 更适合做配置文件。
+
+# Yaml in ToplingDB
+```c++
+class SidePluginRepo {
+ public:
+  // ...
+  Status ImportAutoFile(const Slice& fname); // 根据后缀名自动调用 Json(.json,.js) 或 Yaml(.yaml,.yml)
+  Status ImportJsonFile(const Slice& fname);
+  Status ImportYamlFile(const Slice& fname);
+  // ...
+};
+```
+[YAML 入门教程](https://www.runoob.com/w3cnote/yaml-intro.html)
+[阮一峰 的 Yaml 教程](http://www.ruanyifeng.com/blog/2016/07/yaml.html)
