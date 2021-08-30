@@ -41,7 +41,7 @@
         "http_workers": [
           "http://active-host:8080",
           { "url": "http://worker.for.submit.compact.job",
-            "base_url": "http://worker.for.control.compact.job",
+            "base_url": "http://worker.for.probe.and.shutdown.compact.job",
             "web_url": "https://web.page.proxy"
           },
           "//http://commented-host:8080",
@@ -68,6 +68,18 @@ etcd   | etcd 的连接选项，默认无认证，需要认证的话，有两种
 `http_timeout` | http 连接的超时时间，一般情况下，超时即意味着出错
 `http_workers` | 多个 http url, 以 `//` 开头的会被跳过，相当于是被注释掉了<br/> 末尾的 `//end_http_workers` 是为了 `start_workers.sh` 脚本服务的，不能删除
 `dcompact_min_level` | 只有在 Compact Output Level 大于等于该值时，才使用分布式 compact，小于该值时使用本地 compact
+
+### 1.1 http_workers
+在内网环境下，每个 worker 可以简单地配置为一个字符串，表示 worker 的 http url。
+
+在公网（例如云计算）环境下，worker 隐藏在反向代理/负载均衡后面，为此增加了几个配置字段：
+
+字段名| 说明
+------|------
+url | 提交 compact job
+base_url | probe 查询 compact job 或 shutdown 指定 compact job
+web_url | 在浏览器中通过 stat 查看状态，以及查看 log 文件
+
 
 ## 2. dcompact worker
 
