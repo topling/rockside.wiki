@@ -69,7 +69,7 @@ etcd   | etcd 的连接选项，默认无认证，需要认证的话，有两种
 `http_workers` | 多个 http url, 以 `//` 开头的会被跳过，相当于是被注释掉了<br/> 末尾的 `//end_http_workers` 是为了 `start_workers.sh` 脚本服务的，不能删除
 `dcompact_min_level` | 只有在 Compact Output Level 大于等于该值时，才使用分布式 compact，小于该值时使用本地 compact
 
-### 1.1 http_workers
+### 1.1. http_workers
 在内网环境下，每个 worker 可以简单地配置为一个字符串，表示 worker 的 http url。
 
 在公网（例如云计算）环境下，worker 隐藏在反向代理/负载均衡后面，为此增加了几个配置字段：
