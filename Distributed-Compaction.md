@@ -40,6 +40,10 @@
         "http_timeout": 30,
         "http_workers": [
           "http://active-host:8080",
+          { "url": "http://worker.for.submit.compact.job",
+            "base_url": "http://worker.for.control.compact.job",
+            "web_url": "https://web.page.proxy"
+          },
           "//http://commented-host:8080",
           "//end_http_workers"
         ],
