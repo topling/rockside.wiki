@@ -16,7 +16,7 @@
 展示名为 dbname 的 db 信息，例如 CFOptions, DBOptions, CFProps, 版本、编译选项等信息。
 
 可以通过该 url 发起手动 compact，方法是在 url 上增加参数 `compact=cfname`，就会对 cfname 发起一个全量的手动 compact。
-> 通过 url 执行 compact 默认是禁止的，需要在 conf 文件中启用才可以<br/>
+> 通过 url 执行 compact 默认是禁止的，需要在 conf 文件中启用才可以：<br/>
 > 将 permissions.web_compact 设为 true
 
 ## 3. CFProps cfname properties ${dbname/cfname}
