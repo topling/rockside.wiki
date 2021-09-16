@@ -212,6 +212,7 @@ DispatchTable 保持一致。
 ### 几个实际的 json 配置
 1. [etcd_dcompaction.json](https://github.com/rockeet/terark-zip-rocksdb-pub/blob/master/etcd_dcompact.json)
 2. [lcompact_sample.json](https://github.com/rockeet/terark-zip-rocksdb-pub/blob/master/lcompact_sample.json)
+3. [topling-pika.json](https://github.com/rockeet/pika/blob/topling-spec/conf/topling-pika.json) 这个是最真实的用例
 ## 完全参考手册
 TODO:
 
