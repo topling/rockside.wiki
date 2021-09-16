@@ -206,7 +206,8 @@ DispatchTable 保持一致。
 > 目前，CFOptions.compression_per_level 这个问题，我们已经通过修改代码解决了，不再需要“兼容缺陷”了<br/>
 > 通过巧妙的设计，我们修复这个问题引入的代码改动非常小
 
-以此为例，在类似的工程实践中，除非别无选择，我们总应该使用“兼容缺陷”的方法来解决问题。
+以此为例，在类似的工程实践中，对于某个不太严重的缺陷，如果代码修改量太大，我们应该“兼容缺陷”。当然，如果可以用较小
+的修改该解决问题那最好不过了。
 
 ### 几个实际的 json 配置
 1. [etcd_dcompaction.json](https://github.com/rockeet/terark-zip-rocksdb-pub/blob/master/etcd_dcompact.json)
