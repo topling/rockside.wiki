@@ -190,11 +190,18 @@ readers 用来定义 `class_name` 到 varname 的映射，因为在内部实现�
 在这个 DispatherTable 定义中，L0\~L2 使用 terark-fast，L3\~L6 使用 terark-zip。
 
 ### 兼容缺陷
-在 Key Range 不重叠时，RocksDB 允许将 SST 文件从上层 Trivially Move 到下层，但是有个前提，这个上层和下层的压缩算法必须完全相同。这在 RocksDB 中，是通过 `CFOptions.compression_per_level` 数组来判断的，我们在 DispatchTable 中进行的派发，它这里是看不到的！所以，为了兼容它这个设计上的缺陷，我们需要恰当地设置 `CFOptions.compression_per_level`，来愚弄 RocksDB 的 Trivial Move ，让它按照我们的期望工作。
+```c++
+在 Key Range 不重叠时，RocksDB 允许将 SST 文件从上层 Trivially Move 到下层，但是有个前提，这个上层和下层的压缩算法必须完全相同。这在 RocksDB 中，是通过
+`CFOptions.compression_per_level` 数组来判断的，我们在 DispatchTable 中进行的派发，它这里是看不到的！所以，为了兼容它这个设计上的缺陷，我们需要恰当地设置
+`CFOptions.compression_per_level`，来愚弄 RocksDB 的 Trivial Move ，让它按照我们的期望工作。
 
 在这个 json 示例中，我们将 L0\~L2 设为 kNoCompression, 余下的设为 kZlibCompression，层与层之间的“**区别**”与 DispatchTable 保持一致。
 
-按照正统的解决方案，我们应该是通过修复 RocksDB 这个缺陷，来彻底解决问题，但是，一方面，这会破坏当前已经使用了 `CFOptions.compression_per_level` 的代码，另一方面，RocksDB 是我们的上游，我们要定期 Merge 上游代码，这种修改会加大我们 Merge 代码的成本。
+按照正统的解决方案，我们应该是通过修复 RocksDB 这个缺陷，来彻底解决问题，但是，一方面，这会破坏当前已经使用了 `CFOptions.compression_per_level` 的代码，
+另一方面，RocksDB 是我们的上游，我们要定期 Merge 上游代码，这种修改会加大我们 Merge 代码的成本。
+```
+> 目前，CFOptions.compression_per_level 这个问题，我们已经通过修改代码解决了，不再需要“兼容缺陷”了<br/>
+> 通过巧妙的设计，我们修复这个问题引入的代码改动非常小
 
 以此为例，在类似的工程实践中，除非别无选择，我们总应该使用“兼容缺陷”的方法来解决问题。
 
