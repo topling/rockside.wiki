@@ -142,7 +142,7 @@ std::string ToString(const json& dump_options, const SidePluginRepo&) const {
 
 * `html=1`：url 参数，表示将展示内容以表格的形式打印。
 
-关于更多 url 参数信息、HTML 展示信息，查看文档 [webview.md](https://github.com/rockeet/topling-doc/blob/master/json/webview.md)。
+关于更多 url 参数信息、HTML 展示信息，查看文档 [[WebView]]。
 
 现在，我们可以在浏览器中看到，我们以表格形式输出的内容了。
 
