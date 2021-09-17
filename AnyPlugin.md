@@ -20,7 +20,7 @@
 
 在这个示例中，我们新建一个 `HtmlShowExample.cc` 文件。
 
-加载我们会用到的头文件 `#include "utilities/json/json_plugin_factory.h"`。
+加载我们会用到的头文件 `#include "topling/side_plugin_factory.h"`。
 
 #### 2. 定义 AnyPlugin 的派生类
 
@@ -29,18 +29,18 @@ AnyPlugin 是一个纯抽象类，其中包括 Update 和 ToSring 两个函数�
 首先我们定义一个 AnyPlugin 的派生类 HtmlShowExample，并且实现其的两个纯虚函数如下：
 
 ```cpp
-#include "utilities/json/json_plugin_factory.h"
+#include "topling/side_plugin_factory.h"
 
-namespace topling {
+namespace rocksdb {
 using namespace ROCKSDB_NAMESPACE;
 
 class HtmlShowExample : public AnyPlugin {
 public:
-  void Update(const json&, const JsonPluginRepo&) {}
-  std::string ToString(const json& dump_options, const JsonPluginRepo&) const {}
+  void Update(const json&, const SidePluginRepo&) {}
+  std::string ToString(const json& dump_options, const SidePluginRepo&) const {}
 };
-  
-} // namespace topling
+
+} // namespace rocksdb
 ```
 
 **注意**
@@ -59,7 +59,7 @@ ToString 函数的返回值是 std::string 类型，其返回的 string 字符�
 我们修改上面的 ToString 函数如下：
 
 ```cpp
-std::string ToString(const json& dump_options, const JsonPluginRepo&) const {
+std::string ToString(const json& dump_options, const SidePluginRepo&) const {
   return "This is an example of HTML show.";
 }
 ```
@@ -77,7 +77,7 @@ ROCKSDB_REG_DEFAULT_CONS(HtmlShowExample, AnyPlugin);
 ROCKSDB_REG_AnyPluginManip("HtmlShowExample");
 ```
 
-* `ROCKSDB_REG_DEFAULT_CONS(param1, param2, param3)`: 此宏适用于没有用到 `(const json&, const JsonPluginRepo&)` 构造参数的派生类。
+* `ROCKSDB_REG_DEFAULT_CONS(param1, param2, param3)`: 此宏适用于没有用到 `(const json&, const SidePluginRepo&)` 构造参数的派生类。
     * `param1`: 即将在 json 中写入的插件注册名字，string 类型，需要加双引号。
     * `param2`: 即将在 json 中写入的插件注册类名。
     * `param3`: 填入父类，这里是 AnyPlugin。
@@ -126,7 +126,7 @@ ROCKSDB_REG_AnyPluginManip("HtmlShowExample");
 修改我们之前的 ToString 函数代码，其他部分保持不变。
 
 ```cpp
-std::string ToString(const json& dump_options, const JsonPluginRepo&) const {
+std::string ToString(const json& dump_options, const SidePluginRepo&) const {
   json js;
   js["key1"] = "This is an example of HTML show 1.";
   js["key2"] = 2;
