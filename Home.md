@@ -91,7 +91,7 @@
       return get_reg_map()[clazz](params); // 省略错误检查
     }
     struct AutoReg {
-    AutoReg(const std::string& clazz, Product*(*fn)(const std::string&))
+        AutoReg(const std::string& clazz, Product*(*fn)(const std::string&))
         { get_reg_map()[clazz] = fn; }
     };
   };
