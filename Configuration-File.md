@@ -16,7 +16,15 @@ DBOptions 和 CFOptions 中包含二级配置对象，有些二级对象还进�
       "listening_ports": "8081"
     },
     "setenv": {
-      "DictZipBlobStore_zipThreads" : 8
+      "DictZipBlobStore_zipThreads": 8,
+      "StrSimpleEnvNameNotOverwrite": "StringValue",
+      "IntSimpleEnvNameNotOverwrite": 16384,
+      "OverwriteThisEnv": { "overwrite": true,
+        "value": "overwrite is default to false, can be manually set to true"
+      }
+    },
+    "permissions": {
+      "web_compact": true
     },
     "Cache": {
       "lru-cache-4G": {
@@ -124,6 +132,8 @@ DBOptions 和 CFOptions 中包含二级配置对象，有些二级对象还进�
    }
 ```
 setenv 的每个子对象定义一个环境变量。
+#### permissions
+permissions 的每个子对象定义一个权限。
 #### databases
 可以在 databases 之下定义多个 database 对象，database 对象分为两大类：
 1. 只包含默认 ColumnFamily 的 DB
