@@ -37,7 +37,7 @@ template<class Enum>
 std::string enum_str_all_names();
 ```
 
-3.2 举例说明：
+## 3.2 举例说明：
 ```c++
 #include <terark/util/enum.hpp>
 // 在 namespace 中调用该宏，不能在 class/struct 内调用
@@ -127,7 +127,7 @@ EnumValueInit() - EnumName = SomeValue
 
 最后，因为 s_value 的元素类型是 Enum，就会调用 operator Enum  把保存的 val 返回去。这个表达式相当于只是在 EnumName = SomeValue 前面增加了一些东西，实现中可以直接使用预定义的 TERARK_PP_PREPEND 宏作为 TERARK_PP_MAP 的 map 函数，其 ctx 就是 prepend 的前缀，即前述的 EnumValueInit() -  （注意后面的 - ）。
 
-5.6 预处理 & C++:
+## 5.6 预处理 & C++:
 宏展开仅提供最基本的反射信息，使用模板实现一些包装函数，包装宏展开的反射信息。
 
 使用 inline 函数包装 s_names 与 s_values，有两个理由：
@@ -140,5 +140,5 @@ enum_rep_type 用来推导 RepType，目前仅用于生成 printf 的 格式化�
 
 当 enum 定义在 class/struct 之内时，宏展开中的 `inline` 就变成了 `friend`，这是必要的，否则相关的函数就会变成 enum 外围的那个 class/struct 的成员函数了。
 
-6. 注意事项
+# 6. 注意事项
 如示例代码中的 `Value2 = (SomeTemplate<1,2>::value)` ，其中的圆括号是必要的，因为预处理器不知道 template 的括号 `<>` ，不加圆括号会导致宏展开错误，这是混用宏与模板时的一个基本原则。
