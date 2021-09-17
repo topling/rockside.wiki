@@ -1,9 +1,11 @@
 # ToplingDB 配置系统
 ## 概要
-ToplingDB 配置系统采用 json 格式定义配置项，将 ToplingDB/RocksDB 的所有元对象均纳入次配置系统。总体而言，ToplingDB 配置系统实现了以下目标：
+ToplingDB 配置系统采用 json/yaml 格式定义配置项，将 ToplingDB/RocksDB 的所有元对象均纳入次配置系统。总体而言，ToplingDB 配置系统实现了以下目标：
 1. ToplingDB/RocksDB 的所有配置需求
 2. 无缝插件化：用户代码无需修改，即可插入第三方模块（例如 TerarkZipTable）
 3. 可视化：通过 Http Web Service 展示引擎内部状态（相关文档）
+4. 简化多语言 Binding （只需要 bind conf 对象即可）
+
 ## 入门介绍
 ToplingDB/RocksDB 的根配置对象是 DBOptions 和 ColumnFamilyOptions，额外的 Options 对象是 DBOptions 和 ColumnFamilyOptions(简称 CFOptions) 的结合体（从后两者继承而来）。
 
@@ -126,12 +128,12 @@ DBOptions 和 CFOptions 中包含二级配置对象，有些二级对象还进�
     },
     "open": "db_mcf"
   }
-``` 
+```
 ### 特殊对象
 #### http
 在这个示例中，第一个 json 子对象是：
 ```json
-  "http": { 
+  "http": {
      "document_root": "/", "listening_ports": "8081"
   }
 ```
