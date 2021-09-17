@@ -12,8 +12,6 @@
 7. 运行项目，即可在浏览器中看到我们展示的内容。
 8. 进阶：以表格的形式展示 json 文件。
 
-
-
 #### 1. 创建一个新的 .cc/.cpp/.cxx 文件
 
 在我们想的一个位置，新建一个 .cc/.cpp/.cxx 文件，用于编写我们的 HTML 展示插件。
@@ -32,8 +30,6 @@ AnyPlugin 是一个纯抽象类，其中包括 Update 和 ToSring 两个函数�
 #include "topling/side_plugin_factory.h"
 
 namespace rocksdb {
-using namespace ROCKSDB_NAMESPACE;
-
 class HtmlShowExample : public AnyPlugin {
 public:
   void Update(const json&, const SidePluginRepo&) {}
