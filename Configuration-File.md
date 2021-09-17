@@ -37,6 +37,15 @@ DBOptions 和 CFOptions 中包含二级配置对象，有些二级对象还进�
         }
       }
     },
+    "WriteBufferManager" : {
+      "wbm": {
+        "class": "Default",
+        "params": {
+          "//comment": "share mem budget with cache object ${lru-cache-4G}",
+          "buffer_size": "2048M", "cache": "${lru-cache-4G}"
+        }
+      }
+    },
     "Statistics": { "stat": "default" },
     "TableFactory": {
       "terark-fast": {
