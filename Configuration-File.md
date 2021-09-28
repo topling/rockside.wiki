@@ -50,14 +50,14 @@ DBOptions 和 CFOptions 中包含二级配置对象，有些二级对象还进�
     },
     "Statistics": { "stat": "default" },
     "TableFactory": {
-      "terark-fast": {
+      "topling_fast": {
         "class": "ToplingFastTable",
         "params": {
           "indexType": "MainPatricia",
           "keyPrefixLen": 0
         }
       },
-      "terark-zip": {
+      "topling_zip": {
         "class": "ToplingZipTable",
         "params": {
           "localTempDir": "/dev/shm/terark-tmp",
@@ -68,14 +68,14 @@ DBOptions 和 CFOptions 中包含二级配置对象，有些二级对象还进�
       "dispatch" : {
         "class": "DispatherTable",
         "params": {
-          "default": "terark-fast",
+          "default": "topling_fast",
           "readers": {
-            "ToplingFastTable": "terark-fast",
-            "ToplingZipTable": "terark-zip"
+            "ToplingFastTable": "topling_fast",
+            "ToplingZipTable": "topling_zip"
           },
           "level_writers": [
-            "terark-fast", "terark-fast", "terark-fast",
-            "terark-zip", "terark-zip", "terark-zip", "terark-zip"
+            "topling_fast", "topling_fast", "topling_fast",
+            "topling_zip", "topling_zip", "topling_zip", "topling_zip"
           ]
         }
       }
@@ -192,14 +192,14 @@ CFOptions 中没有 ttl 成员，但我们在 json 中为它定义了 ttl，这�
   "dispatch" : {
     "class": "DispatherTable",
     "params": {
-      "default": "terark-fast",
+      "default": "topling_fast",
       "readers": {
-        "ToplingFastTable": "terark-fast",
-        "ToplingZipTable": "terark-zip"
+        "ToplingFastTable": "topling_fast",
+        "ToplingZipTable": "topling_zip"
       },
       "level_writers": [
-        "terark-fast", "terark-fast", "terark-fast",
-        "terark-zip", "terark-zip", "terark-zip", "terark-zip"
+        "topling_fast", "topling_fast", "topling_fast",
+        "topling_zip", "topling_zip", "topling_zip", "topling_zip"
       ]
     }
   }
@@ -210,7 +210,7 @@ default 用来定义当 level < 0 时（level 是 TableBuilderOptions 的成员�
 
 readers 用来定义 `class_name` 到 varname 的映射，因为在内部实现中，加载 Table 是通过 `DispatherTable::NewTableReader` 实现的，作为 dispather，自然需要知道加载的 Table 具体是哪种 Table，这是通过 TableMagicNumber 来区分的，是编译期静态确定的，但是 TableFactory 是运行时创建的，并且每个具体的 TableFactory class 可以有多个(params 不同的) object，所以，我们需要在这里指定相应的 TableFactory class 使用哪个 TableFactory object 来加载。
 
-在这个 DispatherTable 定义中，L0\~L2 使用 terark-fast，L3\~L6 使用 terark-zip。
+在这个 DispatherTable 定义中，L0\~L2 使用 topling_fast，L3\~L6 使用 topling_zip。
 
 ### 兼容缺陷
 ```c++
@@ -233,8 +233,8 @@ DispatchTable 保持一致。
 的修改该解决问题那最好不过了。
 
 ### 几个实际的 json 配置
-1. [etcd_dcompaction.json](https://github.com/rockeet/terark-zip-rocksdb-pub/blob/master/etcd_dcompact.json)
-2. [lcompact_sample.json](https://github.com/rockeet/terark-zip-rocksdb-pub/blob/master/lcompact_sample.json)
+1. [etcd_dcompaction.json](https://github.com/rockeet/topling-rocks/blob/master/etcd_dcompact.json)
+2. [lcompact_sample.json](https://github.com/rockeet/topling-rocks/blob/master/lcompact_sample.json)
 3. [topling-pika.json](https://github.com/rockeet/pika/blob/topling-spec/conf/topling-pika.json) 这个是最真实的用例
 ## 完全参考手册
 TODO:
