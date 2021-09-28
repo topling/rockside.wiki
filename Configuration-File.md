@@ -2,7 +2,7 @@
 ## 概要
 ToplingDB 配置系统采用 json/yaml 格式定义配置项，将 ToplingDB/RocksDB 的所有元对象均纳入次配置系统。总体而言，ToplingDB 配置系统实现了以下目标：
 1. ToplingDB/RocksDB 的所有配置需求
-2. 无缝插件化：用户代码无需修改，即可插入第三方模块（例如 TerarkZipTable）
+2. 无缝插件化：用户代码无需修改，即可插入第三方模块（例如 ToplingZipTable）
 3. 可视化：通过 Http Web Service 展示引擎内部状态（相关文档）
 4. 简化多语言 Binding （只需要 bind conf 对象即可）
 
@@ -51,14 +51,14 @@ DBOptions 和 CFOptions 中包含二级配置对象，有些二级对象还进�
     "Statistics": { "stat": "default" },
     "TableFactory": {
       "terark-fast": {
-        "class": "TerarkFastTable",
+        "class": "ToplingFastTable",
         "params": {
           "indexType": "MainPatricia",
           "keyPrefixLen": 0
         }
       },
       "terark-zip": {
-        "class": "TerarkZipTable",
+        "class": "ToplingZipTable",
         "params": {
           "localTempDir": "/dev/shm/terark-tmp",
           "sampleRatio": 0.01,
@@ -70,8 +70,8 @@ DBOptions 和 CFOptions 中包含二级配置对象，有些二级对象还进�
         "params": {
           "default": "terark-fast",
           "readers": {
-            "TerarkFastTable": "terark-fast",
-            "TerarkZipTable": "terark-zip"
+            "ToplingFastTable": "terark-fast",
+            "ToplingZipTable": "terark-zip"
           },
           "level_writers": [
             "terark-fast", "terark-fast", "terark-fast",
@@ -194,8 +194,8 @@ CFOptions 中没有 ttl 成员，但我们在 json 中为它定义了 ttl，这�
     "params": {
       "default": "terark-fast",
       "readers": {
-        "TerarkFastTable": "terark-fast",
-        "TerarkZipTable": "terark-zip"
+        "ToplingFastTable": "terark-fast",
+        "ToplingZipTable": "terark-zip"
       },
       "level_writers": [
         "terark-fast", "terark-fast", "terark-fast",
