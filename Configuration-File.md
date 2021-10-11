@@ -219,7 +219,7 @@ readers 用来定义 `class_name` 到 varname 的映射，因为在内部实现�
 它这里是看不到的！所以，为了兼容它这个设计上的缺陷，我们需要恰当地设置 `CFOptions.compression_per_level`，来愚弄
 RocksDB 的 Trivial Move ，让它按照我们的期望工作。
 
-在这个 json 示例中，我们将 L0\~L2 设为 kNoCompression, 余下的设为 kZlibCompression，层与层之间的“**区别**”与
+在这个 json 示例中，我们将 L0~L2 设为 kNoCompression, 余下的设为 kZlibCompression，层与层之间的“**区别**”与
 DispatchTable 保持一致。
 
 按照正统的解决方案，我们应该是通过修复 RocksDB 这个缺陷，来彻底解决问题，但是，一方面，这会破坏当前已经使用了
