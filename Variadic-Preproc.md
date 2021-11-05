@@ -38,7 +38,7 @@ int open(const char *pathname, int flags, mode_t mode);
 ```c++
 int open(const char *pathname, int flags, ...);
 ```
-`mode` 参数只有在创建文件时才有用，往往有人在创建文件是忘记传入第三个参数而导致文件 mode 成为一个莫名其妙的值（UB : undefined behavior）。
+`mode` 参数只有在创建文件时才有用，往往有人在创建文件时忘记传入第三个参数而导致文件 mode 成为一个莫名其妙的值（UB : undefined behavior）。
 
 那么，我们能否在 C 语言的能力范围内，定义一个宏 `SafeOpen` 转调 `open`，即便传两个参数时，也不会 UB ？
 ## 2.3. 超级能力
