@@ -1,1 +1,39 @@
-# TODO
+## 背景
+在 MyRocks 的一个场景，MyRocks(RocksDB+MySQL) 的表现远不如预期，写入速度甚至只有 InnoDB 的 70%。这是我们万万不能接受的一个结果，经过仔细排查，我们发现，SkipList 相关的时间开销（主要是 Comparator 耗时）占了 60% 以上！
+
+在这个场景中，数据条目数量非常大（20 多亿条），但表的结构很简单，类似这样：
+```sql
+CREATE TABLE Counting(
+    name     varchar(100) PRIMARY KEY, # 实际平均长度约 30 字节
+    count    INT(10)
+);
+```
+每天会进行一次批量数据更新，大约更新 1亿条 数据，这个更新过程，InnoDB 需要 12分钟，MyRocks 需要 17分钟。
+
+在 MyRocks 中，`Counting` 表对应到存储引擎上：name 字段就是 key，count 字段是 value，对于一般的场景，value 尺寸是远大于 key 的，但在这个场景中，key 的尺寸却远大于 value，一下就命中了 MyRocks 的软肋……
+
+## RocksDB 的 MemTable
+架构上，RocksDB MemTable 的设计目标是可插拔的不同实现的，在具体实现上，RocksDB 使用 SkipList 作为默认的 MemTable，其最大的优点是可以并发插入。
+
+然而，RocksDB MemTable 的架构设计实际上有诸多的问题：
+
+1. MemTable 不允许插入失败：每个 MemTable 有内存上限（`write_buffer_size`），是否达到内存上限，通过一种很猥琐的方式来判定：
+   * MemTable 需要自己实现一个虚函数，用来报告自己的内存用量
+   * `管理层`根据 MemTable 报告的内存用量，决定是否冻结当前 MemTable 并创建新的 MemTable
+   * 如此，引发了一个很严重的问题：[#4056](https://github.com/facebook/rocksdb/issues/4056)
+   * 这个缺陷非常致命，直接导致内存用量无法精确控制，严重阻碍优化方案的实现；更致命的是相关的代码错综复杂，几乎无法修改，我们进行了大量的尝试，最终还是只能放弃，退回到次优化的实现
+2. MemTable 限死了 KeyValue 的编码方式：都由带 var int 前缀的方式编码，这又带来了至少两个严重的问题：
+   <br/>&nbsp;&nbsp;&nbsp;(1) var int 解码需要 CPU 时间，并且 key value 都无法自然对齐（对齐到 4 字节或 8 字节）
+   <br/>&nbsp;&nbsp;&nbsp;(2) 新的 MemTable 无法使用别的存储方式，例如基于 Trie 树的 MemTable 不需要保存 Key，而是在搜索/扫描的过程中重建 Key
+   * 这个缺陷可以通过重构来解决，我们曾向 RocksDB 提交过相关的 Pull Request 但未被接受（这类问题是 ToplingDB 必须独立存在的一个重要原因）
+3. 工厂机制形同摆设，新的 MemTable 不能无缝 plugin，这个缺陷我们也曾经提交过相关的 Pull Request（也未被接受）
+
+经过这些重构，其结果就是 ToplingDB 的通用 MemTable 接口，这个接口，放进 SidePlugin 体系，就实现了 MemTable 的无缝插件化。
+
+架构上的改进，如果没有高效的实现来验证，总是缺乏一些说服力，我们经过不懈的努力，在算法层面获得了 8 倍以上的性能提升，同时 MemTable 的内存用量还大大降低。当然，这个提升，在整个系统层面会被其它部分拖后腿，最终效果是：在 MyRocks 中的一些场景下，我们可以获得 70% 以上的性能提升。
+
+## 所以我们从头实现了一个 [CSPP](Crash-Safe-Parallel-Patricia.md)
+基于 CSPP，我们实现了 CSPPMemTab，设计上，CSPP 是 DFA 体系的一员，和 RocksDB 完全独立，也就是说，CSPPMemTab 把 [CSPP](Crash-Safe-Parallel-Patricia.md) 作为一个基本构造块，CSPPMemTab 是 [CSPP](Crash-Safe-Parallel-Patricia.md) 到 RocksDB MemTable 的适配层。
+
+## [[Comparator 问题 | Key Comparator]]
+作为一个 Trie，它里面的 Key 对外部观察者而言只能是字典序，自然，CSPPMemTab 也只能支持 BytewiseComparator（和 Reverse Bytewise）。
