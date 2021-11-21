@@ -32,4 +32,4 @@ RocksDB 是基于 MVCC 的，它在用户提供的 Key 上，追加了一个 (Se
 
 从而，它的 Comparator，还分为 User Comparator 和 Internal Comparator，User Comparator 就是用户提供的 Comparator，Internal Comparator 只是在 User Comparator 的基础上，增加了对 SeqNum 和 OpType 的比较。
 
-实际上，对于“**正向字节字典序**”，只需要把 SeqNum+OpType 编码为 BigEndian，Internal Comparator 和 User Comparator 的实现就是完全一样的！
+实际上，对于“**正向字节字典序**”，[使用编码的思路](https://github.com/facebook/mysql-5.6/wiki/MyRocks-record-format) 把 SeqNum+OpType 也进行编码，Internal Comparator 和 User Comparator 的实现就是完全一样的！
