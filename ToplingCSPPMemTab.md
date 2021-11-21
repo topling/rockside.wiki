@@ -32,8 +32,8 @@ CREATE TABLE Counting(
 
 架构上的改进，如果没有高效的实现来验证，总是缺乏一些说服力，我们经过不懈的努力，在算法层面获得了 8 倍以上的性能提升，同时 MemTable 的内存用量还大大降低。当然，这个提升，在整个系统层面会被其它部分拖后腿，最终效果是：在 MyRocks 中的一些场景下，我们可以获得 70% 以上的性能提升。
 
-## 所以我们从头实现了一个 [CSPP](Crash-Safe-Parallel-Patricia.md)
-基于 CSPP，我们实现了 CSPPMemTab，设计上，CSPP 是 DFA 体系的一员，和 RocksDB 完全独立，也就是说，CSPPMemTab 把 [CSPP](Crash-Safe-Parallel-Patricia.md) 作为一个基本构造块，CSPPMemTab 是 [CSPP](Crash-Safe-Parallel-Patricia.md) 到 RocksDB MemTable 的适配层。
+## 所以我们从头实现了一个 [CSPP](Crash-Safe-Parallel-Patricia)
+基于 CSPP，我们实现了 CSPPMemTab，设计上，CSPP 是 DFA 体系的一员，和 RocksDB 完全独立，也就是说，CSPPMemTab 把 [CSPP](Crash-Safe-Parallel-Patricia) 作为一个基本构造块，CSPPMemTab 是 [CSPP](Crash-Safe-Parallel-Patricia) 到 RocksDB MemTable 的适配层。
 
 ## [[Comparator 问题 | Key Comparator]]
 作为一个 Trie，它里面的 Key 对外部观察者而言只能是字典序，自然，CSPPMemTab 也只能支持 BytewiseComparator（和 Reverse Bytewise）。
