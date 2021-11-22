@@ -68,13 +68,8 @@ DBOptions 和 CFOptions 中包含二级配置对象，有些二级对象还进�
         "class": "DispatcherTable",
         "params": {
           "default": "bb",
-          "readers": {
-            "ToplingFastTable": "fast",
-            "ToplingZipTable": "zip"
-          },
-          "level_writers": [
-            "fast", "fast", "bb", "zip", "zip", "zip", "zip"
-          ]
+          "readers": { "ToplingFastTable": "fast", "ToplingZipTable": "zip" },
+          "level_writers": ["fast", "fast", "bb", "zip", "zip", "zip", "zip"]
         }
       }
     },
