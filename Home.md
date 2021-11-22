@@ -161,7 +161,7 @@ DBOptions 和 CFOptions 是比较特殊的一般对象，因为其 "class" 是�
       "table_factory": "dispatch", "ttl": 0
   }
 ```
-`"custom_cf"` 可以定义为一个 CFOptions 对的的引用，但是在这里，把它定义为一个内嵌对象更加方便简洁。
+`"custom_cf"` 可以定义为一个 CFOptions 对的引用，但是在这里，把它定义为一个内嵌对象更加方便简洁。
 #### 2.4.2. **CFOptions::ttl**
 CFOptions 中没有 ttl 成员，但我们在 json 中为它定义了 ttl，这是因为，database 的 "method" 除了可以指定为 "DB::Open"，还可以指定为其它很多函数：
 ```c++
