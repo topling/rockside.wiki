@@ -178,13 +178,8 @@ CFOptions 中没有 ttl 成员，但我们在 json 中为它定义了 ttl，这�
     "class": "DispatcherTable",
     "params": {
       "default": "bb",
-      "readers": {
-        "ToplingFastTable": "fast",
-        "ToplingZipTable": "zip"
-      },
-      "level_writers": [
-        "fast", "fast", "bb", "zip", "zip", "zip", "zip"
-      ]
+      "readers": {"ToplingFastTable": "fast", "ToplingZipTable": "zip"},
+      "level_writers": ["fast", "fast", "bb", "zip", "zip", "zip", "zip"]
     }
   }
 ```
