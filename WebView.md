@@ -2,7 +2,7 @@
 
 ## 1. 概述
 
-在 [[Configuration File]] 中，我们通过 `http` 对象来配置 ToplingDB 的内嵌 WebService，该 WebService 对外展示 ToplingDB 的各种信息。
+在 [[Home]] 中，我们通过 `http` 对象来配置 ToplingDB 的内嵌 WebService，该 WebService 对外展示 ToplingDB 的各种信息。
 
 所有的页面都可以通过 url 传入参数，其中，最终的参数是 `html`，`html=1` 表示展示为 html 页面，`html=0` 表示展示为 `json`。
 

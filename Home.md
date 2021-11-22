@@ -1,160 +1,212 @@
-# 旁路插件化
-## 背景
-在 RocksDB 中，有大量 `XXXXFactory` 这样的类，例如 `TableFactory`，它用来实现 SST 文件的插件化，用户要换一种 SST，只需要配置一个相应的 `TableFactory` 即可，这其实已经很灵活了。
-## 问题
-这种简单的 Factory 机制存在两个问题：
+# ToplingDB 配置系统
+关于 ToplingDB 配置系统 的设计动机，请参考 [SidePlugin Motivation](Motivation.md)
+## 1. **概要**
+ToplingDB 配置系统采用 json/yaml 格式定义配置项，将 ToplingDB/RocksDB 的所有元对象均纳入次配置系统。总体而言，ToplingDB 配置系统实现了以下目标：
+1. ToplingDB/RocksDB 的所有配置需求
+2. 无缝插件化：用户代码无需修改，即可插入第三方模块（例如 ToplingZipTable）
+3. 可视化：通过 [Web Service](WebView.md) 展示引擎内部状态（相关文档）
+   * 监控：通过 [Web Service](WebView.md) 将引擎指标导出到 Prometheus，进而使用 grafana 可视化
+4. 简化多语言 Binding （只需要 bind conf 对象即可）
 
-1. 要更换 Factory，用户必须修改代码，这虽然有点繁琐，但不算致命
+## 2. **详细介绍**
+ToplingDB/RocksDB 的根配置对象是 DBOptions 和 ColumnFamilyOptions，额外的 Options 对象是 DBOptions 和 ColumnFamilyOptions(简称 CFOptions) 的结合体（从后两者继承而来）。
 
-2. 致命的是：如果要更换的是第三方的 Factory，必须在代码中引入对第三方 Factory 的依赖！
-
-   * 如果通过其它语言（例如 Java）使用，还需要专门为第三方依赖实现 binding
-
-当年在 `TerarkDB` 中，我为了实现无缝集成 `TerarkZipTable`，避免用户修改代码，使用了一种非常 Hack 的方案：在 `DB::Open` 中拦截配置，如果发现了相关的环境变量，就启用 `TerarkZipTable`。
-这样就允许用户不用修改代码，只需要定义环境变量就能使用 `TerarkZipTable`。
-
-这种配置方式实现了 TerarkDB 当时的预期目标，但只是一个简陋的补丁！
-
-作为一个完备的、系统化的解决方案，我们(ToplingDB)期望的插件化，仍以 `TableFactory` 为例，应该让用户可以这样定义 `TableFactory`：
-```c++
-  std::string table_factory_class = ReadFromSomeWhere(...);
-  std::string table_factory_options = ReadFromSomeWhere(...);
-  Options opt;
-  opt.table_factory = NewTableFactory(table_factory_class, table_factory_options);
-```
-## 传统插件化方案
-要在更换 Factory 时只需要修改配置而不用修改代码，我们需要将相应的配置项（例如类名）映射到 Factory（的基类）对象（的创建函数），这样就需要一个保存了这种映射关系的全局映射表。
-仍以 `RocksDB` 的 `TableFactory` 为例，现有代码大致这样：
-```c++
-  class TableFactory {
-  public:
-    virtual Status NewTableReader(...) const = 0;
-    virtual TableBuilder* NewTableBuilder(...) const = 0;
-    // more ...
-  };
-  TableFactory* NewBlockBasedTableFactory(const BlockBasedTableOptions&);
-  TableFactory* NewCuckooTableFactory(const CuckooTableOptions&);
-  TableFactory* NewPlainTableFactory(const PlainTableOptions&);
-```
-我们增加一个全局 `map`，把类名映射到 `NewXXX` 函数，但首先就碰到一个问题：这几个函数的 prototype 是不同的，为了统一化，我们把这些 `XXXOptions` 序列化为 `string`：
-```c++
-  TableFactory* NewBlockBasedTableFactoryFromString(const std::string&);
-  TableFactory* NewCuckooTableFactoryFromString(const std::string&);
-  TableFactory* NewPlainTableFactoryFromString(const std::string&);
-```
-现在可以开始下一步了，定义一个全局 `map`，并注册这三个 `Factory`：
-```c++
-  std::map<std::string, TableFactory*(*)(const std::string&)> table_factory_map;
-  table_factory_map["BlockBasedTable"] = &NewBlockBasedTableFactoryFromString;
-  table_factory_map["CuckooTable"] = &NewCuckooTableFactoryFromString;
-  table_factory_map["PlainTable"] = &NewPlainTableFactoryFromString;
-```
-大体框架是这样，但是，具体到细节，大致会是这样：
-```c++
-  class TableFactory {
-  public: // 略去不相关代码 ...
-    using Map = std::map<std::string, TableFactory*(*)(const std::string&)>;
-    static Map& get_reg_map() { static Map m; return m; }
-    static TableFactory*
-    NewTableFactory(const std::string& clazz, const std::string& options) {
-      return get_reg_map()[clazz](options); // 省略错误检查
-    }
-    struct AutoReg {
-     AutoReg(const std::string& clazz, TableFactory*(*fn)(const std::string&))
-        { get_reg_map()[clazz] = fn; }
-    };
-  };
-  #define REGISTER_TABLE_FACTORY(clazz, fn) \
-     static TableFactory::AutoReg gs_##fn(clazz, &fn)
-```
-在某 .cc 文件中的全局作用域（下面三个注册可能分散在每个 Table 各自的 .cc 文件中）：
-```c++
-  REGISTER_TABLE_FACTORY("BlockBasedTable", NewBlockBasedTableFactoryFromString);
-  REGISTER_TABLE_FACTORY("CuckooTable", NewCuckooTableFactoryFromString);
-  REGISTER_TABLE_FACTORY("PlainTable", NewPlainTableFactoryFromString);
-```
-前面用户代码的调用处改成这样就可以了：
-```c++
-  TableFactory::NewTableFactory(table_factory_class, table_factory_options);
-```
-
-这实际上就是很多成熟系统使用的插件化机制。我们把 `AutoReg` 放入 `TableFactory` 类中，作为一个内部类，其原因是为了避免污染外层 namespace， `REGISTER_TABLE_FACTORY` 用来在全局作用域定义一个 `AutoReg` 对象，该对象在 `main` 函数执行之前初始化，定义这么一个宏主要是为了方便、统一化，以及可读性，理论上，不使用 `REGISTER_TABLE_FACTORY` 而完全手写 `AutoReg` 也是可以的。
-
-接下来的问题是，`RocksDB` 有大量这样的 `XXXFactory`，对于每个 `XXXFactory`，我们都写一套这样的代码，工作量很大，很枯燥，还容易出错。于是我们抽象出一个 `Factoryable` 的模板类：
-```c++
-  template<class Product>
-  class Factoryable { // Factoryable 位于某个公共头文件如 factoryable.h
-    using Map = std::map<std::string, Product*(*)(const std::string&)>;
-    static Map& get_reg_map() { static Map m; return m; }
-    static Product*
-    NewProduct(const std::string& clazz, const std::string& params) {
-      return get_reg_map()[clazz](params); // 省略错误检查
-    }
-    struct AutoReg {
-        AutoReg(const std::string& clazz, Product*(*fn)(const std::string&))
-        { get_reg_map()[clazz] = fn; }
-    };
-  };
-  class TableFactory : public Factoryable<TableFactory> {
-  public:
-   // 此处的 RocksDB 原有代码不做任何改动
-  };
-  #define REGISTER_FACTORY_PRODUCT(clazz, fn) \
-     static decltype(*fn(std::string())::AutoReg gs_##fn(clazz, &fn)
-```
-相应的，前面用户代码的调用处改成这样：
-```c++
-  TableFactory::NewProduct(table_factory_class, table_factory_options);
-```
-
-至此，我们只需要对原版 `RocksDB` 做少量的修改，就解决了我们的两个问题，一切似乎都很美好。但是，`RocksDB` 中有很多这样的 `XXXFactory`，并且，很多即便不是名为 XXXFactory 的 class，也需要这样的 Factory 机制，例如 `Comparator`，例如 `EventListener`……
-
-## 旁路插件化方案
-对于我们(ToplingDB)来讲，RocksDB 是上游代码，如果上游能及时地接受我们的修改，传统的这种插件化方案其实已经足够好了。如果只是一两个这样的修改，我们可以努力说服上游接受这些修改，但是我们需要对 RocksDB 中大量的 class 都做这样的修改，上游就很难接受了。
-
-所以，我们能否对原版 RocksDB 不做任何修改，就解决这两个问题呢？
-
-其实只要从传统的思维框架“让 class 拥有 Factory 插件化功能” 转变到 ”为 class 添加 Factory 插件化功能“，前面的 Factoryable 代码都不用做任何修改，只需要改一下其中的宏定义 `REGISTER_FACTORY_PRODUCT`：
-```c++
-  #define REGISTER_FACTORY_PRODUCT(clazz, fn) \
-     static Factoryable<decltype(*fn(std::string())>::AutoReg gs_##fn(clazz, &fn)
-```
-为了语义上更合逻辑，我们将 Factoryable 重命名为 PluginFactory，再增加一个全局模板函数：
-```c++
-  template<class Product>
-  Product* NewPluginProduct(const std::string& clazz, const std::string& params) {
-    return PluginFactory<Product>::NewProduct(clazz, params);
+DBOptions 和 CFOptions 中包含二级配置对象，有些二级对象还进一步包含三级配置对象。所有这些对象，都定义为 json 中以其基类名命名的一级 json 对象的子对象，另外，json 中还有另外几个特殊的一级 json 对象（http,setenv,databases,open）。可以在 json 对象中引用其它 json 对象，这些引用将转化成 C++ 对象间的引用关系。
+### 2.1. **json 配置示例**
+```json
+  {
+    "http": {
+      "document_root": "/path/to/dbname",
+      "listening_ports": "8081"
+    },
+    "setenv": {
+      "DictZipBlobStore_zipThreads": 8,
+      "StrSimpleEnvNameNotOverwrite": "StringValue",
+      "IntSimpleEnvNameNotOverwrite": 16384,
+      "OverwriteThisEnv": { "overwrite": true,
+        "value": "overwrite is default to false, can be manually set to true"
+      }
+    },
+    "permissions": { "web_compact": true },
+    "Cache": {
+      "lru_cache": {
+        "class": "LRUCache",
+        "params": {
+          "capacity": "4G", "num_shard_bits": -1, "high_pri_pool_ratio": 0.5,
+          "strict_capacity_limit": false, "use_adaptive_mutex": false,
+          "metadata_charge_policy": "kFullChargeCacheMetadata"
+        }
+      }
+    },
+    "WriteBufferManager" : {
+      "wbm": {
+        "class": "Default",
+        "params": {
+          "//comment": "share mem budget with cache object ${lru_cache}",
+          "buffer_size": "512M", "cache": "${lru_cache}"
+        }
+      }
+    },
+    "Statistics": { "stat": "default" },
+    "TableFactory": {
+      "bb": {
+        "class": "BlockBasedTable",
+        "params": { "block_cache": "${lru_cache}" }
+      },
+      "fast": {
+        "class": "ToplingFastTable",
+        "params": { "indexType": "MainPatricia" }
+      },
+      "zip": {
+        "class": "ToplingZipTable",
+        "params": {
+          "localTempDir": "/dev/shm/tmp",
+          "sampleRatio": 0.01, "entropyAlgo": "kNoEntropy"
+        }
+      },
+      "dispatch" : {
+        "class": "DispatcherTable",
+        "params": {
+          "default": "bb",
+          "readers": {
+            "ToplingFastTable": "fast",
+            "ToplingZipTable": "zip"
+          },
+          "level_writers": [
+            "fast", "fast", "bb", "zip", "zip", "zip", "zip"
+          ]
+        }
+      }
+    },
+    "CFOptions": {
+      "default": {
+         "max_write_buffer_number": 4, "write_buffer_size": "128M",
+         "target_file_size_base": "16M", "target_file_size_multiplier": 2,
+         "table_factory": "dispatch", "ttl": 0
+      }
+    },
+    "databases": {
+      "db1": {
+        "method": "DB::Open",
+        "params": {
+          "options": {
+            "write_buffer_manager": "${wbm}",
+            "create_if_missing": true, "table_factory": "dispatch"
+          }
+        }
+      },
+      "db_mcf": {
+        "method": "DB::Open",
+        "params": {
+          "db_options": {
+            "create_if_missing": true,
+            "create_missing_column_families": true,
+            "write_buffer_manager": "${wbm}",
+            "allow_mmap_reads": true
+          },
+          "column_families": {
+            "default": "$default",
+            "custom_cf" : {
+              "max_write_buffer_number": 4,
+              "target_file_size_base": "16M",
+              "target_file_size_multiplier": 2,
+              "table_factory": "dispatch", "ttl": 0
+            }
+          },
+          "path": "'dbname' passed to Open. If not defined, use 'db_mcf' here"
+        }
+      }
+    },
+    "open": "db_mcf"
   }
 ```
-相应的用户代码就是：
-```c++
-  NewPluginProduct<TableFactory>(table_factory_class, table_factory_options);
+### 2.2. **特殊对象**
+#### 2.2.1. **http**
+在这个示例中，第一个 json 子对象是：
+```json
+  "http": {
+     "document_root": "/", "listening_ports": "8081"
+  }
 ```
-## 应用
-在 ToplingDB 中，我们使用了这种旁落插件化设计模式，当然，相应的实现代码比这里的 demo 代码要复杂很多。
-更进一步，同样是在 ToplingDB 中，我们还支持：
-  * 对象的旁路序列化
-  * 对象的 REST API 及 Web 可视化展示/修改
-
-这两个功能完整复用了 PluginFactory，只是额外定义了两个模板类，SeDeFunc：
-```c++
-  template<class Object> struct SerDeFunc {
-    virtual ~SerDeFunc() {}
-    virtual Status Serialize(const Object&, string* output) const = 0;
-    virtual Status DeSerialize(Object*, const Slice& input) const = 0;
-  };
-  template<class Object>
-  using SerDeFactory = PluginFactory<std::shared_ptr<SerDeFunc<Object> > >;
+这个 http 对象定义了用作 Web 展示的 Http Web Server 配置。完整的 http 参数请参考：[CivetWeb UserManual](https://github.com/civetweb/civetweb/blob/master/docs/UserManual.md)。
+#### 2.2.2 **setenv**
+```json
+   "setenv": {
+     "DictZipBlobStore_zipThreads" : 8
+   }
 ```
-以及 PluginManipFunc：
-```c++
-  template<class Object> struct PluginManipFunc {
-    virtual ~PluginManipFunc() {} // Repo 指 ConfigRepository
-    virtual void Update(Object*, const json&, const Repo&) const = 0;
-    virtual string ToString(const Object&, const json&, const Repo&) const = 0;
-  };
-  template<class Object>
-  using PluginManip = PluginFactory<const PluginManipFunc<Object>*>;
+setenv 的每个子对象定义一个环境变量。
+#### 2.2.3. **permissions**
+permissions 的每个子对象定义一个权限。
+#### 2.2.4. **databases**
+可以在 databases 之下定义多个 database 对象，database 对象分为两大类：
+1. 只包含默认 ColumnFamily 的 DB
+2. 包含多个 ColumnFamily 的 DB （`DB_MultiCF`）
+
+这两类 database 通过其是否包含子对象`column_families`来区分。哪怕一个 database 实际上只有一个 ColumnFamily，但它将该 ColumnFamily 定义在子对象 `column_families` 中，那它也是 `DB_MultiCF`。
+
+database 对象通过 method 指定的函数打开，C++ 代码中 method 是重载的，在 json 中 method 也是重载的，相同的 method，对 DB 和 `DB_MultiCF` 分别重载。
+#### 2.2.5. **open**
+虽然我们可以在 json 中定义多个 database，但很多时候，我们只会打开其中的一个 database，当使用无 database 名字的 OpenDB api 时，这个 open 对象用来指定打开哪个 database。当用户使用了带 db 名字的 OpenDB api 时，这个 open 对象就被忽略。
+### 2.3. **一般对象**
+json 的一级对象中，除以上 4 种特殊对象，其它都是一般对象，每个一级的一般对象的名字是 ToplingDB/RocksDB 中此类对象的基类的类名。例如示例中的 "Cache", "Statistics", "TableFactory"，这些一级对象本身相当于一个容器，其中每个子对象定义了真正的 C++ 对象。这样的每个“容器”相当于一个 namespace，不同 namespace 下可以有同名的对象。
+
+json 对象对应的 C++ 对象包含类名和参数，分别通过 "class" 和 "params" 来表达。细心的用户可以发现，对象名为 "stat" 的 json 是字符串 "default"，这是为了简化，对于无参的 class，可以直接使用其类名的字符串来定义（此处"default" 是 stat 的注册类名，对应的 C++ 类是 StatisticsImpl），当然，这种对象也可以用一个包含 "class" 和 "params" 的完整正规的 json 对象来定义。
+
+DBOptions 和 CFOptions 是比较特殊的一般对象，因为其 "class" 是确定的，所以免去了 "class" 和 "params"，直接将 "params" 中的成员提升到外层。
+### 2.4. **对象引用**
+在 C++ 对象中，一个对象引用另一个对象通过指针来实现，在 json 中，通过对象名来实现，对象引用的正式的完全的写法是 "\$\{varname\}"，简化写法可以是 "\$varname" 或 "varname"，其中，"varname"可能会导致歧义，因为一个 json 字符串也可能表达的是 `"class_name"`。我们的处理方式是：先看该字符串是否是一个已定义的对象，如果是，就按照"varname"处理，否则按照 `"class_name"` 处理。
+#### 2.4.1. **内嵌对象**
+除了定义命名的对象，然后按名字引用对象，我们也可以定义内嵌对象，例如示例中的：
+```json
+  "custom_cf" : {
+      "max_write_buffer_number": 4,
+      "target_file_size_base": "16M",
+      "target_file_size_multiplier": 2,
+      "table_factory": "dispatch", "ttl": 0
+  }
 ```
+`"custom_cf"` 可以定义为一个 CFOptions 对的的引用，但是在这里，把它定义为一个内嵌对象更加方便简洁。
+#### 2.4.2. **CFOptions::ttl**
+CFOptions 中没有 ttl 成员，但我们在 json 中为它定义了 ttl，这是因为，database 的 "method" 除了可以指定为 "DB::Open"，还可以指定为其它很多函数：
+```c++
+  "DB::OpenForReadOnly" // 等效于在 params 中定义 read_only: true
+  "DBWithTTL::Open" // 需要 CFOptions::ttl
+  "TransactionDB::Open"
+  "OptimisticTransactionDB::Open"
+  "BlobDB::Open"
+```
+用户还可以扩展定义自己的 Open 例如：MyCustomDB::Open。
+### 2.5. **DispatcherTable**
+```json
+  "dispatch" : {
+    "class": "DispatcherTable",
+    "params": {
+      "default": "bb",
+      "readers": {
+        "ToplingFastTable": "fast",
+        "ToplingZipTable": "zip"
+      },
+      "level_writers": [
+        "fast", "fast", "bb", "zip", "zip", "zip", "zip"
+      ]
+    }
+  }
+```
+顾名思义，DispatcherTable 用来进行实际的 Table(SST) 分发及调度，对用户来讲，最关键的是 `level_writers`：在相应的 level 上使用相应的 Table。
 
+default 用来定义当 level < 0 时（level 是 TableBuilderOptions 的成员），或者 `level_writer` 创建 builder 失败时，作为 fallback。
 
+readers 用来定义 `class_name` 到 varname 的映射，因为在内部实现中，加载 Table 是通过 `DispatcherTable::NewTableReader` 实现的，作为 dispather，自然需要知道加载的 Table 具体是哪种 Table，这是通过 TableMagicNumber 来区分的，是编译期静态确定的，但是 TableFactory 是运行时创建的，并且每个具体的 TableFactory class 可以有多个(params 不同的) object，所以，我们需要在这里指定相应的 TableFactory class 使用哪个 TableFactory object 来加载。
+
+在这个 DispatcherTable 定义中，L0\~L2 使用 fast，L3\~L6 使用 zip。
+## 3. **Yaml 文件**
+熟悉 Kubernetes 的用户，可能更喜欢 Yaml，作为配置文件，Yaml 的可读性更好，ToplingDB 配置系统也支持 Yaml。
+
+## 4. **几个实际的配置文件**
+Json | Yaml | 说明
+-----|------|-----
+[etcd_dcompaction.json](https://github.com/topling/rockside/blob/master/sample-conf/etcd_dcompact.json) | [yaml](https://github.com/topling/rockside/blob/master/sample-conf/etcd_dcompact.yaml) | 带分布式 Compact
+[lcompact_sample.json](https://github.com/topling/rockside/blob/master/sample-conf/lcompact_sample.json) | [yaml](https://github.com/topling/rockside/blob/master/sample-conf/lcompact_sample.yaml) | 不带分布式 Compact
+[todis-community.json](https://github.com/topling/todis/blob/topling-spec/conf/todis-community.json) | [yaml](https://github.com/topling/todis/blob/topling-spec/conf/todis-community.yaml) | todis 社区版（无性能组件）
+[todis-enterprise.json](https://github.com/topling/todis/blob/topling-spec/conf/todis-enterprise.json) | [yaml](https://github.com/topling/todis/blob/topling-spec/conf/todis-enterprise.yaml) | todis 企业版（有性能组件）

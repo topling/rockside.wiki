@@ -89,7 +89,7 @@ ROCKSDB_REG_AnyPluginManip("HtmlShowExample");
 
 #### 6. 修改 json 文件
 
-找到我们的 [[Configuration File]]，添加字段
+找到我们的 [[Home]]，添加字段
 
 ```json
 "AnyPlugin": {
