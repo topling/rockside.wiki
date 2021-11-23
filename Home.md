@@ -1,9 +1,11 @@
 # ToplingDB 配置系统
 关于 ToplingDB 配置系统 的设计动机，请参考 [Motivation To Solution](Motivation-To-Solution)
 ## 1. **概要**
-ToplingDB 配置系统采用 json/yaml 格式定义配置项，将 ToplingDB/RocksDB 的所有元对象均纳入此配置系统。总体而言，ToplingDB 配置系统实现了以下目标：
+ToplingDB SidePlugin 配置系统采用 json/yaml 格式定义配置项，将 ToplingDB/RocksDB 的所有元对象均纳入此配置系统。总体而言，ToplingDB 配置系统实现了以下目标：
 1. ToplingDB/RocksDB 的所有配置需求
-2. 无缝插件化：用户代码无需修改，即可插入第三方模块（例如 ToplingZipTable）
+2. 动态、开放、解耦的插件方案
+   * 用户代码无需修改，即可使用第三方模块（例如 ToplingZipTable）
+   * 编写新的插件无需引入不相关的依赖（类似傻代码: if (is BlockBasedTable) ... else if (is PlainTable) ...）
 3. 可视化：通过 [Web Service](WebView.md) 展示引擎内部状态（相关文档）
    * 监控：通过 [Web Service](WebView.md) 将引擎指标导出到 Prometheus，进而使用 grafana 可视化
 4. 简化多语言 Binding （只需要 bind conf 对象即可）
