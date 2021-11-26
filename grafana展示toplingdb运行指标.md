@@ -1,4 +1,3 @@
-# grafana展示toplingdb运行指标
 
 **准备内容**
 - 自己使用toplingdb的可运行程序； 当前示例是使用db_bench完成。
@@ -22,7 +21,7 @@ cp sideplugin/rockside/src/topling/web/{style.css,index.html} /data/toplingdb/st
 ./db_bench -json ./config.json -num 1000000000 -disable_wal=true -value_size 2000 -benchmarks=fillrandom,readrandom -batch_size=10
 ```
 
-## 1、设置static接口内容相关配置项
+## 1. 设置static接口内容相关配置项
 **目前参考todis配置内容**  
 
 toplingdb有许多灵活设置，不是每个指标在你的设置下有有相应内容数据，一些不需要数据的数据指标可以通过这个设置忽略。目前操作的是statistics数据。
@@ -56,7 +55,7 @@ toplingdb有许多灵活设置，不是每个指标在你的设置下有有相�
     },
 ```
 
-## 2、prometheus设置内容
+## 2. prometheus设置内容
 
 #### 数据示例
 "/statistics/stat-strings"和"/props/strings/default"对应请求的url地址。
@@ -76,7 +75,6 @@ engine:num_immutable_mem_table_flushed 0
 engine:mem_table_flush_pending 0
 engine:compaction_pending 1
 engine:background_errors 0
-(23) Failed writing body
 ```
 
 #### 配置内容
@@ -105,7 +103,7 @@ scrape_configs:
         - targets: ['192.168.31.3:55125']
 ```
 
-## 3、grafana设置过程
+## 3. grafana设置过程
 
 ### 设置数据源为你的prometheus地址
 ![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/set-prometheus-url.png)
@@ -123,7 +121,7 @@ histogram_quantile(0.5, rate(engine:bytes:per:write_bucket[1m]))
 ![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/histogram.png)
 
 
-## 4 config.json内容
+## 4. config.json内容
 
 主要配置值：注意相关变量设置为这个值就可以了
 - /toplingdb/strings
