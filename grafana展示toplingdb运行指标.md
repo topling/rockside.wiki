@@ -108,8 +108,7 @@ scrape_configs:
 ## 3、grafana设置过程
 
 ### 设置数据源为你的prometheus地址
-![image](4565D29DE8C94246B9A6C116FEC9C970)
-
+![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/set-prometheus-url.png)
 
 ### 创建dashboard
 创建两个dashboard分别用来展示prometheus的gauge指标、counter指标和histogram指标。
@@ -117,11 +116,11 @@ scrape_configs:
 
 ##### gauge或者counter类指标展示内容
 engine:number:superversion_acquires
-![image](95522429BDDB49CB842400AB530678E4)
+![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/gauge-counter.png)
 
 ##### histogram内容展示示例
 histogram_quantile(0.5, rate(engine:bytes:per:write_bucket[1m]))
-![image](227246F234DF4072A3BB40D551EBB26D)
+![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/histogram.png)
 
 
 ## 4 config.json内容
