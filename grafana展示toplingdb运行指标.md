@@ -109,8 +109,8 @@ scrape_configs:
 ![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/set-prometheus-url.png)
 
 ### 创建dashboard
-创建两个dashboard分别用来展示prometheus的gauge指标、counter指标和histogram指标。
-其他指标可以自行添加，指标内容可以通过数据示例curl请求或者直接网页打开的方式查看，推荐使用curl请求获取查看。
+创建两个dashboard分别用来展示prometheus的gauge指标、counter指标和histogram指标。  
+**其他指标可以自行添加，指标内容可以通过数据示例curl请求或者直接网页打开的方式查看，推荐使用curl请求获取查看。**
 
 ##### gauge或者counter类指标展示内容
 engine:number:superversion_acquires
