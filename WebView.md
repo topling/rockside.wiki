@@ -38,8 +38,9 @@
 #### 展示每层状态信息
 ![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/3_3.gif)
 
-#### 下拉sst内容信息
-![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/3_4.jpg)
+#### 下拉sst内容信息  
+每一层的SST文件列表，高亮表示正在 Compact  
+![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/3_4_zhihu_new.jpg)
 
 #### 该 url 有几个特有的参数：
 
