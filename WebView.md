@@ -36,7 +36,7 @@
 ![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/3_2.png)
 
 #### 展示每层状态信息
-![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/3_3.png)
+![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/3_3.gif)
 
 #### 下拉sst内容信息
 ![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/3_4.png)
