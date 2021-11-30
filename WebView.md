@@ -39,7 +39,7 @@
 ![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/3_3.gif)
 
 #### 下拉sst内容信息
-![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/3_4.jpg)
+![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/3_4_local.png)
 
 #### 该 url 有几个特有的参数：
 
