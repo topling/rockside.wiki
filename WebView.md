@@ -55,7 +55,8 @@ nozero | bool | 是否显示 int 值为 0 的指标，默认显示
 ![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/4_1.png)  
 
 #### dispatch
-图示为网页自动刷新效果  
+图示为网页自动刷新效果
+
 ![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/4_2.gif)
 
 ##### 注意：  
@@ -70,15 +71,16 @@ nozero | bool | 是否显示 int 值为 0 的指标，默认显示
 
 ![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/5_1.png)
 
-dcompact内容  
+#### dcompact内容  
 ![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/5_2.png)
 
-单击上图的workers展示内容  
-图示网页为自动刷新效果  
+#### 单击上图的workers展示内容  
+图示网页为自动刷新效果
+
 ![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/5_3.gif)
 
 
-页面有两个额外参数：
+#### 页面有两个额外参数：
 
 参数名 | 类型 | 涵义
 -------|------|-------------------------------------
