@@ -21,9 +21,6 @@
 
 ![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/2_2.png)
 
-展示每层状态信息如下：  
-
-![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/2_3.png)
 展示名为 dbname 的 db 信息，例如 CFOptions, DBOptions, CFProps, 版本、编译选项等信息。
 
 可以通过该 url 发起手动 compact，方法是在 url 上增加参数 `compact=cfname`，就会对 cfname 发起一个全量的手动 compact。
@@ -38,8 +35,11 @@
 #### string 数字指标
 ![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/3_2.png)
 
-#### 设置sst=2内容
+#### 展示每层状态信息
 ![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/3_3.png)
+
+#### 下拉sst内容信息
+![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/3_4.png)
 
 #### 该 url 有几个特有的参数：
 
@@ -55,7 +55,8 @@ nozero | bool | 是否显示 int 值为 0 的指标，默认显示
 ![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/4_1.png)  
 
 #### dispatch
-![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/4_2.png)
+图示为网页自动刷新效果  
+![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/4_2.gif)
 
 ##### 注意：  
 在使用分布式 Compact 时，来自各 CompactWorker 的信息会被汇总展示，就好像这些 Compact 是在本地执行的一样。
@@ -72,8 +73,9 @@ nozero | bool | 是否显示 int 值为 0 的指标，默认显示
 dcompact内容  
 ![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/5_2.png)
 
-单击上图的workers展示内容如下：  
-![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/5_3.png)
+单击上图的workers展示内容  
+图示网页为自动刷新效果  
+![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/5_3.gif)
 
 
 页面有两个额外参数：
