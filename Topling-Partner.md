@@ -6,7 +6,7 @@
 
 您需要在您的 github 账号中添加公钥（\~/.ssh/id_rsa.pub），这样您就可以免密码直接 clone topling github 的**私有仓库**。
 
-toplingdb 会在 Makefile 中会自动 clone topling github 的私有仓库（用的是 git@ 协议，所以只要拥有访问权限，在自己的 github 账号中添加公钥是最方便的方法）。
+toplingdb 在 Makefile 中会自动 clone topling github 的私有仓库（用的是 git@ 协议，所以只要拥有访问权限，在自己的 github 账号中添加公钥是最方便的方法）。
 
 ## 2. 目前对 Partner 开放的私有仓库
 
