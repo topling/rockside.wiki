@@ -1,0 +1,13 @@
+
+# Topling Partner
+
+## 1. 将您的 github 账号添加到 topling 的 github 仓库
+联系 topling 工作人员，将您的 github 账号告知我方，我们把您添加到我们的 github 仓库，从而使您拥有访问 topling github **私有仓库**的访问权限。
+
+您需要在您的 github 账号中添加公钥（\~/.ssh/id_rsa.pub），这样您就可以免密码直接 clone topling github 的**私有仓库**。
+
+toplingdb 会在 Makefile 中会自动 clone topling github 的私有仓库（用的是 git@ 协议，所以只要拥有访问权限，在自己的 github 账号中添加公钥是最方便的方法）。
+
+## 2. 目前对 Partner 开放的私有仓库
+
+* [cspp-memtable](https://github.com/topling/cspp-memtable)
