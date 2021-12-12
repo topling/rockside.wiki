@@ -1,7 +1,7 @@
 
 # Topling Partner
 
-## 1. 将您的 github 账号添加到 topling 的 github 仓库
+## 1. 获取 topling 私有仓库的访问权限
 联系 topling 工作人员，将您的 github 账号告知我方，我们把您添加到我们的 github 仓库，从而使您拥有访问 topling github **私有仓库**的访问权限。
 
 您需要在您的 github 账号中添加公钥（\~/.ssh/id_rsa.pub），这样您就可以免密码直接 clone topling github 的**私有仓库**。
