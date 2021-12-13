@@ -10,4 +10,6 @@
 
 ## 2. 目前对 Partner 开放的私有仓库
 
-* [cspp-memtable](https://github.com/topling/cspp-memtable)
+github 仓库 | wiki 文档
+------------|---------------
+[cspp-memtable](https://github.com/topling/cspp-memtable)|ToplingCSPPMemTab
