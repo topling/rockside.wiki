@@ -12,7 +12,7 @@ MemTableRepFactory:
   cspp:
     class: cspp
     params:
-      mem_cap: 1G
+      mem_cap: 2G
       use_vm: false
       token_use_idle: true
   skiplist:
@@ -28,7 +28,7 @@ MemTableRepFactory:
    "cspp": {
       "class": "cspp",
       "params": {
-         "mem_cap": "1G",
+         "mem_cap": "2G",
          "use_vm": false,
          "token_use_idle": true
       }
@@ -50,14 +50,15 @@ make DEBUG_LEVEL=0 memtablerep_bench -j`nproc`
   -memtablerep=skiplist -huge_page_tlb_size=2097152 \
   -write_buffer_size=536870912 -item_size=0 -num_operations=10000000
 ./memtablerep_bench -benchmarks=fillrandom,readrandom,readwrite \
-  -memtablerep='cspp:{"mem_cap":"512M","use_hugepage":true}' \
+  -memtablerep='cspp:{"mem_cap":"16G","use_hugepage":true}' \
   -write_buffer_size=536870912 -item_size=0 -num_operations=10000000
 ```
 * 注意：memtablerep_bench 只有单线程写，即便增加了 -num_threads 参数
 * 注意：-item_size=0 表示将 value 的长度设为 0，从而去除 memcpy value 的影响
 * 注意：测试结果中最有参考价值的指标是 **write us/op** 和 **read us/op**
 * 注意：测试结果表现出的性能差异包含了调用链开销，如果去除调用链开销，性能的差异会更大
-  * 调用链开销是固定的，在 skiplist 中占比不大，但在 cspp 中占比就很大了
+  * 调用链开销是固定的，在 skiplist 中占比不大，但在 cspp 中占比就很大了(~40%)
+  * 在 DB 中使用 CSPP，调用链开销更大，即便如此，最终的加速比还是非常大的
 
 ## **背景**
 在 MyRocks 的一个场景，MyRocks(RocksDB+MySQL) 的表现远不如预期，写入速度甚至只有 InnoDB 的 70%。这是我们万万不能接受的一个结果，经过仔细排查，我们发现，SkipList 相关的时间开销（主要是 Comparator 耗时）占了 60% 以上！
