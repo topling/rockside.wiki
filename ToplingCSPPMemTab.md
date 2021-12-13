@@ -1,4 +1,48 @@
-## 背景
+## **1. 配置方式**
+cspp-memtable 在 SidePlugin 中配置，类名是 `cspp`，配置参数：
+参数名        | 类型  |默认值| 说明
+--------------|------|------|------
+mem_cap       |uint64|2G    |cspp 需要预分配足够的单块内存**地址空间**，这些内存可以只是**保留地址空间，但并未实际分配**
+use_vm        |bool  |true  |使用 malloc/posix_memalign 时，地址空间可能是已经实际分配的，设置该选项会强制使用 mmap 分配内存，从而保证仅仅是**保留地址空间，但并不实际分配**
+use_hugepage  |bool  |false |使用该选项时，linux 下必须保证设置了足够的 `vm.nr_hugepages`
+token_use_idle|bool  |true  |该选项用来优化 token ring，一般情况下使用默认值即可
+### **[配置样例：使用 yaml](https://github.com/topling/rockside/blob/master/sample-conf/lcompact_csppmemtab.yaml#L66-L71)**
+```yaml
+MemTableRepFactory:
+  cspp:
+    class: cspp
+    params:
+      mem_cap: 1G
+      use_vm: false
+      token_use_idle: true
+  skiplist:
+    class: SkipList
+    params:
+      lookahead: 0
+```
+在 yaml 中定义好 cspp 对象之后，这样[引用该 cspp memtable](https://github.com/topling/rockside/blob/master/sample-conf/lcompact_csppmemtab.yaml#L100)
+
+### **[配置样例：使用 json](https://github.com/topling/rockside/blob/master/sample-conf/lcompact_csppmemtab.json#L81-L88)**
+```json
+"MemTableRepFactory": {
+   "cspp": {
+      "class": "cspp",
+      "params": {
+         "mem_cap": "1G",
+         "use_vm": false,
+         "token_use_idle": true
+      }
+   },
+   "skiplist": {
+      "class": "SkipList",
+      "params": {
+         "lookahead": 0
+      }
+   }
+}
+```
+在 json 中定义好 cspp 对象之后，这样[引用该 cspp memtable](https://github.com/topling/rockside/blob/master/sample-conf/lcompact_csppmemtab.json#L126)
+## **背景**
 在 MyRocks 的一个场景，MyRocks(RocksDB+MySQL) 的表现远不如预期，写入速度甚至只有 InnoDB 的 70%。这是我们万万不能接受的一个结果，经过仔细排查，我们发现，SkipList 相关的时间开销（主要是 Comparator 耗时）占了 60% 以上！
 
 在这个场景中，数据条目数量非常大（20 多亿条），但表的结构很简单，类似这样：
@@ -12,7 +56,7 @@ CREATE TABLE Counting(
 
 在 MyRocks 中，`Counting` 表对应到存储引擎上：name 字段就是 key，count 字段是 value，对于一般的场景，value 尺寸是远大于 key 的，但在这个场景中，key 的尺寸却远大于 value，一下就命中了 MyRocks 的软肋……
 
-## RocksDB 的 MemTable
+## **RocksDB 的 MemTable**
 架构上，RocksDB MemTable 的设计目标是可插拔的不同实现的，在具体实现上，RocksDB 使用 SkipList 作为默认的 MemTable，其最大的优点是可以并发插入。
 
 然而，RocksDB MemTable 的架构设计实际上有诸多的问题：
