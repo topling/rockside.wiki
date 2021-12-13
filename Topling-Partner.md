@@ -9,7 +9,7 @@
 [ToplingDB](https://github.com/topling/toplingdb) 在 Makefile 中会自动 clone topling github 的私有仓库（用的是 git@ 协议，所以只要拥有访问权限，在自己的 github 账号中添加公钥是最方便的方法）。
 
 ## 2. 获取 & 编译 ToplingDB
-大部分私有仓库通过 ToplingDB 的 Makefile 自动 clone，所以需要相应的访问权限，如果没有权限，自动 clone 会失败，该模块就被忽略，ToplingDB 仍会成功编译，只是编译产物(librocksdb.so)中不会包含相应组件。————这也是 SidePlugin 体系的一个独特优势。
+大部分私有仓库通过 ToplingDB 的 Makefile 自动 clone，所以需要相应的访问权限，如果没有权限，自动 clone 会失败，该模块就被忽略，ToplingDB 仍会成功编译，只是编译产物(librocksdb.so)中不会包含相应组件。———这也是 SidePlugin 体系的一个独特优势。
 
 参考 [ToplingDB db_bench 的编译、运行方法](https://github.com/topling/toplingdb#run-db_bench)。
 
