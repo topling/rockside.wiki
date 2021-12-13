@@ -42,6 +42,21 @@ MemTableRepFactory:
 }
 ```
 在 json 中定义好 cspp 对象之后，这样[引用该 cspp memtable](https://github.com/topling/rockside/blob/master/sample-conf/lcompact_csppmemtab.json#L126)
+## **memtablerep_bench**
+ToplingDB 在 RocksDB 的 memtablerep_bench 中加入了 cspp，以下脚本对比 skiplist 和 cspp（linux 下必须保证设置了足够的 `vm.nr_hugepages`）
+```bash
+make DEBUG_LEVEL=0 memtablerep_bench -j`nproc`
+./memtablerep_bench -benchmarks=fillrandom,readrandom,readwrite \
+  -memtablerep=skiplist -huge_page_tlb_size=2097152 \
+  -write_buffer_size=536870912 -item_size=0 -num_operations=10000000
+./memtablerep_bench -benchmarks=fillrandom,readrandom,readwrite \
+  -memtablerep='cspp:{"mem_cap":"512M","use_hugepage":true}' \
+  -write_buffer_size=536870912 -item_size=0 -num_operations=10000000
+```
+注意 1：memtablerep_bench 只有单线程写，即便增加了 -num_threads 参数
+
+注意 2：测试结果表现出的性能差异包含了调用链开销，如果去除调用链开销，性能的差异会更大
+
 ## **背景**
 在 MyRocks 的一个场景，MyRocks(RocksDB+MySQL) 的表现远不如预期，写入速度甚至只有 InnoDB 的 70%。这是我们万万不能接受的一个结果，经过仔细排查，我们发现，SkipList 相关的时间开销（主要是 Comparator 耗时）占了 60% 以上！
 
