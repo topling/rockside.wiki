@@ -53,7 +53,6 @@ make DEBUG_LEVEL=0 memtablerep_bench -j`nproc`
   -memtablerep='cspp:{"mem_cap":"16G","use_hugepage":true}' \
   -write_buffer_size=536870912 -item_size=0 -num_operations=10000000
 ```
-* 注意：memtablerep_bench 只有单线程写，即便增加了 -num_threads 参数
 * 注意：-item_size=0 表示将 value 的长度设为 0，从而去除 memcpy value 的影响
 * 注意：测试结果中最有参考价值的指标是 **write us/op** 和 **read us/op**
 * 注意：测试结果表现出的性能差异包含了调用链开销，如果去除调用链开销，性能的差异会更大
