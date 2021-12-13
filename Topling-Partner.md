@@ -12,4 +12,4 @@
 
 github 仓库 | wiki 文档
 ------------|---------------
-[cspp-memtable](https://github.com/topling/cspp-memtable)|ToplingCSPPMemTab
+[cspp-memtable](https://github.com/topling/cspp-memtable)|[[ToplingCSPPMemTab]]
