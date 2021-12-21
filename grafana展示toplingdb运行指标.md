@@ -12,7 +12,57 @@ toplingdb直接内置和展示运行情况接口，通过一个配置文件设�
 - prometheus地址为 http://192.168.31.3:55121
 - grafana地址为 http://192.168.31.3:55122
 
+**toplingdb支持prometheus接口**  
+- statistics内容  
+示例是/statistics/stat-strings，对应于配置中的"Statistics"的内容，可以有多个，依赖配置文件设置。
+```
+#  抓取配置列表
+scrape_configs:
+
+  - job_name: 'stat-strings'
+    metrics_path: '/statistics/stat-strings'
+    params:
+        metric: ['1']
+        html: ['0']
+    static_configs:
+        - targets: ['db_ip_port']
+```
+- props内容  
+可以有多个不同的内容（不同db，不同column_families），依赖配置文件，prometheus设置示例如下。  
+后续运行示例中只有一个strings的default column_families。
+```
+  - job_name: 'props-zsets-default'
+    metrics_path: '/props/zsets/default'
+    params:
+        metric: ['1']
+        html: ['0']
+        noint: ['0']
+    static_configs:
+        - targets: ['db_ip_port']
+
+  - job_name: 'props-zsets-data_cf'
+    metrics_path: '/props/zsets/data_cf'
+    params:
+        metric: ['1']
+        html: ['0']
+        noint: ['0']
+    static_configs:
+        - targets: ['db_ip_port']
+        
+  - job_name: 'props-zsets-score_cf'
+    metrics_path: '/props/zsets/score_cf'
+    params:
+        metric: ['1']
+        html: ['0']
+        noint: ['0']
+    static_configs:
+        - targets: ['db_ip_port']
+
+```
+注意： 接口展示具体内容时rocksdb相关统计信息，这里不展开介绍，请参考相关资料。
+
 **db_bench使用说明：config.json内容见"4 config.json内容"**  
+
 注意这里LD_LIBRARY_PATH的内容修改为你自己的代码位置，之后在代码目录直接执行即可。  
 /data是自己创建的存储数据的目录
 ```
@@ -22,7 +72,6 @@ cp sideplugin/rockside/src/topling/web/{style.css,index.html} /data/toplingdb/st
 ```
 
 ## 1. 设置static接口内容相关配置项
-**目前参考todis配置内容**  
 
 toplingdb有许多灵活设置，不是每个指标在你的设置下有有相应内容数据，一些不需要数据的数据指标可以通过这个设置忽略。目前操作的是statistics数据。
 
