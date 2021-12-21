@@ -1,13 +1,13 @@
-**请先阅读“grafana展示toplingdb运行指标 基础”。**
+**请先阅读 “grafana展示toplingdb运行指标 基础”**
 
-"grafana展示toplingdb运行指标-基础"介绍了grafana展示toplingdb指标的基本设置内容。本节介绍grafana的dashboard相关设置，以方便使用。
+"grafana 展示 toplingdb 运行指标-基础"介绍了 grafana 展示 toplingdb 指标的基本设置内容。本节介绍 grafana 的 dashboard 相关设置，以方便使用。
 
 本节介绍内容为最基本设置方式，理解基本内容后就可以自行个性化配置了。
 
-## grafana展示内容
+## grafana 展示内容
 
-#### 展示props内容
-- 设置grafana变量
+#### 展示 props 内容
+- 设置 grafana 变量
 
 变量设置内容：  
 整理有些指标可以合并，方便处理，本次直接使用不处理，感兴趣请自行合并。
@@ -23,13 +23,13 @@ engine:num_immutable_mem_table,engine:num_immutable_mem_table_flushed,engine:mem
 ![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_grafana_config/3.png)
 
 
-#### 展示statistics的histogram内容
+#### 展示 statistics 的 histogram 内容
 
 - 指标内容，变量设置方法同上。
 ```
 engine:bytes:per:multiget,engine:bytes:per:read,engine:bytes:per:write,engine:compaction:outfile:sync:micros,engine:compaction:times:cpu_micros,engine:compaction:times:micros,engine:cond:wait:nanos,engine:db:flush:micros,engine:db:get:micros,engine:db:multiget:micros,engine:db:seek:micros,engine:db:write:micros,engine:db:write:stall,engine:dcompaction:input:raw:bytes,engine:dcompaction:input:zip:bytes,engine:dcompaction:output:file:raw:size,engine:dcompaction:output:file:zip:size,engine:error:handler:autoresume:retry:count,engine:hard:rate:limit:delay:count,engine:l0:slowdown:count,engine:lcompaction:input:raw:bytes,engine:lcompaction:input:zip:bytes,engine:lcompaction:output:file:raw:size,engine:lcompaction:output:file:zip:size,engine:manifest:file:sync:micros,engine:memtab:construct:nanos,engine:memtable:compaction:count,engine:memtab:write:kv:nanos,engine:mutex:wait:nanos,engine:number:per:multiget,engine:numfiles:in:singlecompaction,engine:num:files:stall:count,engine:num:sst:read:per:level,engine:num:subcompactions:scheduled,engine:read:block:compaction:micros,engine:read:num:merge_operands,engine:soft:rate:limit:delay:count,engine:sst:batch:size,engine:sst:read:micros,engine:subcompaction:setup:times:micros,engine:switch:wal:nanos,engine:table:open:io:micros,engine:table:sync:micros,engine:wal:file:sync:micros,engine:write:wal:nanos,
 ```
-- 设置panel内容
+- 设置 panel 内容
 
 ![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_grafana_config/4.png)
 
@@ -37,8 +37,8 @@ engine:bytes:per:multiget,engine:bytes:per:read,engine:bytes:per:write,engine:co
 
 ![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_grafana_config/5.png)
 
-#### 展示statistics的的普通指标内容
-设置方法同props展示，不再重复。
+#### 展示 statistics 的的普通指标内容
+设置方法同 props 展示，不再重复。
 - 指标内容
 ```
 engine:bloom:filter:useful,engine:bloom:filter:full:positive,engine:bloom:filter:full:true:positive,engine:bloom:filter:micros,engine:memtable:hit,engine:memtable:miss,engine:l0:hit,engine:l1:hit,engine:l2andup:hit,engine:compaction:key:drop:new,engine:compaction:key:drop:obsolete,engine:compaction:key:drop:range_del,engine:compaction:key:drop:user,engine:compaction:range_del:drop:obsolete,engine:compaction:optimized:del:drop:obsolete,engine:compaction:cancelled,engine:number:keys:written,engine:number:keys:read,engine:number:keys:updated,engine:bytes:read,engine:number:db:seek,engine:number:db:next,engine:number:db:prev,engine:number:db:seek:found,engine:number:db:next:found,engine:number:db:prev:found,engine:db:iter:bytes:read,engine:no:file:closes,engine:no:file:opens,engine:no:file:errors,engine:l0:slowdown:micros,engine:memtable:compaction:micros,engine:l0:num:files:stall:micros,engine:stall:micros,engine:db:cond:wait:nanos,engine:db:mutex:wait:nanos,engine:rate:limit:delay:millis,engine:num:iterators,engine:number:multiget:get,engine:number:multiget:keys:read,engine:number:multiget:bytes:read,engine:number:deletes:filtered,engine:number:merge:failures,engine:bloom:filter:prefix:checked,engine:bloom:filter:prefix:useful,engine:number:reseeks:iteration,engine:getupdatessince:calls,engine:wal:synced,engine:write:timeout,engine:compact:read:marked:bytes,engine:compact:read:periodic:bytes,engine:compact:read:ttl:bytes,engine:compact:write:marked:bytes,engine:compact:write:periodic:bytes,engine:compact:write:ttl:bytes,engine:number:direct:load:table:properties,engine:merge:operation:time:nanos,engine:filter:operation:time:nanos,engine:read:amp:estimate:useful:bytes,engine:read:amp:total:read:bytes,engine:number:rate_limiter:drains,engine:number:iter:skip,engine:number:multiget:keys:found,engine:num:iterator:created,engine:num:iterator:deleted,engine:files:marked:trash,engine:files:deleted:immediately,engine:error:handler:bg:errro:count,engine:error:handler:bg:io:errro:count,engine:error:handler:bg:retryable:io:errro:count,engine:error:handler:autoresume:count,engine:error:handler:autoresume:retry:total:count,engine:error:handler:autoresume:success:count,engine:bytes:written,engine:wal:bytes,engine:flush:write:bytes,engine:write:self,engine:write:other,engine:write:wal,engine:compact:read:bytes,engine:compact:write:bytes,engine:superversion_acquires,engine:superversion_cleanups,engine:superversion_releases,
