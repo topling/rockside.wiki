@@ -1,10 +1,10 @@
 
 **准备内容**
-- 自己使用toplingdb的可运行程序； 当前示例是使用db_bench完成。
-- 安装prometheus
-- 安装grafana
+- 自己使用 toplingdb 的可运行程序； 当前示例是使用db_bench完成。
+- 安装 prometheus
+- 安装 grafana
 - 基本了解配置文件格式
-toplingdb直接内置和展示运行情况接口，通过一个配置文件设置，这里不展开介绍。
+toplingdb 直接内置和展示运行情况接口，通过一个配置文件设置，这里不展开介绍。
 
 **测试环境说明**
 - 使用docker测试
@@ -12,9 +12,9 @@ toplingdb直接内置和展示运行情况接口，通过一个配置文件设�
 - prometheus地址为 http://192.168.31.3:55121
 - grafana地址为 http://192.168.31.3:55122
 
-**toplingdb支持prometheus接口**  
-- statistics内容  
-示例是/statistics/stat-strings，对应于配置中的"Statistics"的内容，可以有多个，依赖配置文件设置。
+**toplingdb 支持 prometheus 接口**  
+- statistics 内容  
+示例是 /statistics/stat-strings，对应于配置中的"Statistics"的内容，可以有多个，依赖配置文件设置。
 ```
 #  抓取配置列表
 scrape_configs:
@@ -27,8 +27,8 @@ scrape_configs:
     static_configs:
         - targets: ['db_ip_port']
 ```
-- props内容  
-可以有多个不同的内容（不同db，不同column_families），依赖配置文件，prometheus设置示例如下。  
+- props 内容  
+可以有多个不同的内容（不同 db，不同 column_families），依赖配置文件，prometheus 设置示例如下。  
 后续运行示例中只有一个strings的default column_families。
 ```
   - job_name: 'props-zsets-default'
@@ -59,28 +59,28 @@ scrape_configs:
         - targets: ['db_ip_port']
 
 ```
-注意： 接口展示具体内容时rocksdb相关统计信息，这里不展开介绍，请参考相关资料。
+注意： 接口展示具体内容时 rocksdb 相关统计信息，这里不展开介绍，请参考相关资料。
 
 **db_bench使用说明：config.json内容见"4 config.json内容"**  
 
-注意这里LD_LIBRARY_PATH的内容修改为你自己的代码位置，之后在代码目录直接执行即可。  
-/data是自己创建的存储数据的目录
+注意这里 LD_LIBRARY_PATH 的内容修改为你自己的代码位置，之后在代码目录直接执行即可。  
+/data 是自己创建的存储数据的目录
 ```
 export LD_LIBRARY_PATH=/code/toplingdb:/code/toplingdb/sideplugin/topling-zip/build/Linux-x86_64-g++-8.3-bmi2-1/lib_shared:/code/toplingdb/sideplugin/topling-zip/build/Linux-x86_64-g++-8.3-bmi2-1/rls/boost-shared/bin.v2/libs/fiber/build/gcc-8/release/threading-multi/visibility-hidden:/code/toplingdb/sideplugin/topling-zip/build/Linux-x86_64-g++-8.3-bmi2-1/rls/boost-shared/bin.v2/libs/filesystem/build/gcc-8/release/threading-multi/visibility-hidden:/code/toplingdb/sideplugin/topling-zip/build/Linux-x86_64-g++-8.3-bmi2-1/rls/boost-shared/bin.v2/libs/context/build/gcc-8/release/threading-multi/visibility-hidden:/code/toplingdb/sideplugin/topling-zip/build/Linux-x86_64-g++-8.3-bmi2-1/rls/boost-shared/bin.v2/libs/system/build/gcc-8/release/threading-multi/visibility-hidden:/code/toplingdb/sideplugin/topling-zip/build/Linux-x86_64-g++-8.3-bmi2-1/rls/boost-shared/stage/lib
 cp sideplugin/rockside/src/topling/web/{style.css,index.html} /data/toplingdb/strings
 ./db_bench -json ./config.json -num 1000000000 -disable_wal=true -value_size 2000 -benchmarks=fillrandom,readrandom -batch_size=10
 ```
 
-## 1. 设置static接口内容相关配置项
+## 1. 设置 static 接口内容相关配置项
 
-toplingdb有许多灵活设置，不是每个指标在你的设置下有有相应内容数据，一些不需要数据的数据指标可以通过这个设置忽略。目前操作的是statistics数据。
+toplingdb 有许多灵活设置，不是每个指标在你的设置下有有相应内容数据，一些不需要数据的数据指标可以通过这个设置忽略。目前操作的是 statistics 数据。
 
 - discard_tickers  
-需要忽略的prometheus gauge或conter类型数据；
+需要忽略的 prometheus gauge 或 conter 类型数据；
 - discard_histograms  
-需要忽略的prometheus histogram类型数据；
+需要忽略的 prometheus histogram 类型数据；
 
-更详细可参见最后config.json内容
+更详细可参见最后 config.json 内容
 ```
    "Statistics": {
       "stat-strings" : {
@@ -104,10 +104,10 @@ toplingdb有许多灵活设置，不是每个指标在你的设置下有有相�
     },
 ```
 
-## 2. prometheus设置内容
+## 2. prometheus 设置内容
 
 #### 数据示例
-"/statistics/stat-strings"和"/props/strings/default"对应请求的url地址。
+"/statistics/stat-strings"和"/props/strings/default"对应请求的 url 地址。
 数据示例：
 ```
 $ curl -s "http://192.168.31.3:55125/statistics/stat-strings?html=0&metric=1" | head -5
@@ -127,7 +127,7 @@ engine:background_errors 0
 ```
 
 #### 配置内容
-192.168.31.3:55125 是你的是使用toplingdb程序监听端口。  
+192.168.31.3:55125 是你的是使用 toplingdb 程序监听端口。  
 注意设置两个http请求参数：数据示例中的“?html=0&metric=1”部分。
 - metric: ['1']
 - html: ['0']
@@ -152,20 +152,20 @@ scrape_configs:
         - targets: ['192.168.31.3:55125']
 ```
 
-## 3. grafana设置过程
+## 3. grafana 设置过程
 
-### 设置数据源为你的prometheus地址
+### 设置数据源为你的 prometheus 地址
 ![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/set-prometheus-url.png)
 
-### 创建dashboard
-创建两个dashboard分别用来展示prometheus的gauge指标、counter指标和histogram指标。  
+### 创建 dashboard
+创建两个 dashboard 分别用来展示 prometheus 的 gauge 指标、counter 指标和 histogram 指标。  
 **其他指标可以自行添加，指标内容可以通过数据示例curl请求或者直接网页打开的方式查看，推荐使用curl请求获取查看。**
 
-##### gauge或者counter类指标展示内容
+##### gauge 或者 counter 类指标展示内容
 engine:number:superversion_acquires
 ![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/gauge-counter.png)
 
-##### histogram内容展示示例
+##### histogram 内容展示示例
 histogram_quantile(0.5, rate(engine:bytes:per:write_bucket[1m]))
 ![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/histogram.png)
 
@@ -175,9 +175,9 @@ histogram_quantile(0.5, rate(engine:bytes:per:write_bucket[1m]))
 主要配置值：注意相关变量设置为这个值就可以了
 - /toplingdb/strings
 - 10005  
-这里使用了docker，10005是内部端口，映射到外部就是55125。
+这里使用了 docker，10005 是内部端口，映射到外部就是 55125。
 
-参照sideplugin/rockside/sample-conf/lcompact_community.json修改如下
+参照 sideplugin/rockside/sample-conf/lcompact_community.json 修改如下
 ```
 {
     "http": {
