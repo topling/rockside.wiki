@@ -1,3 +1,5 @@
+**请先阅读“grafana展示toplingdb运行指标 基础”。**
+
 "grafana展示toplingdb运行指标-基础"介绍了grafana展示toplingdb指标的基本设置内容。本节介绍grafana的dashboard相关设置，以方便使用。
 
 本节介绍内容为最基本设置方式，理解基本内容后就可以自行个性化配置了。
