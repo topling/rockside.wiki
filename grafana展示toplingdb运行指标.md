@@ -8,9 +8,9 @@ toplingdb直接内置和展示运行情况接口，通过一个配置文件设�
 
 **测试环境说明**
 - 使用docker测试
-- toplingdb地址为192.168.31.3:55125
-- prometheus地址为http://192.168.31.3:55121
-- grafana地址为http://192.168.31.3:55122
+- toplingdb地址为 192.168.31.3:55125
+- prometheus地址为 http://192.168.31.3:55121
+- grafana地址为 http://192.168.31.3:55122
 
 **db_bench使用说明：config.json内容见"4 config.json内容"**  
 注意这里LD_LIBRARY_PATH的内容修改为你自己的代码位置，之后在代码目录直接执行即可。  
@@ -78,7 +78,7 @@ engine:background_errors 0
 ```
 
 #### 配置内容
-192.168.31.3:55125是你的是使用toplingdb程序监听端口。  
+192.168.31.3:55125 是你的是使用toplingdb程序监听端口。  
 注意设置两个http请求参数：数据示例中的“?html=0&metric=1”部分。
 - metric: ['1']
 - html: ['0']
