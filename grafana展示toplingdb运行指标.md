@@ -275,7 +275,7 @@ histogram_quantile(0.5, rate(engine:bytes:per:write_bucket[1m]))
       }
     },
     "databases": {
-      "db_mcf": {
+      "strings": {
         "method": "DB::Open",
         "params": {
           "db_options": "$dbo",
@@ -287,6 +287,6 @@ histogram_quantile(0.5, rate(engine:bytes:per:write_bucket[1m]))
         }
       }
     },
-    "open": "db_mcf"
+    "open": "strings"
 }
 ```
