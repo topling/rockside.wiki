@@ -1,5 +1,5 @@
-**请先阅读 “grafana展示toplingdb运行指标 基础”**
-需要了解grafana dashboard设置基本操作。
+**请先阅读 “grafana展示toplingdb运行指标 基础”**  
+**需要了解grafana dashboard设置基本操作。**
 
 "grafana展示toplingdb运行指标-基础"介绍了 grafana 展示 toplingdb 指标的基本设置内容。本节介绍 grafana 的 dashboard 相关设置，以方便使用。
 
