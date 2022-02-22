@@ -1,6 +1,6 @@
 
 **准备内容**
-- 自己使用 toplingdb 的可运行程序； 当前示例是使用db_bench完成。
+- 自己使用 toplingdb 的可运行程序； 当前示例是使用 db_bench 完成。
 - 安装 prometheus
 - 安装 grafana
 - 基本了解配置文件格式
