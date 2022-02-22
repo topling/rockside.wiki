@@ -1,5 +1,5 @@
-**请先阅读 [grafana展示toplingdb运行指标 基础](https://github.com/topling/rockside/wiki/grafana%E5%B1%95%E7%A4%BAtoplingdb%E8%BF%90%E8%A1%8C%E6%8C%87%E6%A0%87-%E5%9F%BA%E7%A1%80)**  
-**需要了解grafana dashboard设置基本操作。 [grafana 官网 Dashboard overview](https://grafana.com/docs/grafana/latest/dashboards/#dashboard-overview)**
+**请先阅读 [grafana 展示 toplingdb 运行指标 基础](https://github.com/topling/rockside/wiki/grafana%E5%B1%95%E7%A4%BAtoplingdb%E8%BF%90%E8%A1%8C%E6%8C%87%E6%A0%87-%E5%9F%BA%E7%A1%80)；**  
+**需要了解 [grafana dashboard设置基本操作](https://grafana.com/docs/grafana/latest/dashboards/#dashboard-overview)。**
 
 "grafana展示toplingdb运行指标-基础"介绍了 grafana 展示 toplingdb 指标的基本设置内容。本节介绍 grafana 的 dashboard 相关设置，以方便使用。
 
