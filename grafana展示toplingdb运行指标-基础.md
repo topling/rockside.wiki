@@ -127,7 +127,7 @@ engine:background_errors 0
 ```
 
 #### 配置内容
-192.168.31.3:55125 是你的是使用 toplingdb 程序监听端口。  
+toplingdb_host:55125 是你的是使用 toplingdb 程序监听端口。  
 注意设置两个http请求参数：数据示例中的“?html=0&metric=1”部分。
 - metric: ['1']
 - html: ['0']
