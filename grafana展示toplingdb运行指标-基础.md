@@ -7,14 +7,14 @@
 toplingdb 直接内置和展示运行情况接口，通过一个配置文件设置，这里不展开介绍。
 
 **测试环境说明**
-- 使用docker测试
-- toplingdb地址为 toplingdb_host:55125
-- prometheus地址为 http://prometheus_host:55121
-- grafana地址为 http://grafana_host:55122
+- 使用 docker 测试
+- toplingdb 地址为 toplingdb_host:55125
+- prometheus 地址为 http://prometheus_host:55121
+- grafana 地址为 http://grafana_host:55122
 
 **toplingdb 支持 prometheus 接口**  
 - statistics 内容  
-示例是 /statistics/stat-strings，对应于配置中的"Statistics"的内容，可以有多个，依赖配置文件设置。
+示例是 /statistics/stat-strings，对应于配置中的 "Statistics" 的内容，可以有多个，依赖配置文件设置。
 ```
 #  抓取配置列表
 scrape_configs:
@@ -29,7 +29,7 @@ scrape_configs:
 ```
 - props 内容  
 可以有多个不同的内容（不同 db，不同 column_families），依赖配置文件，prometheus 设置示例如下。  
-后续运行示例中只有一个strings的default column_families。
+后续运行示例中只有一个 strings 的 default column_families。
 ```
   - job_name: 'props-zsets-default'
     metrics_path: '/props/zsets/default'
@@ -61,7 +61,7 @@ scrape_configs:
 ```
 注意： 接口展示具体内容时 rocksdb 相关统计信息，这里不展开介绍，请参考相关资料。
 
-**db_bench使用说明：config.json内容见"4 config.json内容"**  
+**db_bench 使用说明：config.json 内容见"4 config.json 内容"**  
 
 注意这里 LD_LIBRARY_PATH 的内容修改为你自己的代码位置，之后在代码目录直接执行即可。  
 /data 是自己创建的存储数据的目录
@@ -107,7 +107,7 @@ toplingdb 有许多灵活设置，不是每个指标在你的设置下有有相�
 ## 2. prometheus 设置内容
 
 #### 数据示例
-"/statistics/stat-strings"和"/props/strings/default"对应请求的 url 地址。
+"/statistics/stat-strings"和"/props/strings/default" 对应请求的 url 地址。
 数据示例：
 ```
 $ curl -s "http://toplingdb_host:55125/statistics/stat-strings?html=0&metric=1" | head -5
@@ -128,7 +128,7 @@ engine:background_errors 0
 
 #### 配置内容
 toplingdb_host:55125 是你的是使用 toplingdb 程序监听端口。  
-注意设置两个http请求参数：数据示例中的“?html=0&metric=1”部分。
+注意设置两个 http 请求参数：数据示例中的 “?html=0&metric=1” 部分。
 - metric: ['1']
 - html: ['0']
 ```
@@ -170,7 +170,7 @@ histogram_quantile(0.5, rate(engine:bytes:per:write_bucket[1m]))
 ![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/histogram.png)
 
 
-## 4. config.json内容
+## 4. config.json 内容
 
 主要配置值：注意相关变量设置为这个值就可以了
 - /toplingdb/strings
