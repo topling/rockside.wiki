@@ -22,6 +22,6 @@
 我们采用的方法是：显示实例化，[头文件](https://github.com/rockeet/rockside/blob/master/src/topling/side_plugin_factory.h) 只包含模板声明，在一个单独的 [side_plugin_tpl_inst.cc](https://github.com/rockeet/rockside/blob/master/src/topling/side_plugin_tpl_inst.cc) 文件中包含模板的实现以及显式实例化。
 
 显式实例化不光解决了 double free 这个问题，还附带产生另外的收益：
-1. 隐式实例化了错误的类型
+1. 发现并修复其它 bug：隐式实例化了错误的类型
 2. 减小了目标代码的尺寸
 3. 加快了编译速度
