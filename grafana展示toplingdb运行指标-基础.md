@@ -8,9 +8,9 @@ toplingdb 直接内置和展示运行情况接口，通过一个配置文件设�
 
 **测试环境说明**
 - 使用docker测试
-- toplingdb地址为 192.168.31.3:55125
-- prometheus地址为 http://192.168.31.3:55121
-- grafana地址为 http://192.168.31.3:55122
+- toplingdb地址为 toplingdb_host:55125
+- prometheus地址为 http://prometheus_host:55121
+- grafana地址为 http://grafana_host:55122
 
 **toplingdb 支持 prometheus 接口**  
 - statistics 内容  
@@ -110,7 +110,7 @@ toplingdb 有许多灵活设置，不是每个指标在你的设置下有有相�
 "/statistics/stat-strings"和"/props/strings/default"对应请求的 url 地址。
 数据示例：
 ```
-$ curl -s "http://192.168.31.3:55125/statistics/stat-strings?html=0&metric=1" | head -5
+$ curl -s "http://toplingdb_host:55125/statistics/stat-strings?html=0&metric=1" | head -5
 engine:compaction:key:drop:new 426761
 engine:number:keys:written 58279080
 engine:bytes:written 117793676496
@@ -118,7 +118,7 @@ engine:no:file:opens 689
 engine:db:mutex:wait:nanos 4462357547
 ```
 ```
-$ curl -s "http://192.168.31.3:55125/props/strings/default?html=0&metric=1" | head -5
+$ curl -s "http://toplingdb_host:55125/props/strings/default?html=0&metric=1" | head -5
 engine:num_immutable_mem_table 2
 engine:num_immutable_mem_table_flushed 0
 engine:mem_table_flush_pending 0
@@ -140,7 +140,7 @@ scrape_configs:
         metric: ['1']
         html: ['0']
     static_configs:
-        - targets: ['192.168.31.3:55125']
+        - targets: ['toplingdb_host:55125']
 
   - job_name: 'props-strings'
     metrics_path: '/props/strings/default'
@@ -149,7 +149,7 @@ scrape_configs:
         html: ['0']
         noint: ['0']
     static_configs:
-        - targets: ['192.168.31.3:55125']
+        - targets: ['toplingdb_host:55125']
 ```
 
 ## 3. grafana 设置过程
