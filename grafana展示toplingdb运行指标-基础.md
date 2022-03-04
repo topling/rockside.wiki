@@ -155,7 +155,7 @@ scrape_configs:
 ## 3. grafana 设置过程
 
 ### 设置数据源为你的 prometheus 地址
-![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/set-prometheus-url.png)
+![image](https://raw.githubusercontent.com/wiki/topling/rockside/grafana展示toplingdb运行指标-基础/set-prometheus-url.png)
 
 ### 创建 dashboard
 创建两个 dashboard 分别用来展示 prometheus 的 gauge 指标、counter 指标和 histogram 指标。  
@@ -163,11 +163,11 @@ scrape_configs:
 
 ##### gauge 或者 counter 类指标展示内容
 engine:number:superversion_acquires
-![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/gauge-counter.png)
+![image](https://raw.githubusercontent.com/wiki/topling/rockside/grafana展示toplingdb运行指标-基础/gauge-counter.png)
 
 ##### histogram 内容展示示例
 histogram_quantile(0.5, rate(engine:bytes:per:write_bucket[1m]))
-![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/histogram.png)
+![image](https://raw.githubusercontent.com/wiki/topling/rockside/grafana展示toplingdb运行指标-基础/histogram.png)
 
 
 ## 4. config.json 内容
