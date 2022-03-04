@@ -1,0 +1,31 @@
+# 在线修改配置
+使用 ToplingDB，可以在 json/yaml 中设定的配置，这些配置在进程运行过程中是固定的，无法修改。然而，在实际应用中，在线修改配置是个很现实的需求。
+
+2022-03-04，我们通过内嵌的 Web Service 实现了在线修改配置的功能。主要分两大类：
+
+# DBOptions & CFOptions
+在 RocksDB 体系中，DBOptions & CFOptions 都分为 Mutable 和 Immutable 两类，我们当然只能在线修改 Mutable Options。理论上，我们应该使用和 json/yaml 相同的语法来修改这些配置，但是，在 RocksDB 中，可能是基于接口安全考虑，修改配置用的是 `unordered_map<string, string>`，而不是相应的 Option class。
+
+所以，一方面为了简单（不简单的是理论上我们可以深度修改 RocksDB 代码来实现目标），另一方面软件工程有个实践信条：**尽量让危险的操作复杂晦涩**。对 DBOptions & CFOptions，我们采用 RocksDB 自己的，比较复杂晦涩的语法：
+
+## 针对 DB_MultiCF (有多个 CF 的 DB)，举例：
+```json
+{
+  "cfname": "default",
+  "cfo": "max_write_buffer_number=5;level0_stop_writes_trigger=50;",
+  "dbo": "delayed_write_rate=8M;max_background_compactions=40;"
+}
+```
+这些字段(cfname, cfo, dbo)都是可选字段，将以上 json 保存为文件 mdb-cf-opt.txt，我们使用 `curl` 命令来修改配置：
+```sh
+# 使用 -d 参数时，curl 默认使用 HTTP POST 方法
+curl -d @mdb-cf-opt.txt "http://192.168.31.10:8081/db/strings?html=0"
+```
+
+## 针对 DB (只有单个 CF 的 DB)，举例：
+```json
+"max_write_buffer_number=5;level0_stop_writes_trigger=50;delayed_write_rate=8M;max_background_compactions=40;"
+```
+
+# 其它对象
+其它对象使用 json 语法修改
