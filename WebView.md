@@ -8,18 +8,18 @@
 
 总的入口链接 `http://site:8081`，后面介绍的内容都可以通过单击主页上相应链接进入，之后选择具体展示内容。
 
-![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/1_1.png)
+![image](https://raw.githubusercontent.com/wiki/topling/rockside/WebView/1_1.png)
 
 ## 2. db/dbname
 该页面 url 形如：`http://site:8081/db/dbname?html=1`，是该 db 所有信息的总入口。  
 #### db主页
 可以通过单击主页db进入，内容如下：
 
-![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/2_1.png)  
+![image](https://raw.githubusercontent.com/wiki/topling/rockside/WebView/2_1.png)  
 #### strings
 单击上图的stirng展示配置内容如下：
 
-![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/2_2.png)
+![image](https://raw.githubusercontent.com/wiki/topling/rockside/WebView/2_2.png)
 
 展示名为 dbname 的 db 信息，例如 CFOptions, DBOptions, CFProps, 版本、编译选项等信息。
 
@@ -30,17 +30,17 @@
 ## 3. CFProps cfname properties ${dbname/cfname}
 #### 该项内容主页  
 通过单击主页的props进入。  
-![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/3_1.png)
+![image](https://raw.githubusercontent.com/wiki/topling/rockside/WebView/3_1.png)
 
 #### string 数字指标
-![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/3_2.png)
+![image](https://raw.githubusercontent.com/wiki/topling/rockside/WebView/3_2.png)
 
 #### 展示每层状态信息
-![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/3_3.gif)
+![image](https://raw.githubusercontent.com/wiki/topling/rockside/WebView/3_3.gif)
 
 #### 下拉sst内容信息  
 每一层的SST文件列表，高亮表示正在 Compact  
-![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/3_4_zhihu_new.jpg)
+![image](https://raw.githubusercontent.com/wiki/topling/rockside/WebView/3_4_zhihu_new.jpg)
 
 #### 该 url 有几个特有的参数：
 
@@ -53,12 +53,12 @@ nozero | bool | 是否显示 int 值为 0 的指标，默认显示
 ## 4. TableFactory / table\_factory
 显示所有 TableFactory，其中比较重要的是 DispatchTable 的展示，我们按 level 展示 DispatchTable 不同 Level 的 Compact 状态。
 #### 该项主页  
-![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/4_1.png)  
+![image](https://raw.githubusercontent.com/wiki/topling/rockside/WebView/4_1.png)  
 
 #### dispatch
 图示为网页自动刷新效果
 
-![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/4_2.gif)
+![image](https://raw.githubusercontent.com/wiki/topling/rockside/WebView/4_2.gif)
 
 ##### 注意：  
 在使用分布式 Compact 时，来自各 CompactWorker 的信息会被汇总展示，就好像这些 Compact 是在本地执行的一样。
@@ -70,15 +70,15 @@ nozero | bool | 是否显示 int 值为 0 的指标，默认显示
 
 #### 该项主页
 
-![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/5_1.png)
+![image](https://raw.githubusercontent.com/wiki/topling/rockside/WebView/5_1.png)
 
 #### dcompact内容  
-![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/5_2.png)
+![image](https://raw.githubusercontent.com/wiki/topling/rockside/WebView/5_2.png)
 
 #### 单击上图的workers展示内容  
 图示网页为自动刷新效果
 
-![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/image_toplingdb_web/5_3.gif)
+![image](https://raw.githubusercontent.com/wiki/topling/rockside/WebView/5_3.gif)
 
 
 #### 页面有两个额外参数：
