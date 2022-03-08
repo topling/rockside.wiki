@@ -12,10 +12,12 @@
 ```json
 {
   "cfo": {
-    "default": "max_write_buffer_number=10;level0_slowdown_writes_trigger=18;level0_stop_writes_trigger=100;"
+    "default": "max_write_buffer_number=10;level0_stop_writes_trigger=100;"
   },
-  "dbo": "max_background_compactions=17;max_background_flushes=4;max_subcompactions=3;delayed_write_rate=15M"
-}```
+  "dbo": "max_background_compactions=17;;delayed_write_rate=15M"
+}
+```
+
 cfo 和 dbo 都是可选字段，将以上 json 保存为文件 mdb-cf-opt.txt，我们使用 `curl` 命令来修改配置：
 ```sh
 # 使用 -d 参数时，curl 默认使用 HTTP POST 方法
