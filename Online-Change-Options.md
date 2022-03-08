@@ -21,7 +21,7 @@
 cfo 和 dbo 都是可选字段，将以上 json 保存为文件 mdb-cf-opt.txt，我们使用 `curl` 命令来修改配置：
 ```sh
 # 使用 -d 参数时，curl 默认使用 HTTP POST 方法
-curl -d @mdb-cf-opt.txt "http://192.168.31.10:8081/db/strings?html=0"
+curl -d @mdb-cf-opt.txt "http://somehost:port/db/strings?html=0"
 ```
 
 ## 针对 DB (只有单个 CF 的 DB)，举例：
@@ -31,3 +31,23 @@ curl -d @mdb-cf-opt.txt "http://192.168.31.10:8081/db/strings?html=0"
 
 # 其它对象
 其它对象使用 json 语法修改
+
+## 修改 MemTableRepFactory
+修改 MemTableRepFactory 对我们(ToplingDB)有很大的价值，因为我们期望能立竿见影地看到 CSPPMemTable 相比 SkipList 的优越性。但是 MemTableRepFactory 在 RocksDB 中是 Immutable 的，不过这没关系，我们可以通过一个中间层 [DynaMemTableFactory](https://github.com/topling/rockside/blob/master/src/topling/builtin_plugin_basic.cc#L406-L460) 来实现，配置的时候：
+```json
+"dyna": {
+        "class": "Dyna",
+        "params": {
+          "real_fac": "${cspp}"
+        }
+      }
+```
+
+在线修改的时候：
+```sh
+# 改为 cspp
+curl -d '{"real_fac": "${cspp}"}' "http://somehost:port/memtable_factory/dyna?html=0"
+
+# 改为 skiplist
+curl -d '{"real_fac": "${skiplist}"}' "http://somehost:port/memtable_factory/dyna?html=0"
+```
