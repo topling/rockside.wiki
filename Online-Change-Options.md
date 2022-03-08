@@ -14,7 +14,7 @@
   "cfo": {
     "default": "max_write_buffer_number=10;level0_stop_writes_trigger=100;"
   },
-  "dbo": "max_background_compactions=17;;delayed_write_rate=15M"
+  "dbo": "max_background_compactions=17;delayed_write_rate=15M"
 }
 ```
 
