@@ -31,7 +31,7 @@ curl -d @mdb-cf-opt.txt "http://somehost:port/db/strings?html=0"
 ```
 
 ## 1.3. 未来可能的改进
-以现在这种语法，CFOptions & DBOptions 使用字符串来配置，这也为将来我们使用 ToplingDB 的 json 语法来在线修改提供了扩展机会：当支持 json 语法时，目前 RocksDB 的字符串语法仍然有效，这就保留了兼容性。
+以现在这种语法，CFOptions & DBOptions 使用字符串来配置，这也为将来我们使用 ToplingDB 的 json 语法来在线修改提供了扩展机会：当支持 json 语法时，目前 RocksDB 的字符串语法仍然有效，这就保持了兼容性。
 
 # 2. 其它对象
 其它对象使用 json 语法修改
