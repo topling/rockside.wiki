@@ -33,7 +33,7 @@ curl -d @mdb-cf-opt.txt "http://somehost:port/db/strings?html=0"
 其它对象使用 json 语法修改
 
 ## 修改 MemTableRepFactory
-修改 MemTableRepFactory 对我们(ToplingDB)有很大的价值，因为我们期望能立竿见影地看到 [[ToplingCSPPMemTab]] 相比 SkipList 的优越性。但是 MemTableRepFactory 在 RocksDB 中是 Immutable 的，不过这没关系，我们可以通过实现一个中间层 [DynaMemTableFactory](https://github.com/topling/rockside/blob/master/src/topling/builtin_plugin_basic.cc#L406-L460) 来绕过 RocksDB 这个限制，[配置](https://github.com/topling/rockside/blob/master/sample-conf/lcompact_csppmemtab.json#L95-L99)的时候：
+修改 MemTableRepFactory 对我们(ToplingDB)有很大的价值，因为我们期望能立竿见影地看到 [[ToplingCSPPMemTab]] 相比 SkipList 的优越性。但是 MemTableRepFactory 在 RocksDB 中是 Immutable 的，不过这没关系，我们可以通过实现一个[中间层](https://github.com/topling/rockside/blob/master/src/topling/builtin_plugin_basic.cc#L406-L460) 来绕过 RocksDB 这个限制，[配置](https://github.com/topling/rockside/blob/master/sample-conf/lcompact_csppmemtab.json#L95-L99)的时候：
 ```json
 "dyna": {
   "class": "Dyna",
