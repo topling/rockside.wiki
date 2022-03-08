@@ -11,12 +11,12 @@
 ## 针对 DB_MultiCF (有多个 CF 的 DB)，举例：
 ```json
 {
-  "cfname": "default",
-  "cfo": "max_write_buffer_number=5;level0_stop_writes_trigger=50;",
-  "dbo": "delayed_write_rate=8M;max_background_compactions=40;"
-}
-```
-这些字段(cfname, cfo, dbo)都是可选字段，将以上 json 保存为文件 mdb-cf-opt.txt，我们使用 `curl` 命令来修改配置：
+  "cfo": {
+    "default": "max_write_buffer_number=10;level0_slowdown_writes_trigger=18;level0_stop_writes_trigger=100;"
+  },
+  "dbo": "max_background_compactions=17;max_background_flushes=4;max_subcompactions=3;delayed_write_rate=15M"
+}```
+cfo 和 dbo 都是可选字段，将以上 json 保存为文件 mdb-cf-opt.txt，我们使用 `curl` 命令来修改配置：
 ```sh
 # 使用 -d 参数时，curl 默认使用 HTTP POST 方法
 curl -d @mdb-cf-opt.txt "http://192.168.31.10:8081/db/strings?html=0"
