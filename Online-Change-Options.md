@@ -30,6 +30,9 @@ curl -d @mdb-cf-opt.txt "http://somehost:port/db/strings?html=0"
 "max_write_buffer_number=5;level0_stop_writes_trigger=50;delayed_write_rate=8M;max_background_compactions=40;"
 ```
 
+## 未来可能的改进
+以现在这种语法，CFOptions & DBOptions 使用字符串来配置，这也为将来我们使用 ToplingDB 的 json 语法来在线修改提供了扩展机会：当支持 json 语法时，目前 RocksDB 的字符串语法仍然有效，这就保留了兼容性。
+
 # 其它对象
 其它对象使用 json 语法修改
 
