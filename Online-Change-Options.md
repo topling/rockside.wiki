@@ -55,3 +55,5 @@ curl -d '{"real_fac": "${cspp}"}' "http://somehost:port/memtable_factory/dyna?ht
 # 改为 skiplist
 curl -d '{"real_fac": "${skiplist}"}' "http://somehost:port/memtable_factory/dyna?html=0"
 ```
+
+理论上，我们也可以直接修改 RocksDB 的代码，把 memtable_factory 改成 Mutable 配置，但我们没选择这样干，因为这样的修改是“霰弹式”修改，需要修改很多个地方，牵涉到很多文件，并且很可能跟上游 RocksDB 的某些后续修改产生冲突，不利于我们持续跟进上游 RocksDB。
