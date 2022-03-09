@@ -3,12 +3,13 @@
 ## 1. **概要**
 ToplingDB SidePlugin 配置系统采用 json/yaml 格式定义配置项，将 ToplingDB/RocksDB 的所有元对象均纳入此配置系统。总体而言，ToplingDB 配置系统实现了以下目标：
 1. ToplingDB/RocksDB 的所有配置需求
-2. 动态、开放、解耦的插件方案
+1. 动态、开放、解耦的插件方案
    * 用户代码无需修改，即可使用第三方模块（例如 ToplingZipTable）
    * 编写新的插件无需引入不相关的依赖（类似傻代码: if (is BlockBasedTable) ... else if (is PlainTable) ...）
-3. 可视化：通过 [Web Service](WebView) 展示引擎内部状态（相关文档）
+1. 可视化：通过 [Web Service](WebView) 展示引擎内部状态（相关文档）
    * 监控：通过 [Web Service](WebView) 将引擎指标导出到 Prometheus，进而使用 grafana 可视化
-4. 简化多语言 Binding （只需要 bind conf 对象即可）
+1. 通过 Web Service 使用 REST API [在线修改配置](Online-Change-Options)
+1. 简化多语言 Binding （只需要 bind conf 对象即可）
 
 ## 2. **详细介绍**
 ToplingDB/RocksDB 的根配置对象是 DBOptions 和 ColumnFamilyOptions，额外的 Options 对象是 DBOptions 和 ColumnFamilyOptions(简称 CFOptions) 的结合体（从后两者继承而来）。
