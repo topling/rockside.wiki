@@ -9,7 +9,7 @@
 ```c++
 // 文件 my_filter.cc
 //
-// 通过 ROCKSDB_REG_DEFAULT_CONS 注册插件，需要该头文件
+// 注册插件，需要该头文件
 #include <topling/side_plugin_factory.h>
 
 // MySimpleCompactionFilterFactory 是现有代码，不需要任何改动
