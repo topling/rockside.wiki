@@ -69,6 +69,7 @@ databases:
       db_options: "$dbo"
       column_families:
         default: "$simple_cf"
+        complex: "$complex_cf"
       path: /path/to/mydb1
   mydb2:
     method: DB::Open
@@ -76,6 +77,7 @@ databases:
       db_options: "$dbo"
       column_families:
         default: "$simple_cf"
+        complex: "$complex_cf"
       path: /path/to/mydb2
 ```
 
