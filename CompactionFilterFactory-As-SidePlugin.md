@@ -9,8 +9,7 @@
 ```c++
 // 文件 my_filter.cc
 //
-// 注册插件，需要该头文件
-#include <topling/side_plugin_factory.h>
+#include <topling/side_plugin_factory.h> // 注册插件，需要该头文件
 
 // MySimpleCompactionFilterFactory 是现有代码，不需要任何改动
 class MySimpleCompactionFilterFactory : public CompactionFilterFactory {
