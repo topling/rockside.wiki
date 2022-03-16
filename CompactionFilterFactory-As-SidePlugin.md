@@ -39,7 +39,7 @@ public:
 ROCKSDB_REG_JSON_REPO_CONS(MyComplexCompactionFilterFactory, CompactionFilterFactory);
 
 ```
-注意：注册插件之后，该文件（my_filter.cc）中的所有符号可能都不回被其它文件中的代码引用，在这种情况下，如果将 my_filter.o 编译为静态链接库，再把该静态链接库链接到可执行文件时，my_filter.o 将会被链接器删除，所以，插件必须以 .o 的形式或动态库(.so)的形式被链接，不能以静态库的形式被链接！
+注意：注册插件之后，该文件（my_filter.cc）中的所有符号可能都不会被其它文件中的代码引用，在这种情况下，如果将 my_filter.o 编译为静态链接库，再把该静态链接库链接到可执行文件时，my_filter.o 将会被链接器删除，所以，插件必须以 .o 的形式或动态库(.so)的形式被链接，不能以静态库的形式被链接！
 
 然后，在 yaml 配置文件中(如果需要，您可尝试自己将此 yaml 转化为 json)：
 ```yaml
