@@ -26,6 +26,7 @@
 可以通过该 url 发起手动 compact，方法是在 url 上增加参数 `compact=cfname`，就会对 cfname 发起一个全量的手动 compact。
 > 通过 url 执行 compact 默认是禁止的，需要在 conf 文件中启用才可以：<br/>
 > 将 permissions.web_compact 设为 true
+同理，flush 也可以通过 url 发起，语法和 compact 相同，但不需要配置 permission
 
 ## 3. CFProps cfname properties ${dbname/cfname}
 #### 该项内容主页  
