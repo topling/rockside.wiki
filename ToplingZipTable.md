@@ -9,7 +9,7 @@ CO-Index 和 PA-Zip 一起，构成一个逻辑上的 map<Key, Value>
 
 CO-Index 在 ToplingDB 中最典型的实现是 NestLoudsTrie，PA-Zip 在 ToplingDB 中最典型的实现是 DictZipBlobStore，两者都是内存压缩的，也就是说，它们在内存中的形态是压缩的，所有的搜索、读取操作都是在内存压缩的形态上执行的。
 
-ToplingZipTable **压缩**的计算开销较大（大约是 zstd 的两倍），所以，在 ToplingDB 中，主要是将它通过 DispatchTable 配置在 LSM 的较下层，并通过[分布式Compact](Distributed-Compaction)执行。
+ToplingZipTable **压缩**的计算开销较大（大约是 zstd 的两倍），所以，在 ToplingDB 中，主要是将它通过 DispatchTable 配置在 LSM 的较下层，并通过[分布式Compact](Distributed-Compaction)执行压缩。
 
 # 配置
 ToplingZipTable 是通过 SidePlugin 进行配置的，在(yaml)配置文件中，举例如下：
