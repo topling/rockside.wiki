@@ -17,7 +17,7 @@
 
 L0 SST 尺寸远大于 L1 SST 这种配置，是 ToplingDB 的推荐用法，因为：
 1. 减小了读放大（L0 SST 数量少了）
-1. 减小了写放大（全部 L1 是一个 sorted run，每个 L0 是一个 sorted run）
+1. 减小了写放大（全部 L1 是一个 sorted run，每个 L0 是一个 sorted run，从而不同 sorted run 的尺寸大致相等）
 1. `L0 + L1 -> L1` 启用 subcompact，充分并行
 
 在 ToplingDB 中，通过这些机制，将 L0 以最快的速度推到 L1，并且，因为 L1 文件较小，所以 L1 的文件数量很大，然后再利用分布式 Compact，L1->L2 的 compact 就可以充分并行起来（max_background_compactions），反正都是转移到 Compact 集群，不消耗 DB 结点的计算资源。
