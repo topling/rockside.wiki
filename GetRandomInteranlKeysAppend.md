@@ -11,7 +11,9 @@
     return false; // indicate not implemented
   }
 ```
-GetRandomInteranlKeysAppend
+函数名中 `Append` 后缀表示追加到 output，而不是覆盖 output。
+
+有了这个函数，我们就能从每个 SST 拿到多个 Key，从而将 subcompact 分得比较均匀！
 
 L0 SST 尺寸远大于 L1 SST 这种配置，是 ToplingDB 的推荐用法，因为：
 1. 减小了读放大（L0 SST 数量少了）
@@ -19,3 +21,5 @@ L0 SST 尺寸远大于 L1 SST 这种配置，是 ToplingDB 的推荐用法，因
 1. `L0 + L1 -> L1` 启用 subcompact，充分并行
 
 在 ToplingDB 中，通过这些机制，将 L0 以最快的速度推到 L1，并且，因为 L1 文件较小，所以 L1 的文件数量很大，然后再利用分布式 Compact，L1->L2 的 compact 就可以充分并行起来（max_background_compactions），反正都是转移到 Compact 集群，不消耗 DB 结点的计算资源。
+
+为了尽可能减轻 DB 结点的负载，L0 和 L1 的 SST 都不压缩，并且使用 [ToplingFastTable](ToplingFastTable)（而不是使用 BlockBasedTable）；从 L2 开始，就使用 [ToplingZipTable](ToplingZipTable) + [分布式 Compact](Distributed-Compaction)
