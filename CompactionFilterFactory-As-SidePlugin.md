@@ -35,7 +35,7 @@ public:
   }
 };
 
-// MyComplexCompactionFilterFactory 必须有构造函数(const json&, const SidePluginRepo&)
+// 增加这一行，注册插件，必须有构造函数(const json&, const SidePluginRepo&)
 ROCKSDB_REG_JSON_REPO_CONS(MyComplexCompactionFilterFactory, CompactionFilterFactory);
 
 ```
