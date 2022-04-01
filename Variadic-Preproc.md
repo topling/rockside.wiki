@@ -85,9 +85,9 @@ void func_2(int,int,int);
 `ROCKSDB_PP_VA_NAME(func_, a)` | func_1
 `ROCKSDB_PP_VA_NAME(func_, a, b)` | func_2
 `ROCKSDB_PP_VA_NAME(func_, a, b, c)` | func_3
+
 再继续：
-```C
-```
+
 宏调用 | 宏展开（中间形式） | 宏展开（最终）
 ------|--------|----------
 func()|`ROCKSDB_PP_VA_NAME(func_)()` | func_0()
