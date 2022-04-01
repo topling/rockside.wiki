@@ -58,10 +58,10 @@ int open(const char *pathname, int flags, ...);
             z,y,x,w,v,u,t,s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d,c,b,a, \
                                             9,8,7,6,5,4,3,2,1,0)
 ```
-`PP_ARG_N(...)` 会展开为该宏调用中参数的个数，它利用 `PP_ARG_X` 宏作为辅助，`PP_ARG_X` 有 `M+2` 个固定参数，再加一个可变参数列表，其展开为固定参数列表的最后一个参数 XX。
+[`PP_ARG_N(...)`](https://github.com/topling/toplingdb/blob/sideplugin-6.28.0-677d2b4a/include/rocksdb/preproc.h#L29) 会展开为该宏调用中参数的个数，它利用 [`PP_ARG_X`](https://github.com/topling/toplingdb/blob/sideplugin-6.28.0-677d2b4a/include/rocksdb/preproc.h#L26) 宏作为辅助，`PP_ARG_X` 有 `M+2` 个固定参数，再加一个可变参数列表，其展开为固定参数列表的最后一个参数 XX。
 当通过 `PP_ARG_N` 给 `PP_ARG_X` 传递的变参列表 `__VA_ARGS__` 代表的参数列表长度为 N 时，`PP_ARG_X` 的参数 XX 将展开为 N，于是我们就得到了 `__VA_ARGS__` 变参列表的长度。
 
-现在，我们再定义一个实用宏 `PP_VA_NAME`：
+现在，我们再定义一个实用宏 [`PP_VA_NAME`](https://github.com/topling/toplingdb/blob/sideplugin-6.28.0-677d2b4a/include/rocksdb/preproc.h#L35)：
 ```C
 #define PP_VA_NAME(prefix,...) \
         PP_CAT2(prefix,PP_ARG_N(__VA_ARGS__))
@@ -121,7 +121,7 @@ inline int safe_open(const char* pathname, int flags, int mode = 0600) {
 #define PP_MAP(map,ctx,...) \
         PP_VA_NAME(PP_MAP_,__VA_ARGS__)(map,ctx,##__VA_ARGS__)
 ```
-这个 PP_MAP 把每个宏参数 x 变换成 m(c,x)，假定我们有个函数：
+这个 [PP_MAP](https://github.com/topling/toplingdb/blob/sideplugin-6.28.0-677d2b4a/include/rocksdb/preproc.h#L252) 把每个宏参数 x 变换成 m(c,x)，假定我们有个函数：
 ```C
 int map(void* context,int);
 ```
