@@ -159,7 +159,7 @@ inline const T* SmartData(const T* x) { return x; }
 SmartPrintf("str=%s\n", str) | printf("num=%s\n", SmartData(str))
 SmartPrintf("str=%s, num=%d\n", str, num) | printf("str=%s, num=%d\n", SmartData(str), SmartData(num))
 
-# 使用 C++，玩出花样
+# 4. 使用 C++，玩出花样
 [ToplingDB Enum Reflection](Enum-Reflection) 的实现就使用了这一系列技巧。
 
 [topling-zip](https://github.com/topling/topling-zip) 中的 [TERARK_CMP](https://github.com/topling/topling-zip/blob/main/src/terark/util/function.hpp#L551) 也充分利用这些技巧，例如，我们可以这样使用：
