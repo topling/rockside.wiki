@@ -95,4 +95,42 @@ func(a)|`ROCKSDB_PP_VA_NAME(func_, a)(a)` | func_1(a)
 func(a, b)|`ROCKSDB_PP_VA_NAME(func_, a, b)(a, b)` | func_2(a, b)
 func(a, b, c)|`ROCKSDB_PP_VA_NAME(func_, a, b, c)(a, b, c)` | func_3(a, b, c)
 
-以这样的方式，我们可以在 C 语言的语法范围内，实现 C++ 中仅根据参数个数的 overload 。
+以这样的方式，我们可以在 C 语言的语法范围内，实现 C++ 中仅根据参数个数的 overload ，于是，我们可接解决系统调用 `open` 创建文件时误传 2 个参数的问题了：
+```C++
+// default mode = 0600
+#define safe_open_2(pathname, flags) open(pathname, flags, 0600)
+#define safe_open_3(pathname, flags, mode) open(pathname, flags, mode)
+#define safe_open(...) ROCKSDB_PP_VA_NAME(__VA_ARGS__)(__VA_ARGS__)
+// is equivalent to C++:
+inline int safe_open(const char* pathname, int flags, int mode = 0600) {
+  return open(pathname, flags, mode);
+}
+```
+
+## 3.2. 参数变换
+现在，我们来实现一个在 C++ 中使用起来更方便的 printf：
+```C++
+template<class T>
+inline typename std::enable_if<std::is_fundamental<T>::value, T>::type
+SmartDataForPrintf(T x) { return x; }
+
+template<class Seq>
+inline auto
+SmartData(const Seq& s) -> decltype(s.data()) { return s.data(); }
+
+template<class StdException>
+inline auto
+SmartData(const StdException& e) -> decltype(e.what()) { return e.what(); }
+
+template<class T>
+inline const T* SmartData(const T* x) { return x; }
+
+#define PP_SmartList(...) \
+    PP_MAP(PP_APPLY, SmartDataForPrintf, __VA_ARGS__)
+
+#define SmartPrintf(fmt, ...) printf(fmt, PP_SmartList(__VA_ARGS__))
+```
+宏调用 | 宏展开
+-------|---------
+SmartPrintf("a=%s\n", str) | printf("a=%s\n", SmartData(str))
+SmartPrintf("a=%s, b=%d\n", str, num) | printf("a=%s\n", SmartData(str), SmartData(num))
