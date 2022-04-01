@@ -98,11 +98,11 @@ func(a, b, c)|`PP_VA_NAME(func_, a, b, c)(a, b, c)` | func_3(a, b, c)
 以这样的方式，我们可以在 C 语言的语法范围内，实现 C++ 中仅根据参数个数的 overload ，于是，我们可接解决系统调用 `open` 创建文件时误传 2 个参数的问题了：
 ```C++
 // default mode = 0600
-#define safe_open_2(pathname, flags) open(pathname, flags, 0600)
-#define safe_open_3(pathname, flags, mode) open(pathname, flags, mode)
-#define safe_open(...) PP_VA_NAME(safe_open_, __VA_ARGS__)(__VA_ARGS__)
+#define SafeOpen_2(pathname, flags) open(pathname, flags, 0600)
+#define SafeOpen_3(pathname, flags, mode) open(pathname, flags, mode)
+#define SafeOpen(...) PP_VA_NAME(SafeOpen_, __VA_ARGS__)(__VA_ARGS__)
 // is equivalent to C++:
-inline int safe_open(const char* pathname, int flags, int mode = 0600) {
+inline int SafeOpen(const char* pathname, int flags, int mode = 0600) {
   return open(pathname, flags, mode);
 }
 ```
