@@ -132,5 +132,5 @@ inline const T* SmartData(const T* x) { return x; }
 ```
 宏调用 | 宏展开
 -------|---------
-SmartPrintf("a=%s\n", str) | printf("a=%s\n", SmartData(str))
-SmartPrintf("a=%s, b=%d\n", str, num) | printf("a=%s\n", SmartData(str), SmartData(num))
+SmartPrintf("str=%s\n", str) | printf("num=%s\n", SmartData(str))
+SmartPrintf("str=%s, num=%d\n", str, num) | printf("str=%s, num=%d\n", SmartData(str), SmartData(num))
