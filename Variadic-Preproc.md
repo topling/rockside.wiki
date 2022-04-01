@@ -47,4 +47,50 @@ int open(const char *pathname, int flags, ...);
 # 3. 解决方案
 第一步，我们得知道，preproc 的能力边界在哪里，一切都必须在这个能力边界内运转。
 
-TODO:
+## 3.1. 利用变参宏的能力
+```C
+#define ROCKSDB_PP_ARG_X(_0,_1,_2,_3,_4,_5,_6,_7,_8,_9, \
+           a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z, \
+           A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,XX,...) XX
+#define ROCKSDB_PP_ARG_N(...) \
+        ROCKSDB_PP_ARG_X("ignored", ##__VA_ARGS__, \
+            Z,Y,X,W,V,U,T,S,R,Q,P,O,N,M,L,K,J,I,H,G,F,E,D,C,B,A, \
+            z,y,x,w,v,u,t,s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d,c,b,a, \
+                                            9,8,7,6,5,4,3,2,1,0)
+```
+`ROCKSDB_PP_ARG_N(...)` 会展开为该宏调用中参数的个数，它利用 `ROCKSDB_PP_ARG_X` 宏作为辅助，`ROCKSDB_PP_ARG_X` 有 `M+2` 个固定参数，再加一个可变参数列表，其展开为固定参数列表的最后一个参数 XX。
+当通过 `ROCKSDB_PP_ARG_N` 给 `ROCKSDB_PP_ARG_X` 传递的变参列表 `__VA_ARGS__` 代表的参数列表长度为 N 时，`ROCKSDB_PP_ARG_X` 的参数 XX 将展开为 N，于是我们就得到了 `__VA_ARGS__` 变参列表的长度。
+
+现在，我们再定义一个实用宏 `ROCKSDB_PP_VA_NAME`：
+```C
+#define ROCKSDB_PP_VA_NAME(prefix,...) \
+        ROCKSDB_PP_CAT2(prefix,ROCKSDB_PP_ARG_N(__VA_ARGS__))
+#define ROCKSDB_PP_CAT2(a,b)      ROCKSDB_PP_CAT2_1(a,b)
+#define ROCKSDB_PP_CAT2_1(a,b)    a##b
+```
+该宏用来作为 dispatch，即：如果我们定义了一系列**宏**或**函数**:
+```C
+void func_0();
+void func_1(int);
+void func_2(int,int);
+void func_2(int,int,int);
+// more ...
+#define func(...) ROCKSDB_PP_VA_NAME(func_,__VA_ARGS__)(__VA_ARGS__)
+```
+那么:
+
+宏调用 | 宏展开
+------|--------
+`ROCKSDB_PP_VA_NAME(func_)` | func_0
+`ROCKSDB_PP_VA_NAME(func_, a)` | func_1
+`ROCKSDB_PP_VA_NAME(func_, a, b)` | func_2
+`ROCKSDB_PP_VA_NAME(func_, a, b, c)` | func_3
+再继续：
+```C
+```
+宏调用 | 宏展开（中间形式） | 宏展开（最终）
+------|--------|----------
+func()|`ROCKSDB_PP_VA_NAME(func_)()` | func_0()
+func(a)|`ROCKSDB_PP_VA_NAME(func_, a)(a)` | func_1(a)
+func(a, b)|`ROCKSDB_PP_VA_NAME(func_, a, b)(a, b)` | func_2(a, b)
+func(a, b, c)|`ROCKSDB_PP_VA_NAME(func_, a, b, c)(a, b, c)` | func_3(a, b, c)
