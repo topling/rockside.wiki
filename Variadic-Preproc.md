@@ -74,7 +74,7 @@ void func_0();
 void func_1(int);
 void func_2(int,int);
 void func_2(int,int,int);
-// more ...
+// more func_N ...
 #define func(...) ROCKSDB_PP_VA_NAME(func_,__VA_ARGS__)(__VA_ARGS__)
 ```
 那么:
@@ -94,3 +94,5 @@ func()|`ROCKSDB_PP_VA_NAME(func_)()` | func_0()
 func(a)|`ROCKSDB_PP_VA_NAME(func_, a)(a)` | func_1(a)
 func(a, b)|`ROCKSDB_PP_VA_NAME(func_, a, b)(a, b)` | func_2(a, b)
 func(a, b, c)|`ROCKSDB_PP_VA_NAME(func_, a, b, c)(a, b, c)` | func_3(a, b, c)
+
+以这样的方式，我们可以在 C 语言的语法范围内，实现 C++ 中仅根据参数个数的 overload 。
