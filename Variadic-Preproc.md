@@ -100,7 +100,7 @@ func(a, b, c)|`PP_VA_NAME(func_, a, b, c)(a, b, c)` | func_3(a, b, c)
 // default mode = 0600
 #define safe_open_2(pathname, flags) open(pathname, flags, 0600)
 #define safe_open_3(pathname, flags, mode) open(pathname, flags, mode)
-#define safe_open(...) PP_VA_NAME(__VA_ARGS__)(__VA_ARGS__)
+#define safe_open(...) PP_VA_NAME(safe_open_, __VA_ARGS__)(__VA_ARGS__)
 // is equivalent to C++:
 inline int safe_open(const char* pathname, int flags, int mode = 0600) {
   return open(pathname, flags, mode);
