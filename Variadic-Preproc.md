@@ -108,11 +108,35 @@ inline int safe_open(const char* pathname, int flags, int mode = 0600) {
 ```
 
 ## 3.2. 参数变换
-现在，我们来实现一个在 C++ 中使用起来更方便的 printf：
+现在，我们来实现一个在 C++ 中使用起来更方便的 printf，首先，我们实现一个参数变换**宏**:
+```C
+#define ROCKSDB_PP_MAP_0(m,c)
+#define ROCKSDB_PP_MAP_1(m,c,x)     m(c,x)
+#define ROCKSDB_PP_MAP_2(m,c,x,y)   m(c,x),m(c,y)
+#define ROCKSDB_PP_MAP_3(m,c,x,y,z) m(c,x),m(c,y),m(c,z)
+#define ROCKSDB_PP_MAP_4(m,c,x,...) m(c,x),ROCKSDB_PP_MAP_3(m,c,__VA_ARGS__)
+#define ROCKSDB_PP_MAP_5(m,c,x,...) m(c,x),ROCKSDB_PP_MAP_4(m,c,__VA_ARGS__)
+// more ROCKSDB_PP_MAP_...
+
+#define ROCKSDB_PP_MAP(map,ctx,...) \
+        ROCKSDB_PP_VA_NAME(ROCKSDB_PP_MAP_,__VA_ARGS__)(map,ctx,##__VA_ARGS__)
+```
+这个 ROCKSDB_PP_MAP 把每个宏参数 x 变换成 m(c,x)，假定我们有个函数：
+```C
+int map(void* context,int);
+```
+宏调用 | 宏展开
+-------|-------
+ROCKSDB_PP_MAP(map, ctx, a) | map(ctx, a)
+ROCKSDB_PP_MAP(map, ctx, a, b) | map(ctx, a), map(ctx, a, b)
+ROCKSDB_PP_MAP(map, ctx, a, b, c) | map(ctx, a), map(ctx, a, b), map(ctx, a, c)
+
+现在，我们可以实现 `SmartPrint` 了：
+## 3.2. SmartPrintf
 ```C++
 template<class T>
 inline typename std::enable_if<std::is_fundamental<T>::value, T>::type
-SmartDataForPrintf(T x) { return x; }
+SmartData(T x) { return x; }
 
 template<class Seq>
 inline auto
