@@ -132,7 +132,7 @@ PP_MAP(map, ctx, a, b) | map(ctx, a), map(ctx, a, b)
 PP_MAP(map, ctx, a, b, c) | map(ctx, a), map(ctx, a, b), map(ctx, a, c)
 
 现在，我们可以实现 `SmartPrint` 了：
-## 3.2. SmartPrintf
+## 3.2. SmartPrintf （必须使用 C++）
 ```C++
 template<class T>
 inline typename std::enable_if<std::is_fundamental<T>::value, T>::type
@@ -158,3 +158,24 @@ inline const T* SmartData(const T* x) { return x; }
 -------|---------
 SmartPrintf("str=%s\n", str) | printf("num=%s\n", SmartData(str))
 SmartPrintf("str=%s, num=%d\n", str, num) | printf("str=%s, num=%d\n", SmartData(str), SmartData(num))
+
+# 使用 C++，玩出花样
+[ToplingDB Enum Reflection](Enum-Reflection) 的实现就使用了这一系列技巧。
+
+[topling-zip](https://github.com/topling/topling-zip) 中的 [TERARK_CMP](https://github.com/topling/topling-zip/blob/main/src/terark/util/function.hpp#L551) 也充分利用这些技巧，例如，我们可以这样使用：
+```C++
+struct MyData {
+  string str;
+  int num;
+  double score;
+  // more ...
+};
+vector<MyData> vec;
+// read data to vec
+auto beg = vec.begin(), end = vec.end();
+sort(beg, end, TERARK_CMP(str, <, num, >, score, >));
+```
+这个代码就很直观了，对 vec 排序，排序规则是：
+1. 先按 str 字典序从小到大
+2. 如果 str 字段相同，再按 num 从大到小
+3. 如果 str 和 num 都相同，再按 score 从大到小
