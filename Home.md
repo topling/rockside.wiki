@@ -200,6 +200,6 @@ readers 用来定义 `class_name` 到 varname 的映射，因为在内部实现�
 Json | Yaml | 说明
 -----|------|-----
 [etcd_dcompaction.json](https://github.com/topling/rockside/blob/master/sample-conf/etcd_dcompact.json) | [yaml](https://github.com/topling/rockside/blob/master/sample-conf/etcd_dcompact.yaml) | 带分布式 Compact
-[lcompact_sample.json](https://github.com/topling/rockside/blob/master/sample-conf/lcompact_sample.json) | [yaml](https://github.com/topling/rockside/blob/master/sample-conf/lcompact_sample.yaml) | 不带分布式 Compact
+[lcompact_community.json](https://github.com/topling/rockside/blob/master/sample-conf/lcompact_community.json) | [yaml](https://github.com/topling/rockside/blob/master/sample-conf/lcompact_community.yaml) | 不带分布式 Compact
 [todis-community.json](https://github.com/topling/todis/blob/topling-spec/conf/todis-community.json) | [yaml](https://github.com/topling/todis/blob/topling-spec/conf/todis-community.yaml) | todis 社区版（无性能组件）
 [todis-enterprise.json](https://github.com/topling/todis/blob/topling-spec/conf/todis-enterprise.json) | [yaml](https://github.com/topling/todis/blob/topling-spec/conf/todis-enterprise.yaml) | todis 企业版（有性能组件）
