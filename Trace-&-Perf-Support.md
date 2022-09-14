@@ -1,7 +1,7 @@
 # Samples
 ```bash
 # StartTrace
-curl -d '{"file": "trace.txt", "filter": "kTraceFilterNone"}' "http://somehost:port/db/mydb?cmd=StartTrace"
+curl -d '{"file": "trace_output.txt", "filter": "kTraceFilterNone"}' "http://somehost:port/db/mydb?cmd=StartTrace"
 # EndTrace
 curl -d '{}' "http://somehost:port/db/mydb?cmd=EndTrace"
 ```
