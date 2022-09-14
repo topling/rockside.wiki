@@ -4,9 +4,12 @@ curl -d '{"file": "trace.txt", "filter": "kTraceFilterNone"}' "http://somehost:p
 # EndTrace
 curl -d '{}' "http://somehost:port/db/mydb?cmd=EndTrace"
 ```
-
+# Trace
 Start | End
 -----|-----
 StartTrace | EndTrace
 StartIOTrace | EndIOTrace
 StartBlockCacheTrace | EndBlockCacheTrace
+
+# Reset
+`ResetPerf` and `ResetIOPerf`, with optional parameter `perf_level`.
