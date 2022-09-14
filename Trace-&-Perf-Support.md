@@ -1,3 +1,4 @@
+# Samples
 ```bash
 # StartTrace
 curl -d '{"file": "trace.txt", "filter": "kTraceFilterNone"}' "http://somehost:port/db/mydb?cmd=StartTrace"
