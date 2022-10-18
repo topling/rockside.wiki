@@ -203,4 +203,4 @@ Json | Yaml | 说明
 [lcompact_community.json](https://github.com/topling/rockside/blob/master/sample-conf/lcompact_community.json) | [yaml](https://github.com/topling/rockside/blob/master/sample-conf/lcompact_community.yaml) | 不带分布式 Compact
 [todis-community.json](https://github.com/topling/todis/blob/topling-spec/conf/todis-community.json) | [yaml](https://github.com/topling/todis/blob/topling-spec/conf/todis-community.yaml) | todis 社区版（无性能组件）
 [todis-enterprise.json](https://github.com/topling/todis/blob/topling-spec/conf/todis-enterprise.json) | [yaml](https://github.com/topling/todis/blob/topling-spec/conf/todis-enterprise.yaml) | todis 企业版（有性能组件）
-[mytopling.json](https://github.com/topling/mytopling/blob/topling-8.0.28-2022-10-12-9cc489f6/storage/rocksdb/mytopling.json) | yaml 暂无 | todis 企业版（有性能组件）
+[mytopling.json](https://github.com/topling/mytopling/blob/topling-8.0.28-2022-10-12-9cc489f6/storage/rocksdb/mytopling.json) | yaml 暂无 | MyTopling 企业版（有性能组件）
