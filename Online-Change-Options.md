@@ -25,10 +25,11 @@ curl -d @mdb-cf-opt.txt "http://somehost:port/db/strings?html=0"
 ```
 
 ## 1.2. 针对 DB (只有单个 CF 的 DB)，举例：
-注意：这个配置字符串必须加**双引号**
+注意：这个配置字符串必须加**双引号**，相应的 curl 命令如下：
 ```sh
 curl -d '"delayed_write_rate=8M;max_background_compactions=40;"' 'http://somehost:port/db/strings?html=0'
 ```
+因为这个字符串是作为 json 来解析的，加双引号才能解析为 json string。
 
 ## 1.3. 未来可能的改进
 以现在这种语法，CFOptions & DBOptions 使用字符串来配置，这也为将来我们使用 ToplingDB 的 json 语法来在线修改提供了扩展机会：当支持 json 语法时，目前 RocksDB 的字符串语法仍然有效，这就保持了兼容性。
