@@ -27,7 +27,7 @@ curl -d @mdb-cf-opt.txt "http://somehost:port/db/strings?html=0"
 ## 1.2. 针对 DB (只有单个 CF 的 DB)，举例：
 注意：这个配置字符串必须加引号
 ```json
-"max_write_buffer_number=5;level0_stop_writes_trigger=50;delayed_write_rate=8M;max_background_compactions=40;"
+curl -d '"delayed_write_rate=8M;max_background_compactions=40;"' 'http://somehost:port/db/strings?html=0'
 ```
 
 ## 1.3. 未来可能的改进
