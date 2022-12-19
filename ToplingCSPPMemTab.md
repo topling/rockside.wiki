@@ -1,3 +1,5 @@
+# 该文档最新版已经移动到 [此处：Topling CSPPMemTab](https://github.com/topling/cspp-memtable)，以下内容可能已过时。
+
 ## **配置方式**
 cspp-memtable 在 SidePlugin 中配置，类名是 `cspp`，配置参数：
 参数名        | 类型  |默认值| 说明
