@@ -1,5 +1,8 @@
 # SidePlugin
 关于 ToplingDB SidePlugin 的设计动机，请参考 [Motivation To Solution](Motivation-To-Solution)
+
+将现有使用 RocksDB 的代码迁移到 ToplingDB，请参考[从零开始使用 ToplingDB](101)
+
 ## 1. **概要**
 ToplingDB SidePlugin 配置系统采用 json/yaml 格式定义配置项，将 ToplingDB/RocksDB 的所有元对象均纳入此配置系统。总体而言，ToplingDB 配置系统实现了以下目标：
 1. ToplingDB/RocksDB 的所有配置需求
