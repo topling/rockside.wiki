@@ -9,7 +9,7 @@ ToplingDB SidePlugin 配置系统采用 json/yaml 格式定义配置项，将 To
 1. 动态、开放、解耦的插件方案
    * 用户代码无需修改，即可使用第三方模块（例如 ToplingZipTable）
    * 编写新的插件无需引入不相关的依赖（类似傻代码: if (is BlockBasedTable) ... else if (is PlainTable) ...）
-1. 可视化：通过 [Web Service](WebView) 展示引擎内部状态（相关文档）
+1. 可视化：通过 [Web Service](WebView) 展示引擎内部状态（[站外文档](https://topling.cn/todis-monitor/)）
    * 监控：通过 [Web Service](WebView) 将引擎指标[[导出到 Prometheus | grafana展示toplingdb运行指标-手动配置-基础]]，进而使用 grafana 可视化
 1. 通过 Web Service 使用 REST API [在线修改配置](Online-Change-Options)
 1. 简化多语言 Binding （只需要 bind conf 对象即可）
