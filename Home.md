@@ -197,10 +197,16 @@ readers 用来定义 `class_name` 到 varname 的映射，因为在内部实现�
 熟悉 Kubernetes 的用户，可能更喜欢 Yaml，作为配置文件，Yaml 的可读性更好，ToplingDB 配置系统也支持 Yaml。
 
 ## 4. **几个实际的配置文件**
+企业版均包含 `ToplingZipTable`，基于可检索内存压缩算法的 SST，社区版不包含 ToplingZipTable，除此之外，企业版与社区版完全相同。
+
 Json | Yaml | 说明
 -----|------|-----
 [etcd_dcompaction.json](https://github.com/topling/rockside/blob/master/sample-conf/etcd_dcompact.json) | [yaml](https://github.com/topling/rockside/blob/master/sample-conf/etcd_dcompact.yaml) | 带分布式 Compact
 [lcompact_community.json](https://github.com/topling/rockside/blob/master/sample-conf/lcompact_community.json) | [yaml](https://github.com/topling/rockside/blob/master/sample-conf/lcompact_community.yaml) | 不带分布式 Compact
-[todis-community.json](https://github.com/topling/todis/blob/topling-spec/conf/todis-community.json) | [yaml](https://github.com/topling/todis/blob/topling-spec/conf/todis-community.yaml) | todis 社区版（无性能组件）
-[todis-enterprise.json](https://github.com/topling/todis/blob/topling-spec/conf/todis-enterprise.json) | [yaml](https://github.com/topling/todis/blob/topling-spec/conf/todis-enterprise.yaml) | todis 企业版（有性能组件）
-[mytopling.json](https://github.com/topling/mytopling/blob/topling-8.0.28-2022-10-12-9cc489f6/storage/rocksdb/mytopling.json) | yaml 暂无 | MyTopling 企业版（有性能组件）
+[todis-community.json](https://github.com/topling/todis/blob/topling-spec/conf/todis-community.json) | [yaml](https://github.com/topling/todis/blob/topling-spec/conf/todis-community.yaml) | todis 社区版
+[todis-enterprise.json](https://github.com/topling/todis/blob/topling-spec/conf/todis-enterprise.json) | [yaml](https://github.com/topling/todis/blob/topling-spec/conf/todis-enterprise.yaml) | todis 企业版
+[mytopling.json](https://github.com/topling/mytopling/blob/topling-8.0.28-2022-11-18-32cc0a03-public/storage/rocksdb/mytopling.json) | yaml 暂无 | MyTopling 企业版
+[mytopling-2nd.json](https://github.com/topling/mytopling/blob/topling-8.0.28-2022-11-18-32cc0a03-public/storage/rocksdb/mytopling-2nd.json) | yaml 暂无 | MyTopling 企业版，共享从库
+[mytopling-community.json](https://github.com/topling/mytopling/blob/topling-8.0.28-2022-11-18-32cc0a03-public/storage/rocksdb/mytopling-community.json) | yaml 暂无 | MyTopling 社区版
+[kvtopling-community.json](https://github.com/rockeet/incubator-kvrocks/blob/adapt-toplingdb/kvtopling-community.json) | yaml 暂无 | kvrocks ToplingDB 社区版
+[kvtopling-community-2nd.json](https://github.com/rockeet/incubator-kvrocks/blob/adapt-toplingdb/kvtopling-community-2nd.json) | yaml 暂无 | kvrocks ToplingDB 社区版，共享从库
