@@ -200,7 +200,9 @@ readers 用来定义 `class_name` 到 varname 的映射，因为在内部实现�
 熟悉 Kubernetes 的用户，可能更喜欢 Yaml，作为配置文件，Yaml 的可读性更好，ToplingDB 配置系统也支持 Yaml。
 
 ## 4. **几个实际的配置文件**
-企业版均包含 `ToplingZipTable`，基于可检索内存压缩算法的 SST，社区版不包含 ToplingZipTable，除此之外，企业版与社区版完全相同。
+企业版均包含 `ToplingZipTable`，基于可检索内存压缩算法的 SST，使用多实例共享分布式 Compact 集群能通过规模效应实现降本增效。
+
+社区版不包含 ToplingZipTable，除此之外，企业版与社区版完全相同。
 
 Json | Yaml | 说明
 -----|------|-----
