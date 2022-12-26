@@ -20,106 +20,106 @@ ToplingDB/RocksDB 的根配置对象是 DBOptions 和 ColumnFamilyOptions，额�
 DBOptions 和 CFOptions 中包含二级配置对象，有些二级对象还进一步包含三级配置对象。所有这些对象，都定义为 json 中以其基类名命名的一级 json 对象的子对象，另外，json 中还有另外几个特殊的一级 json 对象（http,setenv,databases,open）。可以在 json 对象中引用其它 json 对象，这些引用将转化成 C++ 对象间的引用关系。
 ### 2.1. **json 配置示例**
 ```json
-  {
-    "http": {
-      "document_root": "/path/to/dbname",
-      "listening_ports": "8081"
+{
+  "http": {
+    "document_root": "/path/to/dbname",
+    "listening_ports": "8081"
+  },
+  "setenv": {
+    "DictZipBlobStore_zipThreads": 8,
+    "StrSimpleEnvNameNotOverwrite": "StringValue",
+    "IntSimpleEnvNameNotOverwrite": 16384,
+    "OverwriteThisEnv": { "overwrite": true,
+      "value": "overwrite is default to false, can be manually set to true"
+    }
+  },
+  "permissions": { "web_compact": true },
+  "Cache": {
+    "lru_cache": {
+      "class": "LRUCache",
+      "params": {
+        "capacity": "4G", "num_shard_bits": -1, "high_pri_pool_ratio": 0.5,
+        "strict_capacity_limit": false, "use_adaptive_mutex": false,
+        "metadata_charge_policy": "kFullChargeCacheMetadata"
+      }
+    }
+  },
+  "WriteBufferManager" : {
+    "wbm": {
+      "class": "Default",
+      "params": {
+        "//comment": "share mem budget with cache object ${lru_cache}",
+        "buffer_size": "512M", "cache": "${lru_cache}"
+      }
+    }
+  },
+  "Statistics": { "stat": "default" },
+  "TableFactory": {
+    "bb": {
+      "class": "BlockBasedTable",
+      "params": { "block_cache": "${lru_cache}" }
     },
-    "setenv": {
-      "DictZipBlobStore_zipThreads": 8,
-      "StrSimpleEnvNameNotOverwrite": "StringValue",
-      "IntSimpleEnvNameNotOverwrite": 16384,
-      "OverwriteThisEnv": { "overwrite": true,
-        "value": "overwrite is default to false, can be manually set to true"
+    "fast": {
+      "class": "SingleFastTable",
+      "params": { "indexType": "MainPatricia" }
+    },
+    "zip": {
+      "class": "ToplingZipTable",
+      "params": {
+        "localTempDir": "/dev/shm/tmp",
+        "sampleRatio": 0.01, "entropyAlgo": "kNoEntropy"
       }
     },
-    "permissions": { "web_compact": true },
-    "Cache": {
-      "lru_cache": {
-        "class": "LRUCache",
-        "params": {
-          "capacity": "4G", "num_shard_bits": -1, "high_pri_pool_ratio": 0.5,
-          "strict_capacity_limit": false, "use_adaptive_mutex": false,
-          "metadata_charge_policy": "kFullChargeCacheMetadata"
+    "dispatch" : {
+      "class": "DispatcherTable",
+      "params": {
+        "default": "fast",
+        "readers": { "SingleFastTable": "fast", "ToplingZipTable": "zip", "BlockBased": "bb" },
+        "level_writers": ["fast", "fast", "fast", "zip", "zip", "zip", "zip"]
+      }
+    }
+  },
+  "CFOptions": {
+    "default": {
+        "max_write_buffer_number": 4, "write_buffer_size": "128M",
+        "target_file_size_base": "16M", "target_file_size_multiplier": 2,
+        "table_factory": "dispatch", "ttl": 0
+    }
+  },
+  "databases": {
+    "db1": {
+      "method": "DB::Open",
+      "params": {
+        "options": {
+          "write_buffer_manager": "${wbm}",
+          "create_if_missing": true, "table_factory": "dispatch"
         }
       }
     },
-    "WriteBufferManager" : {
-      "wbm": {
-        "class": "Default",
-        "params": {
-          "//comment": "share mem budget with cache object ${lru_cache}",
-          "buffer_size": "512M", "cache": "${lru_cache}"
-        }
-      }
-    },
-    "Statistics": { "stat": "default" },
-    "TableFactory": {
-      "bb": {
-        "class": "BlockBasedTable",
-        "params": { "block_cache": "${lru_cache}" }
-      },
-      "fast": {
-        "class": "SingleFastTable",
-        "params": { "indexType": "MainPatricia" }
-      },
-      "zip": {
-        "class": "ToplingZipTable",
-        "params": {
-          "localTempDir": "/dev/shm/tmp",
-          "sampleRatio": 0.01, "entropyAlgo": "kNoEntropy"
-        }
-      },
-      "dispatch" : {
-        "class": "DispatcherTable",
-        "params": {
-          "default": "fast",
-          "readers": { "SingleFastTable": "fast", "ToplingZipTable": "zip", "BlockBased": "bb" },
-          "level_writers": ["fast", "fast", "fast", "zip", "zip", "zip", "zip"]
-        }
-      }
-    },
-    "CFOptions": {
-      "default": {
-         "max_write_buffer_number": 4, "write_buffer_size": "128M",
-         "target_file_size_base": "16M", "target_file_size_multiplier": 2,
-         "table_factory": "dispatch", "ttl": 0
-      }
-    },
-    "databases": {
-      "db1": {
-        "method": "DB::Open",
-        "params": {
-          "options": {
-            "write_buffer_manager": "${wbm}",
-            "create_if_missing": true, "table_factory": "dispatch"
+    "db_mcf": {
+      "method": "DB::Open",
+      "params": {
+        "db_options": {
+          "create_if_missing": true,
+          "create_missing_column_families": true,
+          "write_buffer_manager": "${wbm}",
+          "allow_mmap_reads": true
+        },
+        "column_families": {
+          "default": "$default",
+          "custom_cf" : {
+            "max_write_buffer_number": 4,
+            "target_file_size_base": "16M",
+            "target_file_size_multiplier": 2,
+            "table_factory": "dispatch", "ttl": 0
           }
-        }
-      },
-      "db_mcf": {
-        "method": "DB::Open",
-        "params": {
-          "db_options": {
-            "create_if_missing": true,
-            "create_missing_column_families": true,
-            "write_buffer_manager": "${wbm}",
-            "allow_mmap_reads": true
-          },
-          "column_families": {
-            "default": "$default",
-            "custom_cf" : {
-              "max_write_buffer_number": 4,
-              "target_file_size_base": "16M",
-              "target_file_size_multiplier": 2,
-              "table_factory": "dispatch", "ttl": 0
-            }
-          },
-          "path": "'dbname' passed to Open. If not defined, use 'db_mcf' here"
-        }
+        },
+        "path": "'dbname' passed to Open. If not defined, use 'db_mcf' here"
       }
-    },
-    "open": "db_mcf"
-  }
+    }
+  },
+  "open": "db_mcf"
+}
 ```
 ### 2.2. **特殊对象**
 #### 2.2.1. **http**
