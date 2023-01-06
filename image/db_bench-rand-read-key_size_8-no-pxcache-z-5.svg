@@ -1,0 +1,904 @@
+<?xml version="1.0" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg version="1.1" width="2560" height="342" onload="init(evt)" viewBox="0 0 2560 342" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<!-- Flame graph stack visualization. See https://github.com/brendangregg/FlameGraph for latest version, and http://www.brendangregg.com/flamegraphs.html for examples. -->
+<!-- NOTES:  -->
+<defs>
+	<linearGradient id="background" y1="0" y2="1" x1="0" x2="0" >
+		<stop stop-color="#eeeeee" offset="5%" />
+		<stop stop-color="#eeeeb0" offset="95%" />
+	</linearGradient>
+</defs>
+<style type="text/css">
+	text { font-family:Verdana; font-size:12px; fill:rgb(0,0,0); }
+	#search, #ignorecase { opacity:0.1; cursor:pointer; }
+	#search:hover, #search.show, #ignorecase:hover, #ignorecase.show { opacity:1; }
+	#subtitle { text-anchor:middle; font-color:rgb(160,160,160); }
+	#title { text-anchor:middle; font-size:17px}
+	#unzoom { cursor:pointer; }
+	#frames > *:hover { stroke:black; stroke-width:0.5; cursor:pointer; }
+	.hide { display:none; }
+	.parent { opacity:0.5; }
+</style>
+<script type="text/ecmascript">
+<![CDATA[
+	"use strict";
+	var details, searchbtn, unzoombtn, matchedtxt, svg, searching, currentSearchTerm, ignorecase, ignorecaseBtn;
+	function init(evt) {
+		details = document.getElementById("details").firstChild;
+		searchbtn = document.getElementById("search");
+		ignorecaseBtn = document.getElementById("ignorecase");
+		unzoombtn = document.getElementById("unzoom");
+		matchedtxt = document.getElementById("matched");
+		svg = document.getElementsByTagName("svg")[0];
+		searching = 0;
+		currentSearchTerm = null;
+	}
+
+	window.addEventListener("click", function(e) {
+		var target = find_group(e.target);
+		if (target) {
+			if (target.nodeName == "a") {
+				if (e.ctrlKey === false) return;
+				e.preventDefault();
+			}
+			if (target.classList.contains("parent")) unzoom();
+			zoom(target);
+		}
+		else if (e.target.id == "unzoom") unzoom();
+		else if (e.target.id == "search") search_prompt();
+		else if (e.target.id == "ignorecase") toggle_ignorecase();
+	}, false)
+
+	// mouse-over for info
+	// show
+	window.addEventListener("mouseover", function(e) {
+		var target = find_group(e.target);
+		if (target) details.nodeValue = "Function: " + g_to_text(target);
+	}, false)
+
+	// clear
+	window.addEventListener("mouseout", function(e) {
+		var target = find_group(e.target);
+		if (target) details.nodeValue = ' ';
+	}, false)
+
+	// ctrl-F for search
+	window.addEventListener("keydown",function (e) {
+		if (e.keyCode === 114 || (e.ctrlKey && e.keyCode === 70)) {
+			e.preventDefault();
+			search_prompt();
+		}
+	}, false)
+
+	// ctrl-I to toggle case-sensitive search
+	window.addEventListener("keydown",function (e) {
+		if (e.ctrlKey && e.keyCode === 73) {
+			e.preventDefault();
+			toggle_ignorecase();
+		}
+	}, false)
+
+	// functions
+	function find_child(node, selector) {
+		var children = node.querySelectorAll(selector);
+		if (children.length) return children[0];
+		return;
+	}
+	function find_group(node) {
+		var parent = node.parentElement;
+		if (!parent) return;
+		if (parent.id == "frames") return node;
+		return find_group(parent);
+	}
+	function orig_save(e, attr, val) {
+		if (e.attributes["_orig_" + attr] != undefined) return;
+		if (e.attributes[attr] == undefined) return;
+		if (val == undefined) val = e.attributes[attr].value;
+		e.setAttribute("_orig_" + attr, val);
+	}
+	function orig_load(e, attr) {
+		if (e.attributes["_orig_"+attr] == undefined) return;
+		e.attributes[attr].value = e.attributes["_orig_" + attr].value;
+		e.removeAttribute("_orig_"+attr);
+	}
+	function g_to_text(e) {
+		var text = find_child(e, "title").firstChild.nodeValue;
+		return (text)
+	}
+	function g_to_func(e) {
+		var func = g_to_text(e);
+		// if there's any manipulation we want to do to the function
+		// name before it's searched, do it here before returning.
+		return (func);
+	}
+	function update_text(e) {
+		var r = find_child(e, "rect");
+		var t = find_child(e, "text");
+		var w = parseFloat(r.attributes.width.value) -3;
+		var txt = find_child(e, "title").textContent.replace(/\([^(]*\)$/,"");
+		t.attributes.x.value = parseFloat(r.attributes.x.value) + 3;
+
+		// Smaller than this size won't fit anything
+		if (w < 2 * 12 * 0.59) {
+			t.textContent = "";
+			return;
+		}
+
+		t.textContent = txt;
+		// Fit in full text width
+		if (/^ *$/.test(txt) || t.getSubStringLength(0, txt.length) < w)
+			return;
+
+		for (var x = txt.length - 2; x > 0; x--) {
+			if (t.getSubStringLength(0, x + 2) <= w) {
+				t.textContent = txt.substring(0, x) + "..";
+				return;
+			}
+		}
+		t.textContent = "";
+	}
+
+	// zoom
+	function zoom_reset(e) {
+		if (e.attributes != undefined) {
+			orig_load(e, "x");
+			orig_load(e, "width");
+		}
+		if (e.childNodes == undefined) return;
+		for (var i = 0, c = e.childNodes; i < c.length; i++) {
+			zoom_reset(c[i]);
+		}
+	}
+	function zoom_child(e, x, ratio) {
+		if (e.attributes != undefined) {
+			if (e.attributes.x != undefined) {
+				orig_save(e, "x");
+				e.attributes.x.value = (parseFloat(e.attributes.x.value) - x - 10) * ratio + 10;
+				if (e.tagName == "text")
+					e.attributes.x.value = find_child(e.parentNode, "rect[x]").attributes.x.value + 3;
+			}
+			if (e.attributes.width != undefined) {
+				orig_save(e, "width");
+				e.attributes.width.value = parseFloat(e.attributes.width.value) * ratio;
+			}
+		}
+
+		if (e.childNodes == undefined) return;
+		for (var i = 0, c = e.childNodes; i < c.length; i++) {
+			zoom_child(c[i], x - 10, ratio);
+		}
+	}
+	function zoom_parent(e) {
+		if (e.attributes) {
+			if (e.attributes.x != undefined) {
+				orig_save(e, "x");
+				e.attributes.x.value = 10;
+			}
+			if (e.attributes.width != undefined) {
+				orig_save(e, "width");
+				e.attributes.width.value = parseInt(svg.width.baseVal.value) - (10 * 2);
+			}
+		}
+		if (e.childNodes == undefined) return;
+		for (var i = 0, c = e.childNodes; i < c.length; i++) {
+			zoom_parent(c[i]);
+		}
+	}
+	function zoom(node) {
+		var attr = find_child(node, "rect").attributes;
+		var width = parseFloat(attr.width.value);
+		var xmin = parseFloat(attr.x.value);
+		var xmax = parseFloat(xmin + width);
+		var ymin = parseFloat(attr.y.value);
+		var ratio = (svg.width.baseVal.value - 2 * 10) / width;
+
+		// XXX: Workaround for JavaScript float issues (fix me)
+		var fudge = 0.0001;
+
+		unzoombtn.classList.remove("hide");
+
+		var el = document.getElementById("frames").children;
+		for (var i = 0; i < el.length; i++) {
+			var e = el[i];
+			var a = find_child(e, "rect").attributes;
+			var ex = parseFloat(a.x.value);
+			var ew = parseFloat(a.width.value);
+			var upstack;
+			// Is it an ancestor
+			if (0 == 0) {
+				upstack = parseFloat(a.y.value) > ymin;
+			} else {
+				upstack = parseFloat(a.y.value) < ymin;
+			}
+			if (upstack) {
+				// Direct ancestor
+				if (ex <= xmin && (ex+ew+fudge) >= xmax) {
+					e.classList.add("parent");
+					zoom_parent(e);
+					update_text(e);
+				}
+				// not in current path
+				else
+					e.classList.add("hide");
+			}
+			// Children maybe
+			else {
+				// no common path
+				if (ex < xmin || ex + fudge >= xmax) {
+					e.classList.add("hide");
+				}
+				else {
+					zoom_child(e, xmin, ratio);
+					update_text(e);
+				}
+			}
+		}
+		search();
+	}
+	function unzoom() {
+		unzoombtn.classList.add("hide");
+		var el = document.getElementById("frames").children;
+		for(var i = 0; i < el.length; i++) {
+			el[i].classList.remove("parent");
+			el[i].classList.remove("hide");
+			zoom_reset(el[i]);
+			update_text(el[i]);
+		}
+		search();
+	}
+
+	// search
+	function toggle_ignorecase() {
+		ignorecase = !ignorecase;
+		if (ignorecase) {
+			ignorecaseBtn.classList.add("show");
+		} else {
+			ignorecaseBtn.classList.remove("show");
+		}
+		reset_search();
+		search();
+	}
+	function reset_search() {
+		var el = document.querySelectorAll("#frames rect");
+		for (var i = 0; i < el.length; i++) {
+			orig_load(el[i], "fill")
+		}
+	}
+	function search_prompt() {
+		if (!searching) {
+			var term = prompt("Enter a search term (regexp " +
+			    "allowed, eg: ^ext4_)"
+			    + (ignorecase ? ", ignoring case" : "")
+			    + "\nPress Ctrl-i to toggle case sensitivity", "");
+			if (term != null) {
+				currentSearchTerm = term;
+				search();
+			}
+		} else {
+			reset_search();
+			searching = 0;
+			currentSearchTerm = null;
+			searchbtn.classList.remove("show");
+			searchbtn.firstChild.nodeValue = "Search"
+			matchedtxt.classList.add("hide");
+			matchedtxt.firstChild.nodeValue = ""
+		}
+	}
+	function search(term) {
+		if (currentSearchTerm === null) return;
+		var term = currentSearchTerm;
+
+		var re = new RegExp(term, ignorecase ? 'i' : '');
+		var el = document.getElementById("frames").children;
+		var matches = new Object();
+		var maxwidth = 0;
+		for (var i = 0; i < el.length; i++) {
+			var e = el[i];
+			var func = g_to_func(e);
+			var rect = find_child(e, "rect");
+			if (func == null || rect == null)
+				continue;
+
+			// Save max width. Only works as we have a root frame
+			var w = parseFloat(rect.attributes.width.value);
+			if (w > maxwidth)
+				maxwidth = w;
+
+			if (func.match(re)) {
+				// highlight
+				var x = parseFloat(rect.attributes.x.value);
+				orig_save(rect, "fill");
+				rect.attributes.fill.value = "rgb(230,0,230)";
+
+				// remember matches
+				if (matches[x] == undefined) {
+					matches[x] = w;
+				} else {
+					if (w > matches[x]) {
+						// overwrite with parent
+						matches[x] = w;
+					}
+				}
+				searching = 1;
+			}
+		}
+		if (!searching)
+			return;
+
+		searchbtn.classList.add("show");
+		searchbtn.firstChild.nodeValue = "Reset Search";
+
+		// calculate percent matched, excluding vertical overlap
+		var count = 0;
+		var lastx = -1;
+		var lastw = 0;
+		var keys = Array();
+		for (k in matches) {
+			if (matches.hasOwnProperty(k))
+				keys.push(k);
+		}
+		// sort the matched frames by their x location
+		// ascending, then width descending
+		keys.sort(function(a, b){
+			return a - b;
+		});
+		// Step through frames saving only the biggest bottom-up frames
+		// thanks to the sort order. This relies on the tree property
+		// where children are always smaller than their parents.
+		var fudge = 0.0001;	// JavaScript floating point
+		for (var k in keys) {
+			var x = parseFloat(keys[k]);
+			var w = matches[keys[k]];
+			if (x >= lastx + lastw - fudge) {
+				count += w;
+				lastx = x;
+				lastw = w;
+			}
+		}
+		// display matched percent
+		matchedtxt.classList.remove("hide");
+		var pct = 100 * count / maxwidth;
+		if (pct != 100) pct = pct.toFixed(1)
+		matchedtxt.firstChild.nodeValue = "Matched: " + pct + "%";
+	}
+]]>
+</script>
+<rect x="0.0" y="0" width="2560.0" height="342.0" fill="url(#background)"  />
+<text id="title" x="1280.00" y="24" >Flame Graph</text>
+<text id="details" x="10.00" y="325" > </text>
+<text id="unzoom" x="10.00" y="24" class="hide">Reset Zoom</text>
+<text id="search" x="2450.00" y="24" >Search</text>
+<text id="ignorecase" x="2534.00" y="24" >ic</text>
+<text id="matched" x="2450.00" y="325" > </text>
+<g id="frames">
+<g >
+<title>rocksdb::MemTableListVersion::GetFromList (72 samples, 0.18%)</title><rect x="248.2" y="133" width="4.5" height="15.0" fill="rgb(246,49,19)" rx="2" ry="2" />
+<text  x="251.17" y="143.5" ></text>
+</g>
+<g >
+<title>rocksdb::ColumnFamilyData::ReturnThreadLocalSuperVersion (647 samples, 1.62%)</title><rect x="185.9" y="133" width="41.0" height="15.0" fill="rgb(224,188,20)" rx="2" ry="2" />
+<text  x="188.88" y="143.5" >roc..</text>
+</g>
+<g >
+<title>rocksdb::GetContext::SaveValue@plt (9 samples, 0.02%)</title><rect x="2001.6" y="85" width="0.6" height="15.0" fill="rgb(230,196,35)" rx="2" ry="2" />
+<text  x="2004.61" y="95.5" ></text>
+</g>
+<g >
+<title>memcmp@plt (35 samples, 0.09%)</title><rect x="537.4" y="117" width="2.2" height="15.0" fill="rgb(244,189,17)" rx="2" ry="2" />
+<text  x="540.40" y="127.5" ></text>
+</g>
+<g >
+<title>rocksdb::TopTableReaderBase::NewRangeTombstoneIterator (206 samples, 0.51%)</title><rect x="2503.6" y="117" width="13.1" height="15.0" fill="rgb(243,96,54)" rx="2" ry="2" />
+<text  x="2506.63" y="127.5" ></text>
+</g>
+<g >
+<title>memcmp@plt (418 samples, 1.04%)</title><rect x="1651.1" y="85" width="26.5" height="15.0" fill="rgb(244,96,41)" rx="2" ry="2" />
+<text  x="1654.11" y="95.5" >m..</text>
+</g>
+<g >
+<title>rocksdb::Version::Get (13 samples, 0.03%)</title><rect x="2546.1" y="245" width="0.8" height="15.0" fill="rgb(249,196,3)" rx="2" ry="2" />
+<text  x="2549.07" y="255.5" ></text>
+</g>
+<g >
+<title>start_thread (39,927 samples, 99.70%)</title><rect x="10.0" y="245" width="2532.5" height="15.0" fill="rgb(236,159,53)" rx="2" ry="2" />
+<text  x="13.00" y="255.5" >start_thread</text>
+</g>
+<g >
+<title>[libjemalloc.so.2] (3 samples, 0.01%)</title><rect x="61.9" y="165" width="0.2" height="15.0" fill="rgb(220,129,9)" rx="2" ry="2" />
+<text  x="64.88" y="175.5" ></text>
+</g>
+<g >
+<title>rocksdb::ThreadLocalPtr::CompareAndSwap@plt (4 samples, 0.01%)</title><rect x="198.9" y="117" width="0.3" height="15.0" fill="rgb(250,154,11)" rx="2" ry="2" />
+<text  x="201.95" y="127.5" ></text>
+</g>
+<g >
+<title>rocksdb::ColumnFamilyData::GetThreadLocalSuperVersion (8 samples, 0.02%)</title><rect x="2543.7" y="245" width="0.5" height="15.0" fill="rgb(205,52,14)" rx="2" ry="2" />
+<text  x="2546.72" y="255.5" ></text>
+</g>
+<g >
+<title>rocksdb::MemTableListVersion::GetFromList (7 samples, 0.02%)</title><rect x="2545.1" y="229" width="0.5" height="15.0" fill="rgb(229,199,12)" rx="2" ry="2" />
+<text  x="2548.12" y="239.5" ></text>
+</g>
+<g >
+<title>memcpy@plt (9 samples, 0.02%)</title><rect x="234.7" y="133" width="0.5" height="15.0" fill="rgb(236,210,53)" rx="2" ry="2" />
+<text  x="237.66" y="143.5" ></text>
+</g>
+<g >
+<title>terark::MixedLenBlobStoreTpl&lt;terark::rank_select_il&gt;::getFixLenRecordAppend (689 samples, 1.72%)</title><rect x="2263.9" y="53" width="43.7" height="15.0" fill="rgb(209,10,14)" rx="2" ry="2" />
+<text  x="2266.94" y="63.5" >tera..</text>
+</g>
+<g >
+<title>rocksdb::DBImpl::GetAndRefSuperVersion (9 samples, 0.02%)</title><rect x="180.2" y="149" width="0.5" height="15.0" fill="rgb(235,127,16)" rx="2" ry="2" />
+<text  x="183.17" y="159.5" ></text>
+</g>
+<g >
+<title>db_bench (40,046 samples, 100.00%)</title><rect x="10.0" y="277" width="2540.0" height="15.0" fill="rgb(219,98,47)" rx="2" ry="2" />
+<text  x="13.00" y="287.5" >db_bench</text>
+</g>
+<g >
+<title>rocksdb::Cleanable::Cleanable@plt (10 samples, 0.02%)</title><rect x="144.5" y="149" width="0.7" height="15.0" fill="rgb(233,178,21)" rx="2" ry="2" />
+<text  x="147.53" y="159.5" ></text>
+</g>
+<g >
+<title>std::mersenne_twister_engine&lt;unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul&gt;::_M_gen_rand (45 samples, 0.11%)</title><rect x="2539.6" y="165" width="2.9" height="15.0" fill="rgb(237,132,41)" rx="2" ry="2" />
+<text  x="2542.60" y="175.5" ></text>
+</g>
+<g >
+<title>rocksdb::StatisticsImpl::recordInHistogram (13 samples, 0.03%)</title><rect x="260.8" y="149" width="0.8" height="15.0" fill="rgb(212,58,48)" rx="2" ry="2" />
+<text  x="263.79" y="159.5" ></text>
+</g>
+<g >
+<title>rocksdb::PinnedIteratorsManager::~PinnedIteratorsManager (8 samples, 0.02%)</title><rect x="2545.6" y="245" width="0.5" height="15.0" fill="rgb(242,28,47)" rx="2" ry="2" />
+<text  x="2548.56" y="255.5" ></text>
+</g>
+<g >
+<title>rocksdb::ThreadLocalPtr::StaticMeta::Swap (239 samples, 0.60%)</title><rect x="153.3" y="133" width="15.2" height="15.0" fill="rgb(238,39,28)" rx="2" ry="2" />
+<text  x="156.35" y="143.5" ></text>
+</g>
+<g >
+<title>__memmove_avx_unaligned_erms (33 samples, 0.08%)</title><rect x="232.6" y="133" width="2.1" height="15.0" fill="rgb(222,123,42)" rx="2" ry="2" />
+<text  x="235.57" y="143.5" ></text>
+</g>
+<g >
+<title>__memcmp_avx2_movbe (47 samples, 0.12%)</title><rect x="1990.0" y="53" width="3.0" height="15.0" fill="rgb(250,164,51)" rx="2" ry="2" />
+<text  x="1993.00" y="63.5" ></text>
+</g>
+<g >
+<title>rocksdb::Cleanable::RegisterCleanup (45 samples, 0.11%)</title><rect x="1968.2" y="85" width="2.8" height="15.0" fill="rgb(218,8,54)" rx="2" ry="2" />
+<text  x="1971.18" y="95.5" ></text>
+</g>
+<g >
+<title>memcmp@plt (5 samples, 0.01%)</title><rect x="1993.0" y="53" width="0.3" height="15.0" fill="rgb(231,196,31)" rx="2" ry="2" />
+<text  x="1995.98" y="63.5" ></text>
+</g>
+<g >
+<title>rocksdb::UintIndex&lt;terark::rank_select_allone&gt;::Find (2,941 samples, 7.34%)</title><rect x="2307.8" y="85" width="186.5" height="15.0" fill="rgb(206,147,31)" rx="2" ry="2" />
+<text  x="2310.77" y="95.5" >rocksdb::UintIndex&lt;terar..</text>
+</g>
+<g >
+<title>rocksdb::TopTableReaderBase::NewRangeTombstoneIterator (11 samples, 0.03%)</title><rect x="2547.5" y="245" width="0.7" height="15.0" fill="rgb(207,58,49)" rx="2" ry="2" />
+<text  x="2550.46" y="255.5" ></text>
+</g>
+<g >
+<title>rocksdb::Benchmark::ThreadBody (39,927 samples, 99.70%)</title><rect x="10.0" y="213" width="2532.5" height="15.0" fill="rgb(225,129,16)" rx="2" ry="2" />
+<text  x="13.00" y="223.5" >rocksdb::Benchmark::ThreadBody</text>
+</g>
+<g >
+<title>rocksdb::EncodeVarint32@plt (16 samples, 0.04%)</title><rect x="236.6" y="133" width="1.0" height="15.0" fill="rgb(252,120,40)" rx="2" ry="2" />
+<text  x="239.62" y="143.5" ></text>
+</g>
+<g >
+<title>rocksdb::MemTableListVersion::Get (154 samples, 0.38%)</title><rect x="243.0" y="149" width="9.7" height="15.0" fill="rgb(246,225,28)" rx="2" ry="2" />
+<text  x="245.97" y="159.5" ></text>
+</g>
+<g >
+<title>__memcmp_avx2_movbe (325 samples, 0.81%)</title><rect x="572.0" y="69" width="20.6" height="15.0" fill="rgb(250,46,17)" rx="2" ry="2" />
+<text  x="574.96" y="79.5" ></text>
+</g>
+<g >
+<title>rocksdb::Cleanable::~Cleanable@plt (14 samples, 0.03%)</title><rect x="1973.1" y="85" width="0.9" height="15.0" fill="rgb(223,144,28)" rx="2" ry="2" />
+<text  x="1976.07" y="95.5" ></text>
+</g>
+<g >
+<title>rocksdb::Version::Get@plt (8 samples, 0.02%)</title><rect x="2520.0" y="149" width="0.5" height="15.0" fill="rgb(205,90,3)" rx="2" ry="2" />
+<text  x="2523.00" y="159.5" ></text>
+</g>
+<g >
+<title>rocksdb::SingleFastTableReader::Get (9 samples, 0.02%)</title><rect x="1903.0" y="117" width="0.6" height="15.0" fill="rgb(224,224,22)" rx="2" ry="2" />
+<text  x="1905.98" y="127.5" ></text>
+</g>
+<g >
+<title>non-virtual thunk to rocksdb::@@::BytewiseComparatorImpl::Compare (9,416 samples, 23.51%)</title><rect x="1080.4" y="101" width="597.2" height="15.0" fill="rgb(215,0,21)" rx="2" ry="2" />
+<text  x="1083.40" y="111.5" >non-virtual thunk to rocksdb::@@::BytewiseComparatorImpl::Compare</text>
+</g>
+<g >
+<title>rocksdb::TableCache::Get (20 samples, 0.05%)</title><rect x="2546.9" y="261" width="1.3" height="15.0" fill="rgb(231,70,45)" rx="2" ry="2" />
+<text  x="2549.89" y="271.5" ></text>
+</g>
+<g >
+<title>terark::valvec&lt;unsigned char&gt;::valvec (147 samples, 0.37%)</title><rect x="2494.3" y="85" width="9.3" height="15.0" fill="rgb(214,225,48)" rx="2" ry="2" />
+<text  x="2497.31" y="95.5" ></text>
+</g>
+<g >
+<title>rocksdb::@@::appendToReplayLog (17 samples, 0.04%)</title><rect x="1993.3" y="69" width="1.1" height="15.0" fill="rgb(241,180,48)" rx="2" ry="2" />
+<text  x="1996.30" y="79.5" ></text>
+</g>
+<g >
+<title>rocksdb::GetContext::ReportCounters@plt (11 samples, 0.03%)</title><rect x="1767.6" y="133" width="0.7" height="15.0" fill="rgb(241,85,22)" rx="2" ry="2" />
+<text  x="1770.56" y="143.5" ></text>
+</g>
+<g >
+<title>memcmp@plt (17 samples, 0.04%)</title><rect x="592.6" y="69" width="1.1" height="15.0" fill="rgb(241,37,38)" rx="2" ry="2" />
+<text  x="595.58" y="79.5" ></text>
+</g>
+<g >
+<title>rocksdb::Version::IsFilterSkipped@plt (10 samples, 0.02%)</title><rect x="2519.4" y="133" width="0.6" height="15.0" fill="rgb(209,217,51)" rx="2" ry="2" />
+<text  x="2522.36" y="143.5" ></text>
+</g>
+<g >
+<title>rocksdb::@@::FilePicker::GetNextFile (16 samples, 0.04%)</title><rect x="2548.2" y="245" width="1.0" height="15.0" fill="rgb(205,135,8)" rx="2" ry="2" />
+<text  x="2551.16" y="255.5" ></text>
+</g>
+<g >
+<title>rocksdb::TerarkZipSubReader::Get (9,364 samples, 23.38%)</title><rect x="1909.7" y="101" width="593.9" height="15.0" fill="rgb(252,178,53)" rx="2" ry="2" />
+<text  x="1912.70" y="111.5" >rocksdb::TerarkZipSubReader::Get</text>
+</g>
+<g >
+<title>rocksdb::@@::FindFileInRange (17,090 samples, 42.68%)</title><rect x="593.7" y="117" width="1083.9" height="15.0" fill="rgb(240,48,23)" rx="2" ry="2" />
+<text  x="596.66" y="127.5" >rocksdb::@@::FindFileInRange</text>
+</g>
+<g >
+<title>rocksdb::TableCache::Get@plt (5 samples, 0.01%)</title><rect x="2516.7" y="133" width="0.3" height="15.0" fill="rgb(235,132,8)" rx="2" ry="2" />
+<text  x="2519.70" y="143.5" ></text>
+</g>
+<g >
+<title>terark::MainPatricia::lookup (7 samples, 0.02%)</title><rect x="1903.1" y="101" width="0.5" height="15.0" fill="rgb(206,144,29)" rx="2" ry="2" />
+<text  x="1906.11" y="111.5" ></text>
+</g>
+<g >
+<title>rocksdb::GetContext::SaveValue (436 samples, 1.09%)</title><rect x="1974.0" y="85" width="27.6" height="15.0" fill="rgb(241,33,5)" rx="2" ry="2" />
+<text  x="1976.96" y="95.5" >r..</text>
+</g>
+<g >
+<title>rocksdb::GetPerfLevel (21 samples, 0.05%)</title><rect x="1768.3" y="133" width="1.3" height="15.0" fill="rgb(248,154,19)" rx="2" ry="2" />
+<text  x="1771.26" y="143.5" ></text>
+</g>
+<g >
+<title>__memcmp_avx2_movbe (6,835 samples, 17.07%)</title><rect x="1217.6" y="85" width="433.5" height="15.0" fill="rgb(233,185,4)" rx="2" ry="2" />
+<text  x="1220.59" y="95.5" >__memcmp_avx2_movbe</text>
+</g>
+<g >
+<title>rocksdb::LookupKey::LookupKey (14 samples, 0.03%)</title><rect x="2544.2" y="245" width="0.9" height="15.0" fill="rgb(247,135,41)" rx="2" ry="2" />
+<text  x="2547.23" y="255.5" ></text>
+</g>
+<g >
+<title>non-virtual thunk to rocksdb::@@::BytewiseComparatorImpl::Compare (465 samples, 1.16%)</title><rect x="564.2" y="85" width="29.5" height="15.0" fill="rgb(223,218,26)" rx="2" ry="2" />
+<text  x="567.16" y="95.5" >no..</text>
+</g>
+<g >
+<title>rocksdb::TerarkZipSubReader::GetRecordAppend@plt (2 samples, 0.00%)</title><rect x="2307.6" y="85" width="0.2" height="15.0" fill="rgb(246,55,0)" rx="2" ry="2" />
+<text  x="2310.65" y="95.5" ></text>
+</g>
+<g >
+<title>rocksdb::GetContext::GetContext (496 samples, 1.24%)</title><rect x="1720.0" y="133" width="31.5" height="15.0" fill="rgb(221,165,0)" rx="2" ry="2" />
+<text  x="1722.99" y="143.5" >ro..</text>
+</g>
+<g >
+<title>rocksdb::StatisticsImpl::recordTick (48 samples, 0.12%)</title><rect x="261.6" y="149" width="3.1" height="15.0" fill="rgb(206,175,42)" rx="2" ry="2" />
+<text  x="264.62" y="159.5" ></text>
+</g>
+<g >
+<title>rocksdb::ThreadLocalPtr::Swap (55 samples, 0.14%)</title><rect x="169.0" y="133" width="3.5" height="15.0" fill="rgb(247,105,33)" rx="2" ry="2" />
+<text  x="172.01" y="143.5" ></text>
+</g>
+<g >
+<title>rocksdb::Benchmark::ReadRandom (39,927 samples, 99.70%)</title><rect x="10.0" y="197" width="2532.5" height="15.0" fill="rgb(214,28,19)" rx="2" ry="2" />
+<text  x="13.00" y="207.5" >rocksdb::Benchmark::ReadRandom</text>
+</g>
+<g >
+<title>all (40,046 samples, 100%)</title><rect x="10.0" y="293" width="2540.0" height="15.0" fill="rgb(230,199,21)" rx="2" ry="2" />
+<text  x="13.00" y="303.5" ></text>
+</g>
+<g >
+<title>rocksdb::Cleanable::~Cleanable (21 samples, 0.05%)</title><rect x="145.2" y="149" width="1.3" height="15.0" fill="rgb(233,92,40)" rx="2" ry="2" />
+<text  x="148.16" y="159.5" ></text>
+</g>
+<g >
+<title>rocksdb::@@::FilePicker::GetNextFile (21,511 samples, 53.72%)</title><rect x="351.6" y="133" width="1364.3" height="15.0" fill="rgb(214,53,42)" rx="2" ry="2" />
+<text  x="354.55" y="143.5" >rocksdb::@@::FilePicker::GetNextFile</text>
+</g>
+<g >
+<title>rocksdb::PinnedIteratorsManager::~PinnedIteratorsManager (38 samples, 0.09%)</title><rect x="258.2" y="149" width="2.4" height="15.0" fill="rgb(244,36,41)" rx="2" ry="2" />
+<text  x="261.19" y="159.5" ></text>
+</g>
+<g >
+<title>rocksdb::DBImpl::GetImpl (50 samples, 0.12%)</title><rect x="2543.7" y="261" width="3.2" height="15.0" fill="rgb(228,34,30)" rx="2" ry="2" />
+<text  x="2546.72" y="271.5" ></text>
+</g>
+<g >
+<title>rocksdb::ThreadLocalPtr::CompareAndSwap (174 samples, 0.43%)</title><rect x="187.9" y="117" width="11.0" height="15.0" fill="rgb(251,45,15)" rx="2" ry="2" />
+<text  x="190.91" y="127.5" ></text>
+</g>
+<g >
+<title>rocksdb::StatisticsImpl::recordTick (7 samples, 0.02%)</title><rect x="1769.9" y="133" width="0.5" height="15.0" fill="rgb(217,189,29)" rx="2" ry="2" />
+<text  x="1772.91" y="143.5" ></text>
+</g>
+<g >
+<title>rocksdb::TerarkZipSubReader::GetRecordAppend (4,816 samples, 12.03%)</title><rect x="2002.2" y="85" width="305.4" height="15.0" fill="rgb(214,207,40)" rx="2" ry="2" />
+<text  x="2005.18" y="95.5" >rocksdb::TerarkZipSubReader::GetRecordApp..</text>
+</g>
+<g >
+<title>rocksdb::GetContext::ReportCounters (249 samples, 0.62%)</title><rect x="1751.8" y="133" width="15.8" height="15.0" fill="rgb(209,227,51)" rx="2" ry="2" />
+<text  x="1754.77" y="143.5" ></text>
+</g>
+<g >
+<title>rocksdb::Random::GetTLSInstance (180 samples, 0.45%)</title><rect x="1740.0" y="117" width="11.4" height="15.0" fill="rgb(253,177,4)" rx="2" ry="2" />
+<text  x="1742.97" y="127.5" ></text>
+</g>
+<g >
+<title>rocksdb::Cleanable::DelegateCleanupsTo@plt (12 samples, 0.03%)</title><rect x="2000.8" y="69" width="0.8" height="15.0" fill="rgb(253,78,48)" rx="2" ry="2" />
+<text  x="2003.85" y="79.5" ></text>
+</g>
+<g >
+<title>rocksdb::ThreadLocalPtr::StaticMeta::CompareAndSwap (437 samples, 1.09%)</title><rect x="199.2" y="117" width="27.7" height="15.0" fill="rgb(224,23,1)" rx="2" ry="2" />
+<text  x="202.20" y="127.5" >r..</text>
+</g>
+<g >
+<title>rocksdb::@@::FindFileInRange (738 samples, 1.84%)</title><rect x="546.8" y="101" width="46.9" height="15.0" fill="rgb(251,84,7)" rx="2" ry="2" />
+<text  x="549.85" y="111.5" >rock..</text>
+</g>
+<g >
+<title>terark::rANS_static_64::encoder::encode_xN&lt;8ul&gt; (689 samples, 1.72%)</title><rect x="2263.9" y="69" width="43.7" height="15.0" fill="rgb(227,67,36)" rx="2" ry="2" />
+<text  x="2266.94" y="79.5" >tera..</text>
+</g>
+<g >
+<title>rocksdb::ColumnFamilyData::GetThreadLocalSuperVersion@plt (10 samples, 0.02%)</title><rect x="173.2" y="149" width="0.6" height="15.0" fill="rgb(220,132,42)" rx="2" ry="2" />
+<text  x="176.20" y="159.5" ></text>
+</g>
+<g >
+<title>rocksdb::ColumnFamilyData::GetThreadLocalSuperVersion (421 samples, 1.05%)</title><rect x="146.5" y="149" width="26.7" height="15.0" fill="rgb(241,88,45)" rx="2" ry="2" />
+<text  x="149.50" y="159.5" >r..</text>
+</g>
+<g >
+<title>rocksdb::Cleanable::RegisterCleanup@plt (9 samples, 0.02%)</title><rect x="2000.3" y="53" width="0.5" height="15.0" fill="rgb(212,70,48)" rx="2" ry="2" />
+<text  x="2003.28" y="63.5" ></text>
+</g>
+<g >
+<title>memmove@plt (5 samples, 0.01%)</title><rect x="2263.6" y="37" width="0.3" height="15.0" fill="rgb(231,40,2)" rx="2" ry="2" />
+<text  x="2266.63" y="47.5" ></text>
+</g>
+<g >
+<title>__tls_get_addr@plt (6 samples, 0.01%)</title><rect x="1751.0" y="101" width="0.4" height="15.0" fill="rgb(237,93,46)" rx="2" ry="2" />
+<text  x="1754.01" y="111.5" ></text>
+</g>
+<g >
+<title>rocksdb::Stats::FinishedOps (64 samples, 0.16%)</title><rect x="2521.0" y="181" width="4.1" height="15.0" fill="rgb(206,181,31)" rx="2" ry="2" />
+<text  x="2524.01" y="191.5" ></text>
+</g>
+<g >
+<title>rocksdb::Cleanable::RegisterCleanup (45 samples, 0.11%)</title><rect x="1997.4" y="53" width="2.9" height="15.0" fill="rgb(239,84,0)" rx="2" ry="2" />
+<text  x="2000.42" y="63.5" ></text>
+</g>
+<g >
+<title>rocksdb::DBImpl::ReturnAndCleanupSuperVersion@plt (11 samples, 0.03%)</title><rect x="226.9" y="149" width="0.7" height="15.0" fill="rgb(238,10,4)" rx="2" ry="2" />
+<text  x="229.92" y="159.5" ></text>
+</g>
+<g >
+<title>rocksdb::Version::Get (29 samples, 0.07%)</title><rect x="2548.2" y="261" width="1.8" height="15.0" fill="rgb(214,131,41)" rx="2" ry="2" />
+<text  x="2551.16" y="271.5" ></text>
+</g>
+<g >
+<title>rocksdb::LookupKey::LookupKey (158 samples, 0.39%)</title><rect x="227.6" y="149" width="10.0" height="15.0" fill="rgb(218,217,27)" rx="2" ry="2" />
+<text  x="230.62" y="159.5" ></text>
+</g>
+<g >
+<title>rocksdb::ThreadLocalPtr::StaticMeta::Swap@plt (8 samples, 0.02%)</title><rect x="168.5" y="133" width="0.5" height="15.0" fill="rgb(244,52,40)" rx="2" ry="2" />
+<text  x="171.50" y="143.5" ></text>
+</g>
+<g >
+<title>terark::MixedLenBlobStoreTpl&lt;terark::rank_select_il&gt;::getFixLenRecordAppend (3,568 samples, 8.91%)</title><rect x="2037.6" y="53" width="226.3" height="15.0" fill="rgb(245,96,52)" rx="2" ry="2" />
+<text  x="2040.64" y="63.5" >terark::MixedLenBlobStoreTpl&lt;..</text>
+</g>
+<g >
+<title>rocksdb::Cleanable::Cleanable (9 samples, 0.02%)</title><rect x="1967.6" y="85" width="0.6" height="15.0" fill="rgb(245,13,37)" rx="2" ry="2" />
+<text  x="1970.61" y="95.5" ></text>
+</g>
+<g >
+<title>rocksdb::DBImpl::DefaultColumnFamily (109 samples, 0.27%)</title><rect x="72.0" y="181" width="6.9" height="15.0" fill="rgb(221,197,50)" rx="2" ry="2" />
+<text  x="74.97" y="191.5" ></text>
+</g>
+<g >
+<title>inner_sais_ns::sais_inner_core&lt;unsigned char const&gt; (3,568 samples, 8.91%)</title><rect x="2037.6" y="69" width="226.3" height="15.0" fill="rgb(251,67,46)" rx="2" ry="2" />
+<text  x="2040.64" y="79.5" >inner_sais_ns::sais_inner_cor..</text>
+</g>
+<g >
+<title>rocksdb::Cleanable::~Cleanable (20 samples, 0.05%)</title><rect x="1971.8" y="85" width="1.3" height="15.0" fill="rgb(219,63,20)" rx="2" ry="2" />
+<text  x="1974.80" y="95.5" ></text>
+</g>
+<g >
+<title>rocksdb::GetContext::GetContext (5 samples, 0.01%)</title><rect x="2549.2" y="245" width="0.4" height="15.0" fill="rgb(246,189,19)" rx="2" ry="2" />
+<text  x="2552.24" y="255.5" ></text>
+</g>
+<g >
+<title>rocksdb::TableCache::Get (11,767 samples, 29.38%)</title><rect x="1770.4" y="133" width="746.3" height="15.0" fill="rgb(227,183,15)" rx="2" ry="2" />
+<text  x="1773.35" y="143.5" >rocksdb::TableCache::Get</text>
+</g>
+<g >
+<title>rocksdb::@@::FilePicker::PrepareNextLevel (852 samples, 2.13%)</title><rect x="539.6" y="117" width="54.1" height="15.0" fill="rgb(243,56,6)" rx="2" ry="2" />
+<text  x="542.62" y="127.5" >rocks..</text>
+</g>
+<g >
+<title>rocksdb::Benchmark::ReadRandom (19 samples, 0.05%)</title><rect x="2542.5" y="261" width="1.2" height="15.0" fill="rgb(208,48,18)" rx="2" ry="2" />
+<text  x="2545.52" y="271.5" ></text>
+</g>
+<g >
+<title>rocksdb::ThreadLocalPtr::Swap@plt (11 samples, 0.03%)</title><rect x="172.5" y="133" width="0.7" height="15.0" fill="rgb(218,160,23)" rx="2" ry="2" />
+<text  x="175.50" y="143.5" ></text>
+</g>
+<g >
+<title>rocksdb::TableCache::Get (7 samples, 0.02%)</title><rect x="2549.6" y="245" width="0.4" height="15.0" fill="rgb(224,110,29)" rx="2" ry="2" />
+<text  x="2552.56" y="255.5" ></text>
+</g>
+<g >
+<title>rocksdb::FileIndexer::GetNextLevelIndex@plt (43 samples, 0.11%)</title><rect x="1713.2" y="117" width="2.7" height="15.0" fill="rgb(224,12,3)" rx="2" ry="2" />
+<text  x="1716.21" y="127.5" ></text>
+</g>
+<g >
+<title>rocksdb::PerfStepTimer::Stop (56 samples, 0.14%)</title><rect x="252.7" y="149" width="3.6" height="15.0" fill="rgb(248,45,19)" rx="2" ry="2" />
+<text  x="255.74" y="159.5" ></text>
+</g>
+<g >
+<title>malloc@plt (15 samples, 0.04%)</title><rect x="2502.7" y="69" width="0.9" height="15.0" fill="rgb(215,133,14)" rx="2" ry="2" />
+<text  x="2505.68" y="79.5" ></text>
+</g>
+<g >
+<title>memcpy@plt (8 samples, 0.02%)</title><rect x="2493.8" y="69" width="0.5" height="15.0" fill="rgb(254,154,44)" rx="2" ry="2" />
+<text  x="2496.80" y="79.5" ></text>
+</g>
+<g >
+<title>rocksdb::GetContext::GetContext@plt (5 samples, 0.01%)</title><rect x="1751.5" y="133" width="0.3" height="15.0" fill="rgb(216,87,32)" rx="2" ry="2" />
+<text  x="1754.45" y="143.5" ></text>
+</g>
+<g >
+<title>rocksdb::Version::Get (35,558 samples, 88.79%)</title><rect x="264.7" y="149" width="2255.3" height="15.0" fill="rgb(218,208,8)" rx="2" ry="2" />
+<text  x="267.66" y="159.5" >rocksdb::Version::Get</text>
+</g>
+<g >
+<title>__GI___clone (39,927 samples, 99.70%)</title><rect x="10.0" y="261" width="2532.5" height="15.0" fill="rgb(217,189,19)" rx="2" ry="2" />
+<text  x="13.00" y="271.5" >__GI___clone</text>
+</g>
+<g >
+<title>rocksdb::ColumnFamilyHandleImpl::cfd (100 samples, 0.25%)</title><rect x="173.8" y="149" width="6.4" height="15.0" fill="rgb(237,41,2)" rx="2" ry="2" />
+<text  x="176.83" y="159.5" ></text>
+</g>
+<g >
+<title>rocksdb::@@::FilePicker::PrepareNextLevel (64 samples, 0.16%)</title><rect x="1715.9" y="133" width="4.1" height="15.0" fill="rgb(222,6,17)" rx="2" ry="2" />
+<text  x="1718.93" y="143.5" ></text>
+</g>
+<g >
+<title>rocksdb::TerarkZipTableReader::Get (9,461 samples, 23.63%)</title><rect x="1903.6" y="117" width="600.0" height="15.0" fill="rgb(246,173,10)" rx="2" ry="2" />
+<text  x="1906.55" y="127.5" >rocksdb::TerarkZipTableReader::Get</text>
+</g>
+<g >
+<title>rocksdb::DBImpl::GetImpl (38,385 samples, 95.85%)</title><rect x="85.9" y="165" width="2434.6" height="15.0" fill="rgb(223,49,48)" rx="2" ry="2" />
+<text  x="88.86" y="175.5" >rocksdb::DBImpl::GetImpl</text>
+</g>
+<g >
+<title>__memmove_avx_unaligned_erms (35 samples, 0.09%)</title><rect x="2491.6" y="69" width="2.2" height="15.0" fill="rgb(239,23,6)" rx="2" ry="2" />
+<text  x="2494.58" y="79.5" ></text>
+</g>
+<g >
+<title>rocksdb::PinnedIteratorsManager::~PinnedIteratorsManager@plt (3 samples, 0.01%)</title><rect x="260.6" y="149" width="0.2" height="15.0" fill="rgb(230,4,18)" rx="2" ry="2" />
+<text  x="263.60" y="159.5" ></text>
+</g>
+<g >
+<title>rocksdb::DBImpl::Get (9 samples, 0.02%)</title><rect x="2542.5" y="245" width="0.6" height="15.0" fill="rgb(222,184,39)" rx="2" ry="2" />
+<text  x="2545.52" y="255.5" ></text>
+</g>
+<g >
+<title>__tls_get_addr (108 samples, 0.27%)</title><rect x="1744.2" y="101" width="6.8" height="15.0" fill="rgb(218,13,11)" rx="2" ry="2" />
+<text  x="1747.16" y="111.5" ></text>
+</g>
+<g >
+<title>rocksdb::MemTable::Get (72 samples, 0.18%)</title><rect x="237.6" y="149" width="4.6" height="15.0" fill="rgb(235,197,16)" rx="2" ry="2" />
+<text  x="240.64" y="159.5" ></text>
+</g>
+<g >
+<title>__memmove_avx_unaligned_erms (3,563 samples, 8.90%)</title><rect x="2037.6" y="37" width="226.0" height="15.0" fill="rgb(227,1,41)" rx="2" ry="2" />
+<text  x="2040.64" y="47.5" >__memmove_avx_unaligned_erms</text>
+</g>
+<g >
+<title>rocksdb::PerfStepTimer::Stop@plt (30 samples, 0.07%)</title><rect x="256.3" y="149" width="1.9" height="15.0" fill="rgb(231,142,12)" rx="2" ry="2" />
+<text  x="259.29" y="159.5" ></text>
+</g>
+<g >
+<title>rocksdb::GetPerfLevel@plt (5 samples, 0.01%)</title><rect x="1769.6" y="133" width="0.3" height="15.0" fill="rgb(206,19,44)" rx="2" ry="2" />
+<text  x="1772.59" y="143.5" ></text>
+</g>
+<g >
+<title>rocksdb::MemTableListVersion::Get (7 samples, 0.02%)</title><rect x="2545.1" y="245" width="0.5" height="15.0" fill="rgb(241,79,1)" rx="2" ry="2" />
+<text  x="2548.12" y="255.5" ></text>
+</g>
+<g >
+<title>rocksdb::Cleanable::DelegateCleanupsTo (102 samples, 0.25%)</title><rect x="1994.4" y="69" width="6.4" height="15.0" fill="rgb(225,224,47)" rx="2" ry="2" />
+<text  x="1997.38" y="79.5" ></text>
+</g>
+<g >
+<title>rocksdb::TerarkZipTableReader::Get (9 samples, 0.02%)</title><rect x="2546.9" y="245" width="0.6" height="15.0" fill="rgb(243,213,29)" rx="2" ry="2" />
+<text  x="2549.89" y="255.5" ></text>
+</g>
+<g >
+<title>rocksdb::Version::IsFilterSkipped (37 samples, 0.09%)</title><rect x="2517.0" y="133" width="2.4" height="15.0" fill="rgb(239,130,15)" rx="2" ry="2" />
+<text  x="2520.02" y="143.5" ></text>
+</g>
+<g >
+<title>std::mersenne_twister_engine&lt;unsigned long, 64ul, 312ul, 156ul, 31ul, 13043109905998158313ul, 29ul, 6148914691236517205ul, 17ul, 8202884508482404352ul, 37ul, 18444473444759240704ul, 43ul, 6364136223846793005ul&gt;::operator (274 samples, 0.68%)</title><rect x="2525.1" y="181" width="17.4" height="15.0" fill="rgb(243,125,2)" rx="2" ry="2" />
+<text  x="2528.07" y="191.5" ></text>
+</g>
+<g >
+<title>rocksdb::DBImpl::ReturnAndCleanupSuperVersion (715 samples, 1.79%)</title><rect x="181.6" y="149" width="45.3" height="15.0" fill="rgb(234,228,36)" rx="2" ry="2" />
+<text  x="184.57" y="159.5" >rock..</text>
+</g>
+<g >
+<title>rocksdb::Cleanable::RegisterCleanup@plt (12 samples, 0.03%)</title><rect x="1971.0" y="85" width="0.8" height="15.0" fill="rgb(213,205,4)" rx="2" ry="2" />
+<text  x="1974.04" y="95.5" ></text>
+</g>
+<g >
+<title>rocksdb::MemTable::Get@plt (12 samples, 0.03%)</title><rect x="242.2" y="149" width="0.8" height="15.0" fill="rgb(214,92,16)" rx="2" ry="2" />
+<text  x="245.21" y="159.5" ></text>
+</g>
+<g >
+<title>rocksdb::DBImpl::GetAndRefSuperVersion@plt (13 samples, 0.03%)</title><rect x="180.7" y="149" width="0.9" height="15.0" fill="rgb(205,95,22)" rx="2" ry="2" />
+<text  x="183.75" y="159.5" ></text>
+</g>
+<g >
+<title>rocksdb::Stats::FinishedOps (10 samples, 0.02%)</title><rect x="2543.1" y="245" width="0.6" height="15.0" fill="rgb(210,219,26)" rx="2" ry="2" />
+<text  x="2546.09" y="255.5" ></text>
+</g>
+<g >
+<title>rocksdb::@@::BytewiseComparatorImpl::Equal (97 samples, 0.24%)</title><rect x="1987.1" y="69" width="6.2" height="15.0" fill="rgb(233,149,2)" rx="2" ry="2" />
+<text  x="1990.15" y="79.5" ></text>
+</g>
+<g >
+<title>rocksdb::EncodeVarint32 (22 samples, 0.05%)</title><rect x="235.2" y="133" width="1.4" height="15.0" fill="rgb(220,96,9)" rx="2" ry="2" />
+<text  x="238.23" y="143.5" ></text>
+</g>
+<g >
+<title>rocksdb::@@::StartThreadWrapper (39,927 samples, 99.70%)</title><rect x="10.0" y="229" width="2532.5" height="15.0" fill="rgb(238,71,21)" rx="2" ry="2" />
+<text  x="13.00" y="239.5" >rocksdb::@@::StartThreadWrapper</text>
+</g>
+<g >
+<title>rocksdb::Cleanable::Cleanable (5 samples, 0.01%)</title><rect x="144.2" y="149" width="0.3" height="15.0" fill="rgb(216,201,39)" rx="2" ry="2" />
+<text  x="147.21" y="159.5" ></text>
+</g>
+<g >
+<title>malloc (82 samples, 0.20%)</title><rect x="2497.5" y="69" width="5.2" height="15.0" fill="rgb(240,38,10)" rx="2" ry="2" />
+<text  x="2500.48" y="79.5" ></text>
+</g>
+<g >
+<title>rocksdb::DBImpl::Get (38,503 samples, 96.15%)</title><rect x="78.9" y="181" width="2442.1" height="15.0" fill="rgb(235,195,36)" rx="2" ry="2" />
+<text  x="81.88" y="191.5" >rocksdb::DBImpl::Get</text>
+</g>
+<g >
+<title>rocksdb::DBImpl::GetImpl@plt (8 samples, 0.02%)</title><rect x="2520.5" y="165" width="0.5" height="15.0" fill="rgb(225,152,14)" rx="2" ry="2" />
+<text  x="2523.51" y="175.5" ></text>
+</g>
+<g >
+<title>free (156 samples, 0.39%)</title><rect x="62.1" y="181" width="9.9" height="15.0" fill="rgb(235,25,17)" rx="2" ry="2" />
+<text  x="65.07" y="191.5" ></text>
+</g>
+<g >
+<title>[libjemalloc.so.2] (7 samples, 0.02%)</title><rect x="61.6" y="181" width="0.5" height="15.0" fill="rgb(240,53,46)" rx="2" ry="2" />
+<text  x="64.63" y="191.5" ></text>
+</g>
+<g >
+<title>rocksdb::FileIndexer::GetNextLevelIndex (561 samples, 1.40%)</title><rect x="1677.6" y="117" width="35.6" height="15.0" fill="rgb(240,96,23)" rx="2" ry="2" />
+<text  x="1680.62" y="127.5" >roc..</text>
+</g>
+<g >
+<title>__memcmp_avx2_movbe (993 samples, 2.48%)</title><rect x="474.4" y="117" width="63.0" height="15.0" fill="rgb(224,165,37)" rx="2" ry="2" />
+<text  x="477.41" y="127.5" >__memc..</text>
+</g>
+</g>
+</svg>
