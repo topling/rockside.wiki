@@ -31,9 +31,10 @@ Statistics::stats_level | kDisableAll | 禁用性能测量
 ### 1.3. db_bench_enterprise.yaml 中 ToplingZipTable 参数
 参数名  |  参数值  | 效果
 ------:|:-------:|--------
-acceptCompressionRatio | 0.1 | 故意设成很小的值，让 ToplingZipTable 放弃对 Value 的压缩
+acceptCompressionRatio | 0.8 | 当测试更大的 value_size 时，可以设成很小的值，让 ToplingZipTable 放弃对 Value 的压缩
+minDictZipValueSize    | 30  | 大于该测试中指定的 value_size=20, 让 ToplingZipTable 放弃对 Value 的压缩
 minPreadLen      | -1        | 读取 value 总是使用 mmap
-enableStatistics | false     | 禁用性能测量
+enableStatistics | false     | 禁用性能测量，避免非必要开销
 
 ### 1.3. db_bench_enterprise.yaml 中 BlockBasedTable 参数
 每层数据都不压缩，无 BloomFilter，因为根据该测试中 Key 的分布，只需要 SST 文件 meta data 就可以确定 key 是否在文件中，无需 BloomFilter。
@@ -296,3 +297,25 @@ BlockBasedTable 即便配置了 8G 的 BlockCache, 差不多是总的数据量�
 可见，虽然 db_bench_community 因为使用 BlockBasedTable，速度比 ToplingZipTable 慢很多，
 但是根据相同的方法，这里算出来的禁用与启用优化之间的性能差异倍数是 `4.19`，
 与 db_bench_enterprise 中算出来的 `4.25` 之间的差异，可以认为是误差。
+
+## 6. ToplingZipTable 与 BlockBasedTable 性能对比
+使用相同的计算方法，我们可以计算 FindFileInRange 的性能改进幅度，也可以计算 ToplingZipTable 与 BlockBasedTable 的性能差异。
+> `TableReader::Get` 之外的耗时是个不变量，在这里 BlockBaseTable 因为文件数量小，这一块相对 ToplingZipTable 也会更小一些，从而 ToplingZipTable 会占一点便宜
+
+`BlockBasedTableReader::Get` 在火焰图中分两部分（应该是火焰图工具的问题，这两部分本应统计到一起的），耗时占比加起来是 37.53% + 37.42% = `74.95%`
+
+SST  | 耗时占比 | 相对耗时 | 倍数
+----:|:-------------------:|:-------:|----
+BlockBased | 74.95% | 74.95/(100-74.95) = 2.9920 | `5.56` = 2.9920/0.5378
+ToplingZip | 34.97% | 34.97/(100-34.97) = 0.5378 | 1.00
+
+计算出来 ToplingZipTable 的性能是 BlockBasedTable 的 `5.56` 倍，注意，这里有以下前提：
+
+项目 | ToplingZipTable | BlockBasedTable
+------|----------------|--------------------
+压缩  | 未压缩 | 未压缩
+Cache | PageCache 全命中 |  BlockCache 全命中
+BloomFilter | 总是不需要 BloomFilter | 该测试产生的 SST 不需要 BloomFilter
+索引 | 选中了 UintIndex_AllOne 这种最快的索引 | 通用索引
+
+可见该测试条件均是双方的最优条件。ToplingZipTable 使用自己的通用索引 NestLoudsTrie 时，搜索 Key 的速度会慢一些，启用压缩时，获取 Value 的速度会慢一些。
