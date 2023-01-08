@@ -176,7 +176,7 @@ readrandom: 1.009 micros/op 991406 ops/sec 100.867 seconds 100000000 operations;
 
 #### **解释说明**
 平均下来，FindFileInRange 优化版的耗时只有原版的 65%, 并且，根据火焰图，我们可以算出 FindFileInRange 本身的性能提升幅度。
-> 因为 FindFileInRange 之外其它部分的耗时在两个测试中是个不变量，所以，我们使用 FindFileInRange 耗时除以 其它部分的耗时，就是 FindFileInRange 的相对耗时数值。这个相对耗时数值是可以直接比较的，最终我们算出，FindFileInRange 本身的性能提升幅度是 `4.25` 倍。
+> 因为 FindFileInRange 之外其它部分的耗时在两个测试中是个不变量，所以，我们使用 FindFileInRange 耗时除以 其它部分的耗时，就是 FindFileInRange 的相对耗时数值。这个相对耗时数值是可以直接比较的，最终我们算出，FindFileInRange 本身的性能提升幅度是 `4.25` 倍。这个计算过程，大致是小学五年级数学应用题的水平。
 
 优化  | 耗时占比 | 相对耗时 | 倍数
 ----:|:-------------------:|:-------:|----
@@ -302,14 +302,23 @@ BlockBasedTable 即便配置了 8G 的 BlockCache, 差不多是总的数据量�
 使用相同的计算方法，我们可以计算 FindFileInRange 的性能改进幅度，也可以计算 ToplingZipTable 与 BlockBasedTable 的性能差异。
 > `TableReader::Get` 之外的耗时是个不变量，在这里 BlockBaseTable 因为文件数量小，这一块相对 ToplingZipTable 也会更小一些，从而 ToplingZipTable 会占一点便宜
 
-`BlockBasedTableReader::Get` 在火焰图中分两部分（应该是火焰图工具的问题，这两部分本应统计到一起的），耗时占比加起来是 37.53% + 37.42% = `74.95%`
+`BlockBasedTableReader::Get` 在火焰图中分 4 部分（应该是火焰图工具的问题，这 4 部分本应统计到一起的），耗时占比加起来是 37.53 + 37.42 + 2.09 + 2.42 = `79.46`%
 
 SST  | 耗时占比 | 相对耗时 | 倍数
 ----:|:-------------------:|:-------:|----
-BlockBased | 74.95% | 74.95/(100-74.95) = 2.9920 | `5.56` = 2.9920/0.5378
+BlockBased | 79.46% | 79.46/(100-79.46) = 3.8685 | `7.19` = 3.8685/0.5378
 ToplingZip | 34.97% | 34.97/(100-34.97) = 0.5378 | 1.00
 
-计算出来 ToplingZipTable 的性能是 BlockBasedTable 的 `5.56` 倍，注意，这里有以下前提：
+使用非优化的 FindFileInRange 火焰图来计算（34.08 + 36.86 + 2.09 = `73.03`%）：
+
+SST  | 耗时占比 | 相对耗时 | 倍数
+----:|:-------------------:|:-------:|----
+BlockBased | 73.03% | 73.03/(100-73.03) = 2.7078 | `8.75` = 2.7078/0.3094
+ToplingZip | 23.63% | 23.63/(100-23.63) = 0.3094 | 1.00
+
+计算出来 ToplingZipTable 的性能是 BlockBasedTable 的 `7.19` 和 `8.75` 倍，这个误差有点大，不好解释。
+
+**注意**，这里有以下前提：
 
 项目 | ToplingZipTable | BlockBasedTable
 ------|----------------|--------------------
