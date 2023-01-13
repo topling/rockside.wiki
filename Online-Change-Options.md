@@ -64,7 +64,7 @@ curl -d '{"real_fac": "${skiplist}"}' "http://somehost:port/memtable_factory/dyn
 ```sh
 curl -d '{"level_writers":["fast","fast","fast","fast"]}}' "http://somehost:port/table_factory/dispatch?html=0"
 ```
-以上命令将 LSM 前 4 层(L0~L3)改为 `fast`，后面的 L4~L6 不变。
+以上命令将 LSM 前 4 层(L0\~L3)改为 `fast`，后面的 L4\~L6 不变。
 
 ## 2.3. 操作 BlockCache
 所有的 Topling SST 都不需要 BlockCache，但 BlockBasedTable 需要，可以修改 Cache 的容量，或者清除 Cache 中没有正在使用的对象，例如针对[示例中的 lru_cache](https://github.com/topling/rockside/wiki#21-json-%E9%85%8D%E7%BD%AE%E7%A4%BA%E4%BE%8B):
