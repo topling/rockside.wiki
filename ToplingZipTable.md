@@ -24,7 +24,7 @@ sampleRatio      | float  | 0.03  | 采样率，因为 Value 的全局压缩需�
 minPreadLen      | int    | 0     | 当 page fault 比较频繁时，使用 pread 性能会更好，因为需要的 IO 次数更少，并且避免了创建 PTE 的开销，该参数用来控制何时使用 pread<br/>&nbsp;&nbsp;&lt; 0 : 不使用 pread <br/> == 0 : 总是使用 pread<br/>&nbsp;&nbsp;&gt; 0 : 大于该值时使用 pread
 minPrefetchPages | int    | 0     | 从 mmap 读取每条 value 时，如果 value 在文件中的尺寸较大（至少是跨了 Page 边界），一次性预读多少个 page，用来缓解随机访问时频繁的 page fault。0 表示禁用该功能，因为对 MADV_POPULATE_READ 的调用也有开销，在 page fault 很低时就没有必要
 builderMinLevel  | int    | 0     | LSM 中以该层为界，更顶层的不使用 ToplingZipTable, 更底层（含）的才使用 ToplingZipTable。<hr/>这是为了在使用分布式 Compact 时，如果分布式 Compact 失败后回退到执行本地 Compact，就要消耗 DB 结点的计算资源，而 DB 结点的计算资源是紧缺的，所以此时我们希望使用创建开销更低的其它 TableFactory(例如 SingleFastTable), 该参数就是主要为了实现这个目的
-indexType        | string | Mixed_XL_256_32_FL | 默认的 NestLoudsTrie 类型，NestLoudsTrie 可以使用不同类型的 Rank-Select 实现，主要用于测试，正常使用默认值即可
+indexType        | string | Mixed_XL_<br/>256_32_FL | 默认的 NestLoudsTrie 类型，NestLoudsTrie 可以使用不同类型的 Rank-Select 实现，主要用于测试，正常使用默认值即可
 indexNestLevel   | int    | 3     | NestLoudsTrie 索引的最大嵌套层数
 indexNestScale   | int    | 8     | NestLoudsTrie 每嵌套每加深一层，深一层的尺寸就会减少，减少到最外层的**多少**分之一时，就停止嵌套<ul><li>一般情况下嵌套层数越深，压缩比越高，搜索速度越慢，我们希望在压缩比和速度之间取得一个平衡</li></ul>
 indexCacheRatio  | float  | 0     | NestLoudsTrie 底层 Select 操作可通过 Cache 加速，此为 Cache 比例，一般设为 0.01 以下，搜索可以加速约 10%, 更多的 Cache 加速效果不明显
