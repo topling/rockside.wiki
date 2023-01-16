@@ -7,7 +7,7 @@
 CO-Index 和 PA-Zip 一起，构成一个逻辑上的 map<Key, Value>
 > 在这里，Key 是 RocksDB 中的 InternalKey: {UserKey, Seq, OpType} 三元组。
 
-CO-Index 在 ToplingDB 中最典型的实现是 NestLoudsTrie，PA-Zip 在 ToplingDB 中最典型的实现是 DictZipBlobStore，两者都是内存压缩的，也就是说，它们在内存中的形态是压缩的，所有的搜索、读取操作都是在内存压缩的形态上执行的。总体的压缩率远胜于 BlockBasedTable + zstd。
+CO-Index 在 ToplingDB 中最典型的实现是 NestLoudsTrie，PA-Zip 在 ToplingDB 中最典型的实现是 DictZipBlobStore，两者都是内存压缩的，也就是说，它们在内存中的形态是压缩的，所有的搜索、读取操作都是在内存压缩的形态上执行的。并且 CO-Index 和 PA-Zip 的压缩率很高，远胜于 BlockBasedTable + zstd。
 
 ToplingZipTable **压缩**的计算开销较大（大约是 zstd 的两倍），所以，在 ToplingDB 中，主要是将它通过 DispatchTable 配置在 LSM 的较下层，并通过[分布式Compact](Distributed-Compaction)执行压缩。
 
