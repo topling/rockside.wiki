@@ -58,10 +58,10 @@ int open(const char *pathname, int flags, ...);
             z,y,x,w,v,u,t,s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d,c,b,a, \
                                             9,8,7,6,5,4,3,2,1,0)
 ```
-[`PP_ARG_N(...)`](https://github.com/topling/toplingdb/blob/sideplugin-6.28.0-677d2b4a/include/rocksdb/preproc.h#L29) 会展开为该宏调用中参数的个数，它利用 [`PP_ARG_X`](https://github.com/topling/toplingdb/blob/sideplugin-6.28.0-677d2b4a/include/rocksdb/preproc.h#L26) 宏作为辅助，`PP_ARG_X` 有 `M+2` 个固定参数，再加一个可变参数列表，其展开为固定参数列表的最后一个参数 XX。
+[`PP_ARG_N(...)`](https://github.com/topling/toplingdb/blob/c22bff65bbda42d53f17b9c2ac283d256005ebbc/include/rocksdb/preproc.h#L29) 会展开为该宏调用中参数的个数，它利用 [`PP_ARG_X`](https://github.com/topling/toplingdb/blob/c22bff65bbda42d53f17b9c2ac283d256005ebbc/include/rocksdb/preproc.h#L26) 宏作为辅助，`PP_ARG_X` 有 `M+2` 个固定参数，再加一个可变参数列表，其展开为固定参数列表的最后一个参数 XX。
 当通过 `PP_ARG_N` 给 `PP_ARG_X` 传递的变参列表 `__VA_ARGS__` 代表的参数列表长度为 N 时，`PP_ARG_X` 的参数 XX 将展开为 N，于是我们就得到了 `__VA_ARGS__` 变参列表的长度。
 
-现在，我们再定义一个实用宏 [`PP_VA_NAME`](https://github.com/topling/toplingdb/blob/sideplugin-6.28.0-677d2b4a/include/rocksdb/preproc.h#L35)：
+现在，我们再定义一个实用宏 [`PP_VA_NAME`](https://github.com/topling/toplingdb/blob/c22bff65bbda42d53f17b9c2ac283d256005ebbc/include/rocksdb/preproc.h#L35)：
 ```C
 #define PP_VA_NAME(prefix,...) \
         PP_CAT2(prefix,PP_ARG_N(__VA_ARGS__))
@@ -121,7 +121,7 @@ inline int SafeOpen(const char* pathname, int flags, int mode = 0600) {
 #define PP_MAP(map,ctx,...) \
         PP_VA_NAME(PP_MAP_,__VA_ARGS__)(map,ctx,##__VA_ARGS__)
 ```
-这个 [PP_MAP](https://github.com/topling/toplingdb/blob/sideplugin-6.28.0-677d2b4a/include/rocksdb/preproc.h#L252) 把每个宏参数 x 变换成 m(c,x)，假定我们有个函数：
+这个 [PP_MAP](https://github.com/topling/toplingdb/blob/c22bff65bbda42d53f17b9c2ac283d256005ebbc/include/rocksdb/preproc.h#L252) 把每个宏参数 x 变换成 m(c,x)，假定我们有个函数：
 ```C
 int map(void* context,int);
 ```
@@ -162,7 +162,7 @@ SmartPrintf("str=%s, num=%d\n", str, num) | printf("str=%s, num=%d\n", SmartData
 # 4. 使用 C++，玩出花样
 [ToplingDB Enum Reflection](Enum-Reflection) 的实现就使用了这一系列技巧。
 
-[topling-zip](https://github.com/topling/topling-zip) 中也充分利用了[这些技巧](https://github.com/topling/topling-zip/blob/main/src/terark/util/function.hpp#L551)，例如，我们可以这样使用：
+[topling-zip](https://github.com/topling/topling-zip) 中也充分利用了[这些技巧](https://github.com/topling/topling-zip/blob/7c574f1bb8a7d9f62283034e4697ef419a0d0e82/src/terark/util/function.hpp#L578)，例如，我们可以这样使用：
 ```C++
 struct MyData {
   string str;
