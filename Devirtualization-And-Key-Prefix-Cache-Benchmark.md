@@ -36,7 +36,7 @@ minDictZipValueSize    | 30  | 大于该测试中指定的 value_size=20, 让 To
 minPreadLen      | -1        | 读取 value 总是使用 mmap
 enableStatistics | false     | 禁用性能测量，避免非必要开销
 
-### 1.3. db_bench_enterprise.yaml 中 BlockBasedTable 参数
+### 1.4. db_bench_enterprise.yaml 中 BlockBasedTable 参数
 每层数据都不压缩，无 BloomFilter，因为根据该测试中 Key 的分布，只需要 SST 文件 meta data 就可以确定 key 是否在文件中，无需 BloomFilter。
 
 ## 2. 条件编译 TOPLINGDB_NO_OPT_FindFileInRange

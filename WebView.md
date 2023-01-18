@@ -13,11 +13,11 @@
 ## 2. db/dbname
 该页面 url 形如：`http://site:8081/db/dbname?html=1`，是该 db 所有信息的总入口。
 #### db主页
-可以通过单击主页db进入，内容如下：
+可以通过单击主页 db 进入，内容如下：
 
 ![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/WebView/2_1.png)
 #### strings
-单击上图的stirng展示配置内容如下：
+单击上图的 strings 展示配置内容如下：
 
 ![image](https://raw.githubusercontent.com/wiki/topling/rockside/image/WebView/2_2.png)
 
