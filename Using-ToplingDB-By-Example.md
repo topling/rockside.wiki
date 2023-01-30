@@ -1,3 +1,5 @@
+### [[English version]](https://github.com/topling/sideplugin-wiki-en/wiki/Using-ToplingDB-By-Example)
+
 ## 从 0 开始使用 ToplingDB
 
 ### 部署安装 ToplingDB

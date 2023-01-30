@@ -1,3 +1,5 @@
+### [[English version]](https://github.com/topling/sideplugin-wiki-en/wiki/Online-Change-Options)
+
 # 在线修改配置
 使用 ToplingDB，可以在 json/yaml 中设置配置参数，这些配置参数在进程运行过程中是固定的，无法修改。然而，在实际应用中，在线修改配置参数是个很现实的需求。
 

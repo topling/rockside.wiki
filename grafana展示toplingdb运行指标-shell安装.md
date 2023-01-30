@@ -1,3 +1,5 @@
+### [[English version]](https://github.com/topling/sideplugin-wiki-en/wiki/Grafana_displays_toplingdb_running_metrics-configure_manually-install_shell)
+
 - **请勿在已有 grafana 和 prometheus 服务的主机上执行脚本。**
 - 操作系统支持centos 8 和阿里云 ecs 系统，其他系统未测试。
 

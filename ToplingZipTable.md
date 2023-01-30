@@ -1,3 +1,5 @@
+### [[English version]](https://github.com/topling/sideplugin-wiki-en/wiki/ToplingZipTable)
+
 ## 1. 简介
 在 ToplingZipTable 中，有两个核心概念：CO-Index 和 PA-Zip
 

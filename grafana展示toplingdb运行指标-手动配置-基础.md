@@ -1,3 +1,4 @@
+### [[English version]](https://github.com/topling/sideplugin-wiki-en/wiki/Grafana_displays_toplingdb_running_metrics-configure_manually-basis)
 
 **准备内容**
 - 自己使用 toplingdb 的可运行程序； 当前示例是使用 db_bench 完成。

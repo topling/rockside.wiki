@@ -1,3 +1,5 @@
+### [[English version]](https://github.com/topling/sideplugin-wiki-en/wiki/WebView)
+
 # ToplingDB 网页展示
 
 ## 1. 概述

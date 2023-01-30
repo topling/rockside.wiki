@@ -1,3 +1,5 @@
+### [[English version]](https://github.com/topling/sideplugin-wiki-en/wiki/SidePlugin-Seamless-Integration)
+
 # SidePlugin 无缝集成
 当年 TerarkDB 通过 Hack DB::Open（检测特定环境变量）来使用 TerarkZipTable，对于用户来讲，不需要修改任何代码，只需要链接 TerarkDB 的动态库，在启动脚本中设置相应的环境变量即可。这个方法虽然粗暴，但是能解决问题。
 

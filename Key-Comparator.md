@@ -1,3 +1,5 @@
+### [[English version]](https://github.com/topling/sideplugin-wiki-en/wiki/Key-Comparator)
+
 ## 背景
 我们知道，不管是标准库的 `std::map`, `std::sort`，还是 C lib 的 `qsort`, `bsearch` ...，都有一个必不可少的 Comparator，这个 Comparator 定义了 Key 的顺序。一般情况下，默认的 Comparator 是“**按字节的字典序**”，比如 `std::string` 的默认比较操作，还有 C lib 的 `memcmp`。
 

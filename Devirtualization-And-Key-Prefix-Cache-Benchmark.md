@@ -1,3 +1,5 @@
+### [[English version]](https://github.com/topling/sideplugin-wiki-en/wiki/Devirtualization-And-Key-Prefix-Cache-Benchmark)
+
 # 去虚拟化与前缀缓存性能实测
 
 **去虚拟化：** 消除虚函数调用，在我们的优化中，主要是 Comparator 虚函数调用

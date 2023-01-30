@@ -1,3 +1,4 @@
+### [[English version]](https://github.com/topling/sideplugin-wiki-en/wiki/AnyPlugin)
 
 ## 基于 AnyPlugin  实现对任意内容的 HTML 展示
 

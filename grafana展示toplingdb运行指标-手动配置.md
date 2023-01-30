@@ -1,3 +1,5 @@
+### [[English version]](https://github.com/topling/sideplugin-wiki-en/wiki/Grafana_displays_toplingdb_running_metrics-configure_manually)
+
 **请先阅读 [grafana 展示 toplingdb 运行指标 基础](https://github.com/topling/rockside/wiki/grafana%E5%B1%95%E7%A4%BAtoplingdb%E8%BF%90%E8%A1%8C%E6%8C%87%E6%A0%87-%E5%9F%BA%E7%A1%80)；**  
 **需要了解 [grafana dashboard设置基本操作](https://grafana.com/docs/grafana/latest/dashboards/#dashboard-overview)。**
 

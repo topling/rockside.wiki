@@ -1,3 +1,5 @@
+### [[English version]](https://github.com/topling/sideplugin-wiki-en/wiki/Yaml-File)
+
 # 概述
 Yaml 通常被认为是 json 的一个超集，相比 json，Yaml 更适合做配置文件。
 

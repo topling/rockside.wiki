@@ -1,3 +1,5 @@
+### [[English version]](https://github.com/topling/sideplugin-wiki-en/wiki/Variadic-Preproc)
+
 # 1. 引言
 1. C 语言有变参函数，例如 `printf`
 2. C++11 引入了变参模板 (variadic template)

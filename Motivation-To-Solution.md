@@ -1,3 +1,5 @@
+### [[English version]](https://github.com/topling/sideplugin-wiki-en/wiki/Motivation-To-Solution)
+
 ## 背景
 在 RocksDB 中，有大量 `XXXXFactory` 这样的类，例如 `TableFactory`，它用来实现 SST 文件的插件化，用户要换一种 SST，只需要配置一个相应的 `TableFactory` 即可，这其实已经很灵活了。
 ## 问题

@@ -1,3 +1,5 @@
+### [[English version]](https://github.com/topling/sideplugin-wiki-en/wiki)
+
 # SidePlugin
 关于 ToplingDB SidePlugin 的设计动机，请参考 [Motivation To Solution](Motivation-To-Solution)
 

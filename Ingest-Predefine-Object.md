@@ -1,3 +1,5 @@
+### [[English version]](https://github.com/topling/sideplugin-wiki-en/wiki/Ingest-Predefine-Object)
+
 # 注入预定义对象
 我们在 [[CompactionFilterFactory As SidePlugin]] 中描述了如何向插件系统注册自定义的 CompactionFilterFactory，然而这在很多情况下略有繁琐。
 

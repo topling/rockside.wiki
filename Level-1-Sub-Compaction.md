@@ -1,3 +1,5 @@
+### [[English version]](https://github.com/topling/sideplugin-wiki-en/wiki/Level-1-Sub-Compaction)
+
 在 RocksDB 中，有配置项 `max_subcompactions`，在 Level Compaction Style 中，`max_subcompactions` 在两种情况下生效：
 1. L0 + L1 -> L1 compaction (更准确地说 output 不一定是 L1，但 input 一定有 L0)
 2. Manual Compaction

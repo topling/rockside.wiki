@@ -1,3 +1,5 @@
+### [[English version]](https://github.com/topling/sideplugin-wiki-en/wiki/Trace-&-Perf-Support)
+
 # Samples
 ```bash
 # StartTrace

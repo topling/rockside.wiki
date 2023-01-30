@@ -1,3 +1,5 @@
+### [[English version]](https://github.com/topling/sideplugin-wiki-en/wiki/Crash-Safe-Parallel-Patricia)
+
 # 参考旧有的 [Dynamic Patricia Trie](https://github.com/topling/PureOld-TerarkDB/wiki/Dynamic-Patricia-Trie) (CSPP 的旧称)
 因为 Dynamic Patricia Trie 从一开始就有 Crash Safe + Parallel 的秉性，所以后来我将其改名为 **C**rash **S**afe **P**arallel **P**atricia(Trie)
 

@@ -1,3 +1,5 @@
+### [[English version]](https://github.com/topling/sideplugin-wiki-en/wiki/GetRandomInternalKeysAppend)
+
 在文档 [Level 1 Sub Compaction](Level-1-Sub-Compaction) 中，我们知道，`L0 + L1 -> L1` compact 会启用 subcompact，而 subcompact 又是怎么划分的呢？
 
 在 RocksDB 中，划分 subcompact 是通过取每个 input SST 文件的最大最小 key，得到一个有序的 key 集合，然后让每个 subcompact 覆盖相同数量的 key。
@@ -6,7 +8,7 @@
 
 所以，ToplingDB 在 TableReader 中添加了一个函数：
 ```c++
-  virtual bool GetRandomInteranlKeysAppend(
+  virtual bool GetRandomInternalKeysAppend(
       size_t num, std::vector<std::string>* output) const {
     return false; // indicate not implemented
   }

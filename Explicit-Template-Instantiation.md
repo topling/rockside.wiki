@@ -1,3 +1,5 @@
+### [[English version]](https://github.com/topling/sideplugin-wiki-en/wiki/Explicit-Template-Instantiation)
+
 # 模板显式实例化
 
 ## 背景

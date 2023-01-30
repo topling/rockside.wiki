@@ -1,3 +1,5 @@
+### [[English version]](https://github.com/topling/sideplugin-wiki-en/wiki/Devirtualization-And-Key-Prefix-Cache-Principle)
+
 # 去虚拟化与前缀缓存
 
 ## 1. 背景
