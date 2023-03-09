@@ -79,7 +79,7 @@ TableFactory:
 完整配置可参考 [lcompact_enterprise.yaml](https://github.com/topling/rockside/blob/master/sample-conf/lcompact_enterprise.yaml#L82-L105)
 
 ### 配置多个 ToplingZipTableFactory
-在 DispatchTable 中，可以配置多个 ToplingZipTableFactory，目的是采用不同的压缩选项，例如：
+在 [DispatchTable](https://github.com/topling/rockside/wiki#25-dispatchertable) 中，可以配置多个 ToplingZipTableFactory，目的是采用不同的压缩选项，例如：
 ```yaml
 TableFactory:
   lightZip:
