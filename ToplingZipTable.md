@@ -19,7 +19,7 @@ ToplingZipTable **压缩**的计算开销较大（大约是 zstd 的两倍），
 localTempDir     | string | /tmp  | ToplingZipTable SST 创建过程中会用到临时文件，这里指定临时文件目录
 enableStatistics | bool   | true  | 是否对 SST 的 Get 操作进行性能测量
 keyPrefixLen     | int    | 0     | MyRocks 等 DB 系统使用固定长度的前缀（一般为 4）来区分不同的表或索引，不同的表或索引，其数据特征一般不同，应使用不同的压缩方案
-checksumLevel    | int    | 0     | 0: 不启用 checksum<br/>1: 只对元数据启用 checksum<br/>2: 对整个文件整体 checksum<br/>3: 对每条数据单独 checksum
+checksumLevel    | int    | 0     | 0: 不启用 checksum<br/>1: 只对元数据启用 checksum<br/>2: 对每条数据单独 checksum<br/>3: 对整个文件整体 checksum
 warmupLevel      | enum   | kIndex | 打开 SST 时预热文件（加载到内存）<br/>kNone : 不预热<br/>kIndex: 预热 index<br/>kValue: 预热整个文件（包括 value 内容）
 debugLevel       | int    | 0     | 主要是为测试
 sampleRatio      | float  | 0.03  | 采样率，因为 Value 的全局压缩需要采样
