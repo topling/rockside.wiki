@@ -77,3 +77,17 @@ TableFactory:
       minPreadLen: 64
 ```
 完整配置可参考 [lcompact_enterprise.yaml](https://github.com/topling/rockside/blob/master/sample-conf/lcompact_enterprise.yaml#L82-L105)
+
+### 配置多个 ToplingZipTableFactory
+在 DispatchTable 中，可以配置多个 ToplingZipTableFactory，目的是采用不同的压缩选项，例如：
+```yaml
+TableFactory:
+  lightZip:
+    class: ToplingZipTable
+    params:
+      localTempDir: "/dev/shm/tmp"
+      indexNestLevel: 3
+      indexNestScale: 8
+      minDictZipValueSize: 10M
+```
+将 minDictZipValueSize 设得很大，这样就不会对 value 平均长度小于 `10M` 的数据进行压缩，适合 LSM 中较上层的数据（例如 2,3 层），不压缩除了可以降低 Compact 中的 CPU 消耗，还可以大幅提升读性能，因为不压缩可以使用 ZeroCopy。
