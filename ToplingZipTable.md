@@ -90,4 +90,4 @@ TableFactory:
       indexNestScale: 8
       minDictZipValueSize: 10M
 ```
-将 minDictZipValueSize 设得很大，这样就不会对 value 平均长度小于 `10M` 的数据进行压缩，适合 LSM 中较上层的数据（例如 2,3 层），不压缩除了可以降低 Compact 中的 CPU 消耗，还可以大幅提升读性能，因为不压缩可以使用 ZeroCopy。
+将 minDictZipValueSize 设得很大，这样就不会对单条 value 平均长度小于 `10M` 的数据进行压缩，适合 LSM 中较上层的数据（例如 2,3 层），不压缩除了可以降低 Compact 中的 CPU 消耗，还可以大幅提升读性能，因为不压缩可以使用 ZeroCopy。
