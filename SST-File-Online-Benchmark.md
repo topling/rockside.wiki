@@ -25,7 +25,7 @@ fetch_value|int|0|bench=scan 时，类型为 bool，表示扫描时是否读取 
 
 **注1**: point 参数，因为 ToplingZipTable 使用专利的 PForDelta 变体压缩 value 的 offset(value 长度为相邻 offset 求差)，Iterator 按块解压 PForDelta，对于随机 Seek，解压出来的整个块中有效数据只有两条，该 PForDelta 变体可以高效地每次只解压两条数据，从而大幅提升点查的性能，point=1 时，将不会调用 iter->Seek，而是调用 `iter->PointGet` 以实现前述功能，PointGet 的默认行为是通过 Seek 实现的，从而适配 ToplingZipTable 之外的其它 SST
 
-**注2**: seek 次数 = <sup>entries</sup>/<sub>fetch_value</sub>, 其中 entries 指该 SST 文件中总的 KV 数量
+**注2**: 当 fetch_value > 1 时，seek 次数 = <sup>entries</sup>/<sub>fetch_value</sub>, 其中 entries 指该 SST 文件中总的 KV 数量, seek 之后，再根据 reverse 参数，前进(Next)或后退(Prev) `fetch_value-1` 次，总共访问 fetch_value 个 KV
 
 bench=seek 且 rand=1 时，输出表格，其它情况下是简单文字输出
 
