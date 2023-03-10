@@ -7,6 +7,9 @@ db_bench 可以对 DB 进行多项测试，但是它的数据源是随机生成�
 
 最近（2023-03-03）我们在 SST 文件的 WebView 上增加了在线 Benchmark 功能，可对 SST 进行多项性能测试。
 
+![image](https://user-images.githubusercontent.com/1574991/224215558-9c979831-7a19-4067-80c2-a9c5a0dbaa29.png)
+
+
 ```
 | scan | rev scan | scan value | seek | seek value | rand value
 ```
