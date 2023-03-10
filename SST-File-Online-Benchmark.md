@@ -20,10 +20,11 @@ bench|enum|无|可选值有: {scan,seek}
 repeat|int|1|重复次数，整个 Benchmark 的重复次数，不是单个操作的重复次数
 reverse|bool|0|正向扫描或反向扫描，在 scan 和 seek 中均有效
 rand|bool|0|仅在 seek 时有效，先将整个 SST 的 Key 全部加载到一个 StrVec，然后随机 Shuffle 这个 StrVec，再顺序遍历 StrVec 并执行 Seek
-point<sup>*</sup>|bool|1|特殊参数，仅在 bench=seek, rand=1 且 fecth_value <= 1 时有效，并且仅对 ToplingZipTable 有意义
-fetch_value|int|0|bench=scan 时，类型为 bool，表示扫描时是否读取 value<br>bench=seek 且 rand 为 true 时，表示 seek 到一个位置之后，总共顺序读取多少个 KV
+point<sup>注1</sup>|bool|1|特殊参数，仅在 bench=seek, rand=1 且 fecth_value <= 1 时有效，并且仅对 ToplingZipTable 有意义
+fetch_value|int|0|bench=scan 时，类型为 bool，表示扫描时是否读取 value<br>bench=seek<sup>注2</sup> 且 rand 为 true 时，表示 seek 到一个位置之后，总共顺序读取多少个 KV
 
-**\* point 参数**：因为 ToplingZipTable 使用专利的 PForDelta 变体压缩 value 的 offset(value 长度为相邻 offset 求差)，Iterator 按块解压 PForDelta，对于随机 Seek，解压出来的整个块中有效数据只有两条，该 PForDelta 变体可以高效地每次只解压两条数据，从而大幅提升点查的性能，point=1 时，将不会调用 iter->Seek，而是调用 `iter->PointGet` 以实现前述功能，PointGet 的默认行为是通过 Seek 实现的，从而适配 ToplingZipTable 之外的其它 SST
+**注1**: point 参数，因为 ToplingZipTable 使用专利的 PForDelta 变体压缩 value 的 offset(value 长度为相邻 offset 求差)，Iterator 按块解压 PForDelta，对于随机 Seek，解压出来的整个块中有效数据只有两条，该 PForDelta 变体可以高效地每次只解压两条数据，从而大幅提升点查的性能，point=1 时，将不会调用 iter->Seek，而是调用 `iter->PointGet` 以实现前述功能，PointGet 的默认行为是通过 Seek 实现的，从而适配 ToplingZipTable 之外的其它 SST
+**注2**: seek 次数 = <sup>entries</sup>/<sub>fetch_value</sub>, 其中 entries 指该 SST 文件中总的 KV 数量
 
 bench=seek 且 rand=1 时，输出表格，其它情况下是简单文字输出
 
