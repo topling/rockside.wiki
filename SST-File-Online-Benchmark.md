@@ -42,3 +42,16 @@ seek value|bench=seek&fetch_value=1|seek, 读取 value
 rand value|bench=seek&fetch_value=1&rand=1|随机 point get
 
 要测试 seek 到一个随机点，再正向/反向扫描若干步，需要自行输入 url 参数（可以用`rand value`链接作为模板进行修改）
+
+## BlockBasedTable 与 ToplingZipTable
+
+该性能测试中 fetch_value 是通过 `iter->PrepareValue()` 实现的。
+
+BlockBasedTable 的 PrepareValue 是按 Block 读取的：当 iter 位于一个 Block 的起始位置时，一次性读取/解压整个 Block，后续读到该 Block 的其它 value 时，就啥都不用做了。这种处理方式，会导致 fetch_value 阶段耗时接近于 0。
+
+ToplingZipTable 的 PrepareValue 则忠实地读取每条 value
+* 如果没有压缩，就使用 Zero Copy 直接返回 SST 文件的 mmap 中该 value 对应的内存区间
+* 如果 value 是压缩的，则现场解压该 value，解压吞吐率一般在每秒 1GB 以上
+  * 因为现场解压足够快，这种处理方式才是可行的，例如单条数据 500 字节，现场解压就只需要 500 纳秒
+
+Topling 的其它 SST 都没有压缩，PrepareValue 都是 Zero Copy
