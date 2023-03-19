@@ -14,7 +14,7 @@
 ```json
 {
   "cfo": {
-    "default": "max_write_buffer_number=10;level0_stop_writes_trigger=100;"
+    "default": "max_write_buffer_number=10;level0_stop_writes_trigger=100"
   },
   "dbo": "max_background_compactions=17;delayed_write_rate=15M"
 }
@@ -29,7 +29,7 @@ curl -d @mdb-cf-opt.txt "http://somehost:port/db/strings?html=0"
 ## 1.2. 针对 DB (只有单个 CF 的 DB)，举例：
 注意：这个配置字符串必须加**双引号**，相应的 curl 命令如下：
 ```sh
-curl -d '"delayed_write_rate=8M;max_background_compactions=40;"' 'http://somehost:port/db/strings?html=0'
+curl -d '"delayed_write_rate=8M;max_background_compactions=40"' 'http://somehost:port/db/strings?html=0'
 ```
 因为这个字符串是作为 json 来解析的，加双引号才能解析为 json string。
 
@@ -45,7 +45,7 @@ curl 'http://somehost:port/db/dbname?html=0&compact=default'
 
 b. 更快的 manual compaction
 ```
-curl -d '{"cfo": {"default":"max_bytes_for_level_base=1M;"}}' 'http://somehost:port/db/dbname?html=0&indent=2'
+curl -d '{"cfo": {"default":"max_bytes_for_level_base=1M"}}' 'http://somehost:port/db/dbname?html=0&indent=2'
 ```
 把 `max_bytes_for_level_base` 改到很小会触发自动 compact，自动 compact 可以跑满 `max_background_compaction` 设置的并发。在分布式 compact 加持下，可以快速完成全量 compact，完成之后再把该参数改回去。
 
