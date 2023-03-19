@@ -36,6 +36,19 @@ curl -d '"delayed_write_rate=8M;max_background_compactions=40;"' 'http://somehos
 ## 1.3. 未来可能的改进
 以现在这种语法，CFOptions & DBOptions 使用字符串来配置，这也为将来我们使用 ToplingDB 的 json 语法来在线修改提供了扩展机会：当支持 json 语法时，目前 RocksDB 的字符串语法仍然有效，这就保持了兼容性。
 
+## 1.4. 小技巧
+a. 中规中矩的 manual compaction
+```
+curl 'http://somehost:port/db/dbname?html=0&compact=default'
+```
+这个命令在 WebView 上有链接，可以鼠标点击就触发，它调用了 CompactRange 函数。是中规中矩的手动 compact，但有个缺点，CompactRange 不能并发执行多个 compact job，所以执行起来很慢。我们给上游 RocksDB 提过并发执行的 Feature Request，但上游至今仍未实现。
+
+b. 更快的 manual compaction
+```
+curl -d '{"cfo": {"default":"max_bytes_for_level_base=1M;"}}' 'http://somehost:port/db/dbname?html=0&indent=2'
+```
+把 `max_bytes_for_level_base` 改到很小会触发自动 compact，自动 compact 可以跑满 `max_background_compaction` 设置的并发。在分布式 compact 加持下，可以快速完成全量 compact，完成之后再把该参数改回去。
+
 # 2. 其它对象
 其它对象使用 json 语法修改
 
