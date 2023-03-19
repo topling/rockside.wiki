@@ -41,7 +41,7 @@ a. 中规中矩的 manual compaction
 ```
 curl 'http://somehost:port/db/dbname?html=0&compact=default'
 ```
-这个命令在 WebView 上有链接，可以鼠标点击就触发，它调用了 CompactRange 函数。是中规中矩的手动 compact，但有个缺点，CompactRange 不能并发执行多个 compact job，所以执行起来很慢。我们给上游 RocksDB 提过并发执行的 Feature Request，但上游至今仍未实现。
+这个命令在 WebView 上有链接，可以鼠标点击就触发，它调用了 CompactRange 函数，其缺点是不能并发执行多个 compact job，执行起来很慢。我们给上游 RocksDB 提过并发执行的 Feature Request，但至今仍未被实现。
 
 b. 更快的 manual compaction
 ```
