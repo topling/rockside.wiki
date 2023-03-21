@@ -43,9 +43,8 @@ cd java/jmh
 mvn clean package
 ```
 ### 步骤 4: 运行 SideGetBenchmarks
-假定你现在位于 toplingdb/java/jmh
+假定你现在已经位于 toplingdb/java/jmh
 ```bash
-cd 
 export LD_PRELOAD=libterark-zbs-g++-12.1-r.so:libterark-fsa-g++-12.1-r.so:libjemalloc.so
 java -jar target/rocksdbjni-jmh-1.0-SNAPSHOT-benchmarks.jar \
      -p keyCount=1000 -p keySize=128 -p valueSize=32768 \
