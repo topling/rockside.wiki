@@ -52,3 +52,8 @@ java -jar target/rocksdbjni-jmh-1.0-SNAPSHOT-benchmarks.jar \
 **说明 1**：该测试使用 SidePlugin 配置文件 `toplingdb`/sideplugin/rockside/sample-conf/db_bench_enterprise.yaml ，该文件在 toplingdb 的 submodule sideplugin/rockside 中。
 
 **说明 2**：设置 LD_PRELOAD 是因为 toplingdb 和 jemalloc 动态库使用了 init exec 类型的 TLS(线程局部存储)，这种 TLS 访问速度最快，但使用了这种 TLS 的动态库必须预先加载，或者由可执行文件显式链接。而 java 加载 jni 是由 jvm 动态加载的，如果不用 LD_PRELOAD，会导致动态库中的这种 TLS 初始化失败。
+
+## 限制
+目前使用 Java 实现组件无法用 Java 代码注册到 SidePlugin 的插件库中，一般情况下这并不是什么严重问题，唯一的问题在于：无法使用分布式 Compact。
+
+例如在 Java 中实现了自定义的 CompactionFilter/MergeOperator ，因为无法注册到 SidePlugin 的插件库中，所以无法为 dcompact_worker 预加载相应的动态库以运行分布式 Compact。除非实现专门的动态库，通过 jni 回调 Java 代码把相应的组件注册到 SidePlugin 中。
