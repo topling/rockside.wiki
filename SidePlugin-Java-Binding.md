@@ -50,4 +50,5 @@ java -jar target/rocksdbjni-jmh-1.0-SNAPSHOT-benchmarks.jar \
      -p sideConf=../../sideplugin/rockside/sample-conf/db_bench_enterprise.yaml SideGetBenchmarks
 ```
 **说明 1**：该测试使用 SidePlugin 配置文件 `toplingdb`/sideplugin/rockside/sample-conf/db_bench_enterprise.yaml ，该文件在 toplingdb 的 submodule sideplugin/rockside 中。
+
 **说明 2**：设置 LD_PRELOAD 是因为 toplingdb 和 jemalloc 动态库使用了 init exec 类型的 TLS(线程局部存储)，这种 TLS 访问速度最快，但使用了这种 TLS 的动态库必须预先加载，或者由可执行文件显式链接。而 java 加载 jni 是由 jvm 动态加载的，如果不用 LD_PRELOAD，会导致动态库中的这种 TLS 初始化失败。
