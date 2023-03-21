@@ -57,4 +57,4 @@ java -jar target/rocksdbjni-jmh-1.0-SNAPSHOT-benchmarks.jar \
 ## 限制
 目前使用 Java 实现组件无法用 Java 代码注册到 SidePlugin 的插件库中，一般情况下这并不是什么严重问题，唯一的问题在于：无法使用分布式 Compact。
 
-例如在 Java 中实现了自定义的 CompactionFilter/MergeOperator ，因为无法注册到 SidePlugin 的插件库中，所以无法为 dcompact_worker 预加载相应的动态库以运行分布式 Compact。除非实现专门的动态库，通过 jni 回调 Java 代码把相应的组件注册到 SidePlugin 中。
+例如在 Java 中实现了自定义的 CompactionFilter/MergeOperator ，因为无法注册到 SidePlugin 的插件库中，所以无法为 dcompact_worker 预加载相应的动态库以运行分布式 Compact。除非实现专门的动态库，通过 jni 回调 Java 代码把相应的组件注册到 SidePlugin 中，并且把 java 编译成本地代码的动态库。
