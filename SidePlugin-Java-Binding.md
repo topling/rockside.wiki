@@ -24,27 +24,36 @@ class SidePlugin {
 其中的 `put` 方法是为了兼容已有代码：如果现存代码对各种 Option 进行了一些设置，并且这些设置无法通过配置文件进行配置（例如自定义了 java 版的 CompactionFilter），就先把 option put 到 `SidePluginRepo`，然后再调用 importAutoFile —— importAutoFile 会补充 put option 中的缺失选项，并覆盖同名选项！
 
 ## 运行 SideGetBenchmarks
-假定你已经将 ToplingDB clone 下来了
-### 步骤 1: 编译 rocksdbjava
+### 步骤 1：编译并安装 rocksdb
+```bash
+git clone https://github.com/topling/toplingdb.git --depth 1
+cd toplingdb
+git submodule update --init --recursive
+ssh-keyscan -t rsa github.com >> ~/.ssh/known_hosts # silent git
+make -j`nproc` DEBUG_LEVEL=0 shared_lib
+sudo make install-shared PREFIX=/opt
+```
+### 步骤 2: 编译 rocksdbjava
 ```bash
 make rocksdbjava -j`nproc` DEBUG_LEVEL=0
 ```
-### 步骤 2: 将 rocksdbjava 加入 maven 仓库
+### 步骤 3: 将 rocksdbjava 加入 maven 仓库
 你现在应该位于 toplingdb 仓库的根目录
 ```bash
 cd java/target
 cp rocksdbjni-7.10.0-linux64.jar rocksdbjni-7.10.0-SNAPSHOT-linux64.jar
 mvn install:install-file -Dfile=rocksdbjni-7.10.0-SNAPSHOT-linux64.jar -DgroupId=org.rocksdb -DartifactId=rocksdbjni -Dversion=7.10.0-SNAPSHOT -Dpackaging=jar
 ```
-### 步骤 3: 编译 SideGetBenchmarks
+### 步骤 4: 编译 SideGetBenchmarks
 假定你现在位于 toplingdb 仓库的根目录
 ```bash
 cd java/jmh
 mvn clean package
 ```
-### 步骤 4: 运行 SideGetBenchmarks
+### 步骤 5: 运行 SideGetBenchmarks
 假定你现在已经位于 toplingdb/java/jmh
 ```bash
+export LD_LIBRARY_PATH=/opt/lib:$LD_LIBRARY_PATH # for libterark-*
 export LD_PRELOAD=libterark-zbs-g++-12.1-r.so:libterark-fsa-g++-12.1-r.so:libjemalloc.so
 java -jar target/rocksdbjni-jmh-1.0-SNAPSHOT-benchmarks.jar \
      -p keyCount=1000 -p keySize=128 -p valueSize=32768 \
