@@ -17,7 +17,7 @@ class SidePlugin {
     public SidePluginRepo();
 }
 ```
-> 这么小的工作量，我已经多年没碰过 java，jni 更是从来没用过，实现这个 Binding，现学现卖，从头至尾，也只花了不到一天的时间。所以，良好的架构设计，可以极大地减小工作量。如果按照 SidePlugin 的架构，rocksdbjava 中的代码（java 代码与 c++ 各约 4 万行）可以缩减 90%。
+> 这么小的工作量，我已经多年没碰过 java，jni 更是从来没用过，实现这个 Binding，现学现卖，从头至尾，也只花了不到一天的时间。所以，良好的架构设计，可以极大地减小工作量，如果按照 SidePlugin 的架构，rocksdbjava 中的代码（java 代码与 c++ 各约 4 万行）至少可以缩减 90%。
 
 参考 C++ 版的 [101](101)，Java 版的写法没啥大的不同；再参考实际的例子 [SideGetBenchmarks](https://github.com/topling/toplingdb/blob/sideplugin-7.10.0-2022-12-21-bec42648/java/jmh/src/main/java/org/rocksdb/jmh/SideGetBenchmarks.java)，相信大家很容易使用 java 调用 ToplingDB。
 
