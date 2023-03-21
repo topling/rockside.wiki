@@ -19,7 +19,7 @@ class SidePlugin {
 ```
 参考 C++ 版的 [101](101)，Java 版的写法没啥大的不同；再参考实际的例子 [SideGetBenchmarks](https://github.com/topling/toplingdb/blob/sideplugin-7.10.0-2022-12-21-bec42648/java/jmh/src/main/java/org/rocksdb/jmh/SideGetBenchmarks.java)，相信大家很容易使用 java 调用 ToplingDB。
 
-其中的 `put` 方法是为了兼容已有代码：如果现存代码对各种 Option 进行了一些设置，并且这些设置无法通过配置文件进行配置（例如自定义了 java 版的 CompactionFilter），就先把 option put 到 `SidePluginRepo`，然后再调用 importAutoFile ———— importAutoFile 会覆盖用户 option 中的同名选项！
+其中的 `put` 方法是为了兼容已有代码：如果现存代码对各种 Option 进行了一些设置，并且这些设置无法通过配置文件进行配置（例如自定义了 java 版的 CompactionFilter），就先把 option put 到 `SidePluginRepo`，然后再调用 importAutoFile —— importAutoFile 会补充 put option 中的缺失选项，并覆盖同名选项！
 
 ## 运行 SideGetBenchmarks
 假定你已经将 ToplingDB clone 下来了
