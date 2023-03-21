@@ -1,0 +1,51 @@
+## SidePlugin Java Binding 只需要极小的工作量
+
+SidePlugin 的 Java Binding 只需要 Bind `SidePluginRepo` 这个 class，并且只需要 bind `SidePluginRepo` 中的极少方法（仅声明）：
+```java
+class SidePlugin {
+    public void importAutoFile(String fname) throws RocksDBException;
+    public RocksDB openDB(String js) throws RocksDBException;
+    public RocksDB openDB(String js, List<ColumnFamilyHandle> out_cfhs);
+    public RocksDB openDB() throws RocksDBException;
+    public RocksDB openDB(List<ColumnFamilyHandle> out_cfhs) throws RocksDBException;
+    public void startHttpServer() throws RocksDBException;
+    public void closeHttpServer();
+    public void closeAllDB();
+    public void put(String name, String spec, Options opt); // rarely used
+    public void put(String name, String spec, DBOptions dbo);  // rarely used
+    public void put(String name, String spec, ColumnFamilyOptions cfo); // rarely used
+    public SidePluginRepo();
+}
+```
+参考 C++ 版的 [101](101)，Java 版的写法没啥大的不同；再参考实际的例子 [SideGetBenchmarks](https://github.com/topling/toplingdb/blob/sideplugin-7.10.0-2022-12-21-bec42648/java/jmh/src/main/java/org/rocksdb/jmh/SideGetBenchmarks.java)，相信大家很容易使用 java 调用 ToplingDB。
+
+## 运行 SideGetBenchmarks
+假定你已经将 ToplingDB clone 下来了
+### 步骤 1: 编译 rocksdbjava
+```bash
+make rocksdbjava -j`nproc` DEBUG_LEVEL=0
+```
+### 步骤 2: 将 rocksdbjava 加入 maven 仓库
+你现在应该位于 toplingdb 仓库的根目录
+```bash
+cd java/target
+cp rocksdbjni-7.10.0-linux64.jar rocksdbjni-7.10.0-SNAPSHOT-linux64.jar
+mvn install:install-file -Dfile=rocksdbjni-7.10.0-SNAPSHOT-linux64.jar -DgroupId=org.rocksdb -DartifactId=rocksdbjni -Dversion=7.10.0-SNAPSHOT -Dpackaging=jar
+```
+### 步骤 3: 编译 SideGetBenchmarks
+假定你现在位于 toplingdb 仓库的根目录
+```bash
+cd java/jmh
+mvn clean package
+```
+### 步骤 4: 运行 SideGetBenchmarks
+假定你现在位于 toplingdb/java/jmh
+```bash
+cd 
+export LD_PRELOAD=libterark-zbs-g++-12.1-r.so:libterark-fsa-g++-12.1-r.so:libjemalloc.so
+java -jar target/rocksdbjni-jmh-1.0-SNAPSHOT-benchmarks.jar \
+     -p keyCount=1000 -p keySize=128 -p valueSize=32768 \
+     -p sideConf=../../sideplugin/rockside/sample-conf/db_bench_enterprise.yaml SideGetBenchmarks
+```
+**说明 1**：该测试使用 SidePlugin 配置文件 `toplingdb`/sideplugin/rockside/sample-conf/db_bench_enterprise.yaml ，该文件在 toplingdb 的 submodule sideplugin/rockside 中。
+**说明 2**：设置 LD_PRELOAD 是因为 toplingdb 和 jemalloc 动态库使用了 init exec 类型的 TLS(线程局部存储)，这种 TLS 访问速度最快，但使用了这种 TLS 的动态库必须预先加载，或者由可执行文件显式链接。而 java 加载 jni 是由 jvm 动态加载的，如果不用 LD_PRELOAD，会导致动态库中的这种 TLS 初始化失败。
