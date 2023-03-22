@@ -99,5 +99,5 @@ curl -d '{"capacity":"8G","strict_capacity":true}}' "http://somehost:port/cache/
 ### **清除没有正在使用的对象（引用计数为 0）**
 ```sh
 # json 对象中只要有 EraseUnRefEntries 即可，其值被忽略
-curl -d '{"EraseUnRefEntries":1}}' "http://somehost:port/cache/lru_cache?html=0"
+curl -d '{"EraseUnRefEntries":1}' "http://somehost:port/cache/lru_cache?html=0"
 ```
