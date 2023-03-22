@@ -6,7 +6,7 @@ class SidePluginRepo extends RocksObject {
     public SidePluginRepo(); // constructor
     public void importAutoFile(String fname) throws RocksDBException;
     public RocksDB openDB(String js) throws RocksDBException;
-    public RocksDB openDB(String js, List<ColumnFamilyHandle> out_cfhs);
+    public RocksDB openDB(String js, List<ColumnFamilyHandle> out_cfhs) throws RocksDBException;
     public RocksDB openDB() throws RocksDBException;
     public RocksDB openDB(List<ColumnFamilyHandle> out_cfhs) throws RocksDBException;
     public void startHttpServer() throws RocksDBException;
