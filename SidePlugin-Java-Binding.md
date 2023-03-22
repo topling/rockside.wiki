@@ -1,6 +1,6 @@
 ## SidePlugin Java Binding 只需要极小的工作量
 
-SidePlugin 的 Java Binding 只需要 Bind `SidePluginRepo`，并且只需要 bind 极少的方法（此处仅列出声明）：
+只需要 Bind `SidePluginRepo`，并且只需要 bind 极少的方法（此处仅列出声明）：
 ```java
 class SidePluginRepo extends RocksObject {
     public SidePluginRepo(); // constructor
