@@ -40,8 +40,8 @@ make -j`nproc` DEBUG_LEVEL=0 shared_lib
 sudo make install-shared PREFIX=/opt
 ```
 ### 步骤 2: 编译 rocksdbjava
-**务必设置正确的 JAVA_HOME**
 ```bash
+#export JAVA_HOME="正确的 JAVA_HOME"
 make rocksdbjava -j`nproc` DEBUG_LEVEL=0
 ```
 ### 步骤 3: 将 rocksdbjava 加入 maven 仓库
