@@ -25,6 +25,10 @@ class SidePluginRepo extends RocksObject {
 其中的 `put` 方法是为了兼容已有代码：如果现存代码对各种 Option 进行了一些设置，并且这些设置无法通过配置文件进行配置（例如自定义了 java 版的 CompactionFilter），就先把 option put 到 `SidePluginRepo`，然后再调用 importAutoFile —— importAutoFile 会补充 put option 中的缺失选项，并覆盖同名选项！
 
 ## 运行 SideGetBenchmarks
+### 步骤 0：安装必备工具和前置依赖
+```bash
+sudo yum -y install git libaio-devel gcc-c++ gflags-devel zlib-devel bzip2-devel libcurl-devel liburing-devel java-latest-openjdk
+```
 ### 步骤 1：编译并安装 rocksdb
 ```bash
 git clone https://github.com/topling/toplingdb.git --depth 1
