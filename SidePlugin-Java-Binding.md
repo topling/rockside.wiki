@@ -2,7 +2,7 @@
 
 SidePlugin 的 Java Binding 只需要 Bind `SidePluginRepo`，并且只需要 bind 极少的方法（此处仅列出声明）：
 ```java
-class SidePlugin {
+class SidePluginRepo {
     public void importAutoFile(String fname) throws RocksDBException;
     public RocksDB openDB(String js) throws RocksDBException;
     public RocksDB openDB(String js, List<ColumnFamilyHandle> out_cfhs);
