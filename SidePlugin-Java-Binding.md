@@ -10,7 +10,8 @@ class SidePlugin {
     public RocksDB openDB(List<ColumnFamilyHandle> out_cfhs) throws RocksDBException;
     public void startHttpServer() throws RocksDBException;
     public void closeHttpServer();
-    public void closeAllDB();
+    public void closeAllDB(); // conform to C++ native name CloseAllDB
+    public void close(); // synonym to closeAllDB
     public void put(String name, String spec, Options opt); // rarely used
     public void put(String name, String spec, DBOptions dbo);  // rarely used
     public void put(String name, String spec, ColumnFamilyOptions cfo); // rarely used
