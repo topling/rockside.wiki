@@ -25,6 +25,11 @@ cfo 和 dbo 都是可选字段，将以上 json 保存为文件 mdb-cf-opt.txt�
 # 使用 -d 参数时，curl 默认使用 HTTP POST 方法
 curl -d @mdb-cf-opt.txt "http://somehost:port/db/strings?html=0"
 ```
+还可以更简单直接地将配置 json 内容写在命令参数中：
+```sh
+curl -d '{"cfo": {"default": "max_write_buffer_number=5"}}' "http://somehost:port/db/strings?html=0"
+```
+
 
 ## 1.2. 针对 DB (只有单个 CF 的 DB)，举例：
 注意：这个配置字符串必须加**双引号**，相应的 curl 命令如下：
