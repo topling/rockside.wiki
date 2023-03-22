@@ -41,7 +41,8 @@ sudo make install-shared PREFIX=/opt
 ```
 ### 步骤 2: 编译 rocksdbjava
 ```bash
-export JAVA_HOME="务必设置正确的环境变量JAVA_HOME"
+# 务必设置正确的环境变量 JAVA_HOME, 这里设置的是 open jdk 的默认路径
+export JAVA_HOME=/usr/lib/jvm/jre-openjdk
 make rocksdbjava -j`nproc` DEBUG_LEVEL=0
 ```
 ### 步骤 3: 将 rocksdbjava 加入 maven 仓库
