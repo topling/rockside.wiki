@@ -27,7 +27,8 @@ class SidePluginRepo extends RocksObject {
 ## 运行 SideGetBenchmarks
 ### 步骤 0：安装必备工具和前置依赖
 ```bash
-sudo yum -y install git libaio-devel gcc-c++ gflags-devel zlib-devel bzip2-devel libcurl-devel liburing-devel java-latest-openjdk
+sudo yum -y install git gcc-c++ java-latest-openjdk
+sudo yum -y install libaio-devel gflags-devel zlib-devel bzip2-devel libcurl-devel liburing-devel
 ```
 ### 步骤 1：编译并安装 rocksdb
 ```bash
