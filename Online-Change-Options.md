@@ -19,8 +19,8 @@
   "dbo": "max_background_compactions=17;delayed_write_rate=15M"
 }
 ```
-
-cfo 和 dbo 都是可选字段，将以上 json 保存为文件 mdb-cf-opt.txt，我们使用 `curl` 命令来修改配置：
+顾名思义，dbo 指 DBOptions，cfo 指 CFOPtions(ColumnFamilyOptions)；
+其中 cfo 和 dbo 都是可选字段，将以上 json 保存为文件 mdb-cf-opt.txt，我们使用 `curl` 命令来修改配置：
 ```sh
 # 使用 -d 参数时，curl 默认使用 HTTP POST 方法
 curl -d @mdb-cf-opt.txt "http://somehost:port/db/strings?html=0"
