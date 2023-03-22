@@ -3,6 +3,7 @@
 SidePlugin 的 Java Binding 只需要 Bind `SidePluginRepo`，并且只需要 bind 极少的方法（此处仅列出声明）：
 ```java
 class SidePluginRepo {
+    public SidePluginRepo(); // constructor
     public void importAutoFile(String fname) throws RocksDBException;
     public RocksDB openDB(String js) throws RocksDBException;
     public RocksDB openDB(String js, List<ColumnFamilyHandle> out_cfhs);
@@ -15,7 +16,6 @@ class SidePluginRepo {
     public void put(String name, String spec, Options opt); // rarely used
     public void put(String name, String spec, DBOptions dbo);  // rarely used
     public void put(String name, String spec, ColumnFamilyOptions cfo); // rarely used
-    public SidePluginRepo();
 }
 ```
 > 这么小的工作量，我已经多年没碰过 java，jni 更是从来没用过，实现这个 Binding，现学现卖，从头至尾，也只花了不到一天的时间。所以，良好的架构设计，可以极大地减小工作量，如果按照 SidePlugin 的架构，rocksdbjava 中的代码（java 代码与 c++ 各约 4 万行）至少可以缩减 90%。
