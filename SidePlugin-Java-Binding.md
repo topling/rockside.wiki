@@ -24,7 +24,7 @@ class SidePluginRepo extends RocksObject {
 
 其中的 `put` 方法是为了兼容已有代码：如果现存代码对各种 Option 进行了一些设置，并且这些设置无法通过配置文件进行配置（例如自定义了 java 版的 CompactionFilter），就先把 option put 到 `SidePluginRepo`，然后再调用 importAutoFile —— importAutoFile 会补充 put option 中的缺失选项，并覆盖同名选项！
 
-将这个 Binding 再精简归纳总结一下：
+将这个 Binding 再精简归纳总结：
 ```java
     void importAutoFile(String fname) throws RocksDBException;
     RocksDB openDB(4 个重载) throws RocksDBException;
@@ -32,6 +32,11 @@ class SidePluginRepo extends RocksObject {
     void close();
     void put(String name, String spec, 三种 option); // 很少使用
 ```
+`openDB` 的四个重载中：
+1. `js` 参数一般是 json/yaml 中定义的 dbname，极少数情况下可以是 db 的 json 定义
+   * 没有该参数的 openDB 指的是打开 json 中 `open` 对象指定的 db, 这是多数情况
+1. `out_cfhs` 指的是打开有包含多个 ColumnFamily 的 db
+   * 没有该参数的 openDB 指的是打开仅使用 default cf 的 db
 
 ## 运行 SideGetBenchmarks
 ### 步骤 0：安装必备工具和前置依赖
