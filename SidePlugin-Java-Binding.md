@@ -24,6 +24,15 @@ class SidePluginRepo extends RocksObject {
 
 其中的 `put` 方法是为了兼容已有代码：如果现存代码对各种 Option 进行了一些设置，并且这些设置无法通过配置文件进行配置（例如自定义了 java 版的 CompactionFilter），就先把 option put 到 `SidePluginRepo`，然后再调用 importAutoFile —— importAutoFile 会补充 put option 中的缺失选项，并覆盖同名选项！
 
+将这个 Binding 再精简归纳总结一下：
+```java
+    void importAutoFile(String fname) throws RocksDBException;
+    RocksDB openDB(4 个重载) throws RocksDBException;
+    void startHttpServer() throws RocksDBException;
+    void close();
+    void put(String name, String spec, 三种 option); // 很少使用
+```
+
 ## 运行 SideGetBenchmarks
 ### 步骤 0：安装必备工具和前置依赖
 ```bash
