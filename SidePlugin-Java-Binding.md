@@ -35,7 +35,7 @@ class SidePluginRepo extends RocksObject {
 `openDB` 的四个重载中：
 1. `js` 参数一般是 json/yaml 中定义的 dbname，极少数情况下可以是 db 的 json 定义
    * 没有该参数的 openDB 指的是打开 json 中 `open` 对象指定的 db, 这是多数情况
-1. `out_cfhs` 指的是打开有包含多个 ColumnFamily 的 db
+1. `out_cfhs` 指的是打开包含多个 ColumnFamily 的 db
    * 没有该参数的 openDB 指的是打开仅使用 default cf 的 db
 
 一般情况下，在 openDB ... startHttpServer ... closeHttpServer ... closeAllDB 中，closeHttpServer 可以省略，因为 http 会在 closeAllDB 中自动关闭，同时，close 是 closeAllDB 的同义词，从而，可以简化为 openDB ... startHttpServer ... close，在使用了 try (...) {} 的情况下，close 也可以省略。
