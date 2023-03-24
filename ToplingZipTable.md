@@ -91,3 +91,4 @@ TableFactory:
       minDictZipValueSize: 10M
 ```
 将 minDictZipValueSize 设得很大，这样就不会对单条 value 平均长度小于 `10M` 的数据进行压缩，适合 LSM 中较上层的数据（例如 2,3 层），不压缩除了可以降低 Compact 中的 CPU 消耗，还可以大幅提升读性能，因为不压缩不仅可以免去解压操作，还可以使用 ZeroCopy，直接将 SST 存储 value 的 mmap 内存返回给用户代码。
+lightZip 不压缩 value，但仍会压缩 index（使用 CO-Index）
