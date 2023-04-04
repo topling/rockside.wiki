@@ -31,6 +31,8 @@ CompactRange 是通过多个 compact 任务完成的，这些 compact 任务是�
 ### 3.2. max_compaction_bytes
 该参数不是 CompactRange 的参数，而是 ColumnFamilyOptions 的成员，通过 `db.SetOptions(cf, optionMap)` 来修改，从而会导致其它 compact 也受影响。
 
+如果该参数非 0，就调用 SetOptions 修改，等 CompactRange 结束后恢复原值；如果该参数为 0，就不会调用 SetOptions。
+
 在实践中，要快速地执行 compact，最好同时设置 max_subcompactions 和 max_compaction_bytes 两个参数，例如：
 ```
 curl http://hostname:port/db/dbname?html=0&compact=default&max_compaction_bytes=10G&max_subcompactions=23
