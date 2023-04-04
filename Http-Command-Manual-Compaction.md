@@ -52,7 +52,7 @@ curl http://hostname:port/db/dbname?html=0&compact=default&max_compaction_bytes=
   kForceOptimized
 ```
 
-### 4. 代替方案
+## 4. 代替方案
 Manual Compact 无法并发，但是自动 Compact 可以并发，利用这一点，我们可以尝试主动触发自动 Compact：
 ```
 curl -d '{"cfo": {"default":"max_bytes_for_level_base=1K"}}' 'http://somehost:port/db/dbname?html=0&indent=2'
