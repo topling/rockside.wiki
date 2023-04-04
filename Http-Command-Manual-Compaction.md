@@ -61,7 +61,7 @@ curl http://hostname:port/db/dbname?html=0&compact=default&max_compaction_bytes=
 
 而如果将 max_compaction_bytes 设置得过大，会导致另外两个问题：
 * 内存和外存空间占用：新 sst 安装到 LSM 中并且旧 sst 不再被引用之后，才能删除旧的 sst 文件，在这期间内，新旧 sst 同时存在，占用双倍内存和 SSD 空间
-* 一次安装过多 sst 文件，会对 db 的在线服务造成较大抖动，安装新 sst，新 sst 预热的短时间内，CPU 消耗和内存的换入换出会导致系统的负载剧烈抖动
+* 一次安装过多 sst 文件，会对 db 的在线服务造成较大抖动，安装新 sst，新 sst 预热的短时间内，CPU 消耗和内存的换入换出会导致系统的负载剧烈抖动，影响在线服务
 
 ## 5. 代替方案
 Manual Compact 无法并发，但是自动 Compact 可以并发，利用这一点，我们可以尝试主动触发自动 Compact：
