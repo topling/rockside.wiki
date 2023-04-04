@@ -5,7 +5,7 @@ curl 'http://somehost:port/db/dbname?html=0&compact=default'
 该 Http 命令调用了 CompactRange 函数，所以该 Http 命令的参数主要是 CompactRange 的参数。
 
 ## 2. Http 参数
-compact 参数是**必须指定**，必不可少的的。
+compact 参数是**必须指定**，必不可少的的，实践中一般仅指定 max_compaction_bytes 和 max_subcompactions 两个参数。
 
 参数名  | 参数类型 | 默认值 | 说明
 --------|---------|-------|---------
