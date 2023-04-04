@@ -47,7 +47,7 @@ CompactRange 是通过多个 compact 任务完成的，这些 compact 任务是�
   kForceOptimized
 ```
 
-### 3.4. 现实问题
+### 4. 现实问题
 在实践中，要快速地执行 compact，最好同时设置 max_subcompactions 和 max_compaction_bytes 两个参数，例如：
 ```
 curl http://hostname:port/db/dbname?html=0&compact=default&max_compaction_bytes=10G&max_subcompactions=23
@@ -60,7 +60,7 @@ curl http://hostname:port/db/dbname?html=0&compact=default&max_compaction_bytes=
 * 内存和存储空间占用：新 sst 安装到 LSM 中并且旧 sst 不再被引用之后，才能删除旧的 sst 文件，在这期间内，新旧 sst 同时存在，占用双倍内存和 SSD 空间
 * 一次安装过多 sst 文件，会对 db 的在线服务造成较大抖动，安装新 sst，新 sst 预热的短时间内，CPU 消耗和内存的换入换出
 
-## 4. 代替方案
+## 5. 代替方案
 Manual Compact 无法并发，但是自动 Compact 可以并发，利用这一点，我们可以尝试主动触发自动 Compact：
 ```
 curl -d '{"cfo": {"default":"max_bytes_for_level_base=1K"}}' 'http://somehost:port/db/dbname?html=0&indent=2'
