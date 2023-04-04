@@ -47,6 +47,7 @@ a. 中规中矩的 manual compaction
 curl 'http://somehost:port/db/dbname?html=0&compact=default'
 ```
 这个命令在 WebView 上有链接，可以鼠标点击就触发，它调用了 CompactRange 函数，其缺点是不能并发执行多个 compact job，执行起来很慢。我们给上游 RocksDB 提过并发执行的 Feature Request，但至今仍未被实现。
+> 该 http 命令支持 max_subcompactions 参数，也支持 max_compaction_bytes 以避免产生很小的 SST，但并发度仍然受限，因为分布式 compact 是以 compact 为单位调度的，单个 compact 的多个 subcompact 只能调度到一个 compact 计算结点。
 
 b. 更快的 manual compaction
 ```
