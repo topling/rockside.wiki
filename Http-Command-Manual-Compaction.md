@@ -14,7 +14,7 @@ max_compaction_bytes        | int64| 0     | 每个 compact 任务的最大字�
 max_subcompactions          | int  | 1     | 每个 compact 任务的子任务数量
 exclusive_manual_compaction | bool | false | 如果为 true, 不能同时执行其它 compact
 change_level                | bool | false | 如果为 true, 并且 change_level > 0, compact 输出的 sst 将被移动到 target_level
-allow_write_stall           | bool | false | 如果为 true, 即便该 compact 会引发 write stall, 也立即执行；如果为 false, 会等到
+allow_write_stall           | bool | false | 如果为 true, 即便该 compact 会引发 write stall, 也立即执行；如果为 false, 会等到系统不忙时再执行 compact
 target_level                | int  | -1    | 仅在 change_level 为 true 时有效
 target_path_id              | int  | 0     | 如果为 sst 配置了多个 path, 该参数指定 compact 输出的 sst 放置的 path id
 bottommost_level_compaction | enum | kIfHaveCompactionFilter | enum 类型为 BottommostLevelCompaction
