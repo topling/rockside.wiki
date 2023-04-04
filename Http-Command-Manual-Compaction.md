@@ -50,7 +50,7 @@ enum BottommostLevelCompaction {
 };
 ```
 
-### 4. 现实问题
+## 4. 现实问题
 在实践中，要快速地执行 compact，最好同时设置 max_subcompactions 和 max_compaction_bytes 两个参数，例如：
 ```
 curl http://hostname:port/db/dbname?html=0&compact=default&max_compaction_bytes=10G&max_subcompactions=23
