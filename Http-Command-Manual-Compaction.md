@@ -41,6 +41,12 @@ curl http://hostname:port/db/dbname?html=0&compact=default&max_compaction_bytes=
 * 产生大量尺寸很小的 sst 文件
 * compact 任务的创建和 compact 结果的安装，其相对耗时占比会较大，可能会占到 20% 甚至更多
 
+而如果将 max_subcompactions 设置得过大，会导致另外两个问题：
+* 空间占用：只有 compact 输出的 sst 安装到 LSM 中并且旧的 sst 不再被引用之后，才能删除旧的 sst 文件
+* 一次安装过多 sst 文件，会对 db 的在线服务造成较大抖动
+  * 安装新 sst，新 sst 预热的短时间内，CPU 消耗和内存的换入换出
+  * 在旧的 sst 被回收之前，新旧 sst 会同时存在，就要同时占用内存
+
 ### 3.3. enum BottommostLevelCompaction
 ```c++
   // Skip bottommost level compaction
