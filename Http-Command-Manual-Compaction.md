@@ -33,8 +33,10 @@ CompactRange 是通过多个 compact 任务完成的，这些 compact 任务是�
 
 如果该参数非 0，就调用 SetOptions 修改，等 CompactRange 结束后恢复原值；如果该参数为 0，就不会调用 SetOptions。
 
-### 3.3. enum BottommostLevelCompaction
+### 3.3. bottommost_level_compaction
+该参数一般很少使用，在此列出其 enum 定义
 ```c++
+enum BottommostLevelCompaction {
   // Skip bottommost level compaction
   kSkip,
   // Only compact bottommost level if there is a compaction filter
@@ -45,6 +47,7 @@ CompactRange 是通过多个 compact 任务完成的，这些 compact 任务是�
   // Always compact bottommost level but in bottommost level avoid
   // double-compacting files created in the same compaction
   kForceOptimized
+};
 ```
 
 ### 4. 现实问题
