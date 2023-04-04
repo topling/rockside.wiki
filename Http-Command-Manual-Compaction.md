@@ -1,0 +1,35 @@
+## 1. Command 概览
+```
+curl 'http://somehost:port/db/dbname?html=0&compact=default'
+```
+该 Http 命令调用了 CompactRange 函数，所以该 Http 命令的参数主要是 CompactRange 的参数。
+
+## 2. Http 参数
+compact 参数是**必须指定**，必不可少的的。
+参数名  | 参数类型 | 默认值 | 说明
+compact                    | string | 无   | 指定 ColumnFamily
+max_compaction_bytes        | int64| 0     | 每个 compact 任务的最大字节数
+max_subcompactions          | int  | 1     | 每个 compact 任务的子任务数量
+exclusive_manual_compaction | bool | false | 如果为 true, 不能同时执行其它 compact
+change_level                | bool | false | 如果为 true, 并且 change_level > 0, compact 输出的 sst 将被移动到 target_level
+allow_write_stall           | bool | false | 如果为 true, 即便该 compact 会引发 write stall, 也立即执行；如果为 false, 会等到
+target_level                | int  | -1    | 仅在 change_level 为 true 时有效
+target_path_id              | int  | 0     | 如果为 sst 配置了多个 path, 该参数指定 compact 输出的 sst 放置的 path id
+bottommost_level_compaction | enum | kIfHaveCompactionFilter | enum 类型为 BottommostLevelCompaction
+
+## 3. 参数详解
+### 3.1. max_subcompactions
+CompactRange 是通过多个 compact 任务完成的，这些 compact 任务是一个接一个串行执行的，不是并发执行的，所以很慢。
+> 我们给上游 RocksDB 提过并发执行的 Feature Request，但至今仍未被实现
+
+虽然多个 compact 任务不能并发，但每个 compact 任务可以切分成多个子任务，多个子任务可以并发，该参数指定每个 compact 任务的子任务数量。
+
+在分布式 compact 中，是以 compact 任务为单位调度的，单个 compact 任务的多个子任务只能调度到一个 compact 计算结点，所以该参数无法利用多个 compact 计算结点并行计算。
+
+### 3.2. max_compaction_bytes
+该参数不是 CompactRange 的参数，而是 ColumnFamilyOptions 的成员，通过 `db.SetOptions(cf, optionMap)` 来修改，从而会导致其它 compact 也受影响。
+
+在实践中，要快速地执行 compact，最好同时设置 max_subcompactions 和 max_compaction_bytes 两个参数，例如：
+```
+curl http://hostname:port/db/dbname?html=0&compact=default&max_compaction_bytes=10G&max_subcompactions=23
+```
