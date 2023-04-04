@@ -37,6 +37,9 @@ CompactRange 是通过多个 compact 任务完成的，这些 compact 任务是�
 ```
 curl http://hostname:port/db/dbname?html=0&compact=default&max_compaction_bytes=10G&max_subcompactions=23
 ```
+如果增大 max_subcompactions 时不增大 max_compaction_bytes，会导致两个问题：
+* 产生大量尺寸很小的 sst 文件
+* compact 任务的创建和 compact 结果的安装，其相对耗时占比会较大，可能会占到 20% 甚至更多
 
 ### 3.3. enum BottommostLevelCompaction
 ```c++
