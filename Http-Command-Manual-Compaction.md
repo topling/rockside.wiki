@@ -69,4 +69,4 @@ curl -d '{"cfo": {"default":"max_bytes_for_level_base=1K"}}' 'http://somehost:po
 
 在分布式 compact 加持下，可以把 Compact 任务调度到多个 Compact 计算结点上，从而快速完成全量 compact。
 
-必须明白：这个方法虽然提高了并发，但是增加了计算量，Manual Compact 是从顶层到底层一层一层 Compact 的，而这个方法是所有层同时 Compact，从而下层的一部分 Compact 会发生在上层 compact 之前，从而相比 Manual Compact 多了一些工作量。
+**注意**：这个方法虽然提高了并发，但是增加了计算量，Manual Compact 是从顶层到底层一层一层 Compact 的，而这个方法是所有层同时 Compact，从而下层的一部分 Compact 会发生在上层 compact 之前，从而相比 Manual Compact 多了一些工作量。
