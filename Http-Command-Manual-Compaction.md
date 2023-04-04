@@ -37,3 +37,28 @@ CompactRange 是通过多个 compact 任务完成的，这些 compact 任务是�
 ```
 curl http://hostname:port/db/dbname?html=0&compact=default&max_compaction_bytes=10G&max_subcompactions=23
 ```
+
+### 3.3. enum BottommostLevelCompaction
+```c++
+  // Skip bottommost level compaction
+  kSkip,
+  // Only compact bottommost level if there is a compaction filter
+  // This is the default option
+  kIfHaveCompactionFilter,
+  // Always compact bottommost level
+  kForce,
+  // Always compact bottommost level but in bottommost level avoid
+  // double-compacting files created in the same compaction
+  kForceOptimized
+```
+
+### 4. 代替方案
+Manual Compact 无法并发，但是自动 Compact 可以并发，利用这一点，我们可以尝试主动触发自动 Compact：
+```
+curl -d '{"cfo": {"default":"max_bytes_for_level_base=1K"}}' 'http://somehost:port/db/dbname?html=0&indent=2'
+```
+把 max_bytes_for_level_base 改到很小会触发自动 compact，自动 compact 可以跑满 max_background_compaction 设置的并发，compact 完成之后再把该参数改回去。
+
+在分布式 compact 加持下，可以把 Compact 任务调度到多个 Compact 计算结点上，从而快速完成全量 compact。
+
+必须明白：这个方法虽然提高了并发，但是增加了计算量，Manual Compact 是从顶层到底层一层一层 Compact 的，而这个方法是所有层同时 Compact，从而下层的一部分 Compact 会发生在上层 compact 之前，从而相比 Manual Compact 多了一些工作量。
