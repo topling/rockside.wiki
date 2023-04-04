@@ -8,6 +8,7 @@ curl 'http://somehost:port/db/dbname?html=0&compact=default'
 compact 参数是**必须指定**，必不可少的的。
 
 参数名  | 参数类型 | 默认值 | 说明
+--------|---------|-------|---------
 compact                    | string | 无   | 指定 ColumnFamily
 max_compaction_bytes        | int64| 0     | 每个 compact 任务的最大字节数
 max_subcompactions          | int  | 1     | 每个 compact 任务的子任务数量
