@@ -46,6 +46,7 @@ nltAcceptCompressionRatio | float | 0.4 | NestLoudsTrie 的压缩率太差时，
 softZipWorkingMemLimit<br/>hardZipWorkingMemLimit<br/>smallTaskMemory|uint64| 16G<br/>32G<br/>1.2G| 多个 Compact 并发执行时，每个都需要内存，所以要进行限制，预期内存用量超过软限制时，允许单个预期内存用量不超过 smallTaskMemory 的新任务执行，达到硬限制时，任何新任务都不得执行
 fileWriterBufferSize|int|128K| 写缓冲尺寸
 fixedLenIndexCacheLeafSize|int|512|对于 FixedLenKeyIndex, 配置其双数组查询缓存的叶节点尺寸，叶节点越大，缓存越小，保持默认即可
+enableApproximateKeyAnchors|bool|true|启用 ApproximateKeyAnchors, 主要用于 debug
 
 ### 2.1. 示例
 ToplingZipTable 是通过 SidePlugin 进行配置的，在(yaml)配置文件中，举例如下：
