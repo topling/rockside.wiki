@@ -80,7 +80,7 @@ databases:
         default: "$simple_cf"
         complex: "$complex_cf"
       path: /path/to/mydb2
-  open: mydb1 # or mydb2
+open: mydb1 # or mydb2
 ```
 
 最后，按照文档 [101](101)，导入该配置，打开 db。
