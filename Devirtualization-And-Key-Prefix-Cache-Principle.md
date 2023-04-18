@@ -188,11 +188,10 @@ RocksDB Comparator 中增加 `timestamp_size_` 已经很久了（用来支持用
 到目前为止，在 FindFileInRangeTmpl 中，仍然要调用 memcmp，仍然要通过指针间接访问 file.largest_key 的内容，还可能怎样进一步优化呢？
 
 我们知道，BytewiseComparator 总是从前往后比较的，只要到某个点为止的前缀不同，后面的内容就不用比较了，所以，我们可以进行固定长度前缀搜索优化：
-
-比较固定前缀时不调用 memcmp，固定前缀 8 字节，使用 uint64 比较，完全内联
-将固定前缀拷贝到一个单独的(uint64)数组中，消除间接访问
-该 uint64 数组与 file 数组平行，先在 uint64 数组中搜索 equal range，然后精确搜索
-在 uint64 数组中搜索时 CPU Cache 利用率达到最大化
+* 比较固定前缀时不调用 memcmp，固定前缀 8 字节，使用 uint64 比较，完全内联
+* 将固定前缀拷贝到一个单独的(uint64)数组中，消除间接访问
+* 该 uint64 数组与 file 数组平行，先在 uint64 数组中搜索 equal range，然后精确搜索
+* 在 uint64 数组中搜索时 CPU Cache 利用率达到最大化
 ```diff
 @@ -113,6 +113,9 @@ struct BytewiseCompareInternalKey {
      if (x.size_ != y.size_) return x.size_ < y.size_;
