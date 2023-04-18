@@ -13,7 +13,7 @@ Compact input sst 是冷数据分两种情况：
 1. DB 结点上对冷数据的 Compact
 2. [分布式Compact](Distributed-Compaction)，对 Compact 结点而言，所有 SST 都是冷数据
 
-所以，在 RocksDB 中，决定是启用 subcompact 的规则是非常合理的，因为 Manual Compact 用户可以用非0值来设置 `CompactRangeOptions.max_subcompactions` 以覆盖 `DBOptions.max_subcompactions`。
+所以，在原版 RocksDB 中，决定是否启用 subcompact 的规则是非常合理的，因为 Manual Compact 用户可以用非0值来设置 `CompactRangeOptions.max_subcompactions` 以覆盖 `DBOptions.max_subcompactions`。
 
 # max_level1_subcompactions
 在 ToplingDB [分布式Compact](Distributed-Compaction) 中，即便是 Manual Compact，我们也不希望启用 subcompact，那就只能在用户代码中设置 `CompactRangeOptions.max_subcompactions = 1`，而我们希望用户代码尽量不用修改，所以，我们新加了一个选项：`DBOptions.max_level1_subcompactions`。
