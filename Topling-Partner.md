@@ -14,8 +14,12 @@
 
 参考 [ToplingDB db_bench 的编译、运行方法](https://github.com/topling/toplingdb#run-db_bench)。
 
-## 3. 目前对 Partner 开放的私有仓库
+## 3. 对 Partner 开放的私有仓库
 
 github 仓库 | wiki 文档
 ------------|---------------
-[cspp-memtable](https://github.com/topling/cspp-memtable)|[[ToplingCSPPMemTab]]
+[topling-rocks](https://github.com/rockeet/topling-rocks)|[[topling-rocks]]
+
+目前 topling-rocks 是唯一尚未开源的仓库，其中仅包含 [ToplingZipTable](ToplingZipTable)Builder，ToplingZipTableReader [已经开源](https://github.com/rockeet/topling-zip_table_reader)。从而开源社区版可以读取 ToplingZipTable 的 SST，但不能创建 ToplingZipTable 的 SST。
+
+ToplingZipTable 一般配置在 DispatcherTable 中，所以当 ToplingZipTableFactory 因为缺少 ToplingZipTableBuilder 而无法创建 SST 时，DispatcherTable 会退而求其次，使用 default TableFactory。
