@@ -8,7 +8,7 @@ sudo yum install -y liburing-devel git gcc-c++ gflags-devel libcurl-devel \
 
 ## 2. clone git
 ```bash
-git clone https://github.com/topling/toplingdb.git --depth 1
+git clone https://github.com/topling/toplingdb.git
 cd toplingdb
 git submodule update --init --recursive
 ssh-keyscan -t rsa github.com >> ~/.ssh/known_hosts # silent git
