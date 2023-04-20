@@ -16,7 +16,7 @@ ssh-keyscan -t rsa github.com >> ~/.ssh/known_hosts # silent git
 
 ## 3. 动态库 编译、安装
 ```bash
-make -j`nproc` DEBUG_LEVEL=0 shared_lib
+make -j`nproc` DEBUG_LEVEL=0 static_lib
 sudo make install-shared PREFIX=/opt
 ```
 用户程序应首选动态链接到 ToplingDB，参考 [101](101)。
