@@ -30,10 +30,11 @@ sudo make install-static PREFIX=/opt
 ```
 不推荐 静态链接 到 ToplingDB，参考 [101](101)，如果必须使用静态链接，需特别注意以下事项：
 
-### 4.1. dcompact_worker 必须动态链接
+
+### 4.1. 用户程序必须使用 --whole-archive
+用户程序静态连接 ToplingDB 时，需要在前后增加 `-Wl,--whole-archive` 和 `--no-whole-archive`，因为 ToplingDB 的插件机制为了隔离用户代码对插件代码的直接依赖，通过 C++ 的全局对象构造来注册插件，注册插件的这些代码静态链接时会被链接器自动删除，所以需要通过 `-Wl,--whole-archive` 来强制链接器不要删除这些代码，但同时也会导致链接器保留了真正无用的代码。
+
+### 4.2. dcompact_worker 必须动态链接
 静态库 编译、安装 时 无 dcompact_worker.exe，因为 dcompact_worker 依赖 ToplingDB 动态库，并且要通过 LD_PRELOAD 加载用户定义的 CompactionFilter 等插件，这些用户自定义的插件也依赖 ToplingDB 动态库。
 
 所以，即便程序是静态链接到 ToplingDB 的，要使用分布式 Compact，该程序相应的 CompactionFilter 等插件也必须编译成动态库，通过 LD_PRELOAD 加载到 dcompact_worker
-
-### 4.2. 用户程序必须使用 --whole-archive
-用户程序静态连接 ToplingDB 时，需要在前后增加 `-Wl,--whole-archive` 和 `--no-whole-archive`，因为 ToplingDB 的插件机制为了隔离用户代码对插件代码的直接依赖，通过 C++ 的全局对象构造来注册插件，注册插件的这些代码静态链接时会被链接器自动删除，所以需要通过 `-Wl,--whole-archive` 来强制链接器不要删除这些代码，但同时也会导致链接器保留了真正无用的代码。
