@@ -35,8 +35,8 @@ sudo make install-shared DEBUG_LEVEL=0 PREFIX=/opt
 DEBUG_LEVEL=? | 编译版本 | library 名称 | 链接
 --------------|--------:|--------------|---------
 DEBUG_LEVEL=0 | release | librocksdb   | -lrocksdb
-DEBUG_LEVEL=1 | assert for release | librocksdb_debug_1 | -lrocksdb_debug_1
-DEBUG_LEVEL=2 | release | librocksdb | -lrocksdb_debug | -lrocksdb_debug
+DEBUG_LEVEL=1 | 带优化的 debug | librocksdb_debug_1 | -lrocksdb_debug_1
+DEBUG_LEVEL=2 | debug | librocksdb | -lrocksdb_debug | -lrocksdb_debug
 
 ## 4. 静态库 编译、安装
 ```bash
