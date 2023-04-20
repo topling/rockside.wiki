@@ -19,9 +19,9 @@ ssh-keyscan -t rsa github.com >> ~/.ssh/known_hosts # silent git
 make -j`nproc` DEBUG_LEVEL=0 static_lib
 sudo make install-shared
 ```
-默认安装路径是 `/opt`，如果要安装到别处，需指定 `PREFIX=somepath`，例如：
+默认安装路径是 `/usr/local`，如果要安装到别处，需指定 `PREFIX=somepath`，例如：
 ```bash
-sudo make install-shared PREFIX=${HOME}/opt
+sudo make install-shared PREFIX=/opt
 ```
 
 用户程序应首选动态链接到 ToplingDB，参考 [101](101)。
