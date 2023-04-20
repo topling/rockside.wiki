@@ -9,6 +9,7 @@ sudo yum install -y liburing-devel git gcc-c++ gflags-devel libcurl-devel \
     libaio-devel cmake nfs-utils openssl-devel ncurses-devel libtirpc-devel \
     rpcgen bison libudev-devel
 ```
+可以直接下载我们预编译好的 [动态库 tar 包]() 或 [静态库 tar 包]()，或者按照以下流程自行编译。
 
 ## 2. clone git
 ```bash
@@ -27,7 +28,6 @@ sudo make DEBUG_LEVEL=0 install-shared
 ```bash
 sudo make install-shared DEBUG_LEVEL=0 PREFIX=/opt
 ```
-也可以下载我们预编译好的 [动态库 tar 包]()
 
 ### 3.1. 特别说明
 用户程序应首选动态链接到 ToplingDB，参考 [101](101)。
@@ -46,7 +46,6 @@ DEBUG_LEVEL=2 | debug | librocksdb | -lrocksdb_debug | -lrocksdb_debug
 make -j`nproc` DEBUG_LEVEL=0 static_lib
 sudo make DEBUG_LEVEL=0 install-static
 ```
-也可以下载我们预编译好的 [静态库 tar 包]()
 
 不推荐静态链接到 ToplingDB，参考 [101](101)，如果必须使用静态链接，需特别注意以下事项：
 
