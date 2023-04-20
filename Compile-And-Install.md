@@ -15,6 +15,7 @@ ssh-keyscan -t rsa github.com >> ~/.ssh/known_hosts # silent git
 ```
 
 ## 3. 动态库 编译、安装
+用户程序应首选动态链接到 ToplingDB，参考 [101](101)。
 ```bash
 make -j`nproc` DEBUG_LEVEL=0 shared_lib
 sudo make install-shared PREFIX=/opt
@@ -22,6 +23,7 @@ sudo make install-shared PREFIX=/opt
 动态库 编译、安装 时 会将 [dcompact_worker](https://github.com/topling/topling-dcompact/blob/main/README-zh_CN.md) 安装到 /opt/bin 下
 
 ## 4. 静态库 编译、安装
+不推荐 静态链接 到 ToplingDB，参考 [101](101)。
 ```bash
 make -j`nproc` DEBUG_LEVEL=0 shared_lib
 sudo make install-static PREFIX=/opt
