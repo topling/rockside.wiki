@@ -1,3 +1,4 @@
+# 编译并安装 ToplingDB
 ## 1. 安装依赖
 ```bash
 sudo yum config-manager --set-enabled powertools # 有些 linux 发行版不需要此行
