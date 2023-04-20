@@ -27,12 +27,12 @@ sudo make DEBUG_LEVEL=0 install-shared
 ```bash
 sudo make install-shared DEBUG_LEVEL=0 PREFIX=/opt
 ```
-
+### 3.1. 特别说明
 用户程序应首选动态链接到 ToplingDB，参考 [101](101)。
 
 动态库编译、安装时会将 [dcompact_worker](https://github.com/topling/topling-dcompact/blob/main/README-zh_CN.md) 安装到 `/$PREFIX/bin` 下。
 
-### DEBUG_LEVEL
+### 3.2. DEBUG_LEVEL
 DEBUG_LEVEL=? | 编译版本 | library 名称 | 链接
 --------------|--------:|--------------|---------
 DEBUG_LEVEL=0 | release | librocksdb   | -lrocksdb
