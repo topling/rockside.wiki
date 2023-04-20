@@ -21,11 +21,11 @@ ssh-keyscan -t rsa github.com >> ~/.ssh/known_hosts # silent git
 ## 3. 动态库 编译、安装
 ```bash
 make -j`nproc` DEBUG_LEVEL=0 shared_lib
-sudo make install-shared
+sudo make DEBUG_LEVEL=0 install-shared
 ```
 默认安装路径是 `/usr/local`，如果要安装到别处，需指定 `PREFIX=somepath`，例如：
 ```bash
-sudo make install-shared PREFIX=/opt
+sudo make install-shared DEBUG_LEVEL=0 PREFIX=/opt
 ```
 
 用户程序应首选动态链接到 ToplingDB，参考 [101](101)。
@@ -35,7 +35,7 @@ sudo make install-shared PREFIX=/opt
 ## 4. 静态库 编译、安装
 ```bash
 make -j`nproc` DEBUG_LEVEL=0 static_lib
-sudo make install-static
+sudo make DEBUG_LEVEL=0 install-static
 ```
 不推荐静态链接到 ToplingDB，参考 [101](101)，如果必须使用静态链接，需特别注意以下事项：
 
