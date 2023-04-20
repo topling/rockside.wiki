@@ -15,19 +15,21 @@ ssh-keyscan -t rsa github.com >> ~/.ssh/known_hosts # silent git
 ```
 
 ## 3. 动态库 编译、安装
-用户程序应首选动态链接到 ToplingDB，参考 [101](101)。
 ```bash
 make -j`nproc` DEBUG_LEVEL=0 shared_lib
 sudo make install-shared PREFIX=/opt
 ```
+用户程序应首选动态链接到 ToplingDB，参考 [101](101)。
+
 动态库 编译、安装 时 会将 [dcompact_worker](https://github.com/topling/topling-dcompact/blob/main/README-zh_CN.md) 安装到 /opt/bin 下
 
 ## 4. 静态库 编译、安装
-不推荐 静态链接 到 ToplingDB，参考 [101](101)。
 ```bash
 make -j`nproc` DEBUG_LEVEL=0 shared_lib
 sudo make install-static PREFIX=/opt
 ```
+不推荐 静态链接 到 ToplingDB，参考 [101](101)，如果必须使用静态链接，需特别注意以下事项：
+
 ### 4.1. dcompact_worker 必须动态链接
 静态库 编译、安装 时 无 dcompact_worker.exe，因为 dcompact_worker 依赖 ToplingDB 动态库，并且要通过 LD_PRELOAD 加载用户定义的 CompactionFilter 等插件，这些用户自定义的插件也依赖 ToplingDB 动态库。
 
