@@ -1,4 +1,4 @@
-## 安装依赖
+## 1. 安装依赖
 ```bash
 sudo yum config-manager --set-enabled powertools # 有些 linux 发行版不需要此行
 sudo yum install -y liburing-devel git gcc-c++ gflags-devel libcurl-devel \
@@ -6,7 +6,7 @@ sudo yum install -y liburing-devel git gcc-c++ gflags-devel libcurl-devel \
     rpcgen bison libudev-devel
 ```
 
-## clone git
+## 2. clone git
 ```bash
 git clone https://github.com/topling/toplingdb.git --depth 1
 cd toplingdb
@@ -14,18 +14,22 @@ git submodule update --init --recursive
 ssh-keyscan -t rsa github.com >> ~/.ssh/known_hosts # silent git
 ```
 
-## 动态库 编译、安装
+## 3. 动态库 编译、安装
 ```bash
 make -j`nproc` DEBUG_LEVEL=0 shared_lib
 sudo make install-shared PREFIX=/opt
 ```
 动态库 编译、安装 时 会将 dcompact_worker.exe 安装到 /opt/bin 下
 
-## 静态库 编译、安装
+## 4. 静态库 编译、安装
 ```bash
 make -j`nproc` DEBUG_LEVEL=0 shared_lib
 sudo make install-static PREFIX=/opt
 ```
+### 4.1. dcompact_worker 必须动态链接
 静态库 编译、安装 时 无 dcompact_worker.exe，因为 dcompact_worker 依赖 ToplingDB 动态库，并且要通过 LD_PRELOAD 加载用户定义的 CompactionFilter 等插件，这些用户自定义的插件也依赖 ToplingDB 动态库。
 
 所以，即便程序是静态链接到 ToplingDB 的，要使用分布式 Compact，该程序相应的 CompactionFilter 等插件也必须编译成动态库，通过 LD_PRELOAD 加载到 dcompact_worker
+
+### 4.2. 必须使用 --whole-archive
+静态连接 ToplingDB 时，需要在前后增加 `-Wl,--whole-archive` 和 `--no-whole-archive`，因为 ToplingDB 的插件机制为了隔离用户代码对插件代码的直接依赖，通过 C++ 的全局对象构造来注册插件，注册插件的这些代码静态链接时会被链接器自动删除，所以需要通过 `-Wl,--whole-archive` 来强制链接器不要删除这些代码，但同时也会导致链接器保留了真正无用的代码。
