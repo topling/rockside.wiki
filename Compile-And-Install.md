@@ -27,7 +27,7 @@ sudo make install-shared PREFIX=/opt
 
 用户程序应首选动态链接到 ToplingDB，参考 [101](101)。
 
-动态库编译、安装时会将 [dcompact_worker](https://github.com/topling/topling-dcompact/blob/main/README-zh_CN.md) 安装到 /PREFIX/bin 下
+动态库编译、安装时会将 [dcompact_worker](https://github.com/topling/topling-dcompact/blob/main/README-zh_CN.md) 安装到 `/$PREFIX/bin` 下
 
 ## 4. 静态库 编译、安装
 ```bash
