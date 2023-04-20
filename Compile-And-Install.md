@@ -37,7 +37,7 @@ sudo make install-shared PREFIX=/opt
 make -j`nproc` DEBUG_LEVEL=0 static_lib
 sudo make install-static
 ```
-不推荐 静态链接 到 ToplingDB，参考 [101](101)，如果必须使用静态链接，需特别注意以下事项：
+不推荐静态链接到 ToplingDB，参考 [101](101)，如果必须使用静态链接，需特别注意以下事项：
 
 
 ### 4.1. 用户程序必须使用 --whole-archive
