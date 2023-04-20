@@ -1,6 +1,6 @@
 # 编译并安装 ToplingDB
 Makefile 编译脚本会自动从 github 获取并更新各个组件仓库，目前 topling-rocks 仓库是私有仓库，需要访问权限，无该仓库访问权限的用户编译出来的 ToplingDB 是社区版，社区版除了不能创建 ToplingZipTable 的 SST，其它功能与企业版完全相同，社区版还可以读取 ToplingZipTable 的 SST。
-> 可以联系 `contact at topling.cn` 获取企业版 ToplingDB
+> 联系 `contact at topling.cn` 获取企业版 ToplingDB
 
 ## 1. 安装依赖
 ```bash
