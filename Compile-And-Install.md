@@ -9,7 +9,7 @@ sudo yum install -y liburing-devel git gcc-c++ gflags-devel libcurl-devel \
     libaio-devel cmake nfs-utils openssl-devel ncurses-devel libtirpc-devel \
     rpcgen bison libudev-devel
 ```
-可以直接下载我们预编译好的 [动态库 tar 包]() 或 [静态库 tar 包]()，或者按照以下流程自行编译。
+可以直接下载我们预编译好的 [动态库 tar 包](https://topling-tools.oss-cn-qingdao.aliyuncs.com/toplingdb/toplingdb-shared-community-gcc12.1-haswell-rhel8.tar.gz) 或 [静态库 tar 包](https://topling-tools.oss-cn-qingdao.aliyuncs.com/toplingdb/toplingdb-static-community-gcc12.1-haswell-rhel8.tar.gz)，或者按照以下流程自行编译。
 
 ## 2. clone git
 ```bash
