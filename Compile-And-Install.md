@@ -27,6 +27,8 @@ sudo make DEBUG_LEVEL=0 install-shared
 ```bash
 sudo make install-shared DEBUG_LEVEL=0 PREFIX=/opt
 ```
+也可以下载我们预编译好的 [动态库 tar 包]()
+
 ### 3.1. 特别说明
 用户程序应首选动态链接到 ToplingDB，参考 [101](101)。
 
@@ -44,8 +46,9 @@ DEBUG_LEVEL=2 | debug | librocksdb | -lrocksdb_debug | -lrocksdb_debug
 make -j`nproc` DEBUG_LEVEL=0 static_lib
 sudo make DEBUG_LEVEL=0 install-static
 ```
-不推荐静态链接到 ToplingDB，参考 [101](101)，如果必须使用静态链接，需特别注意以下事项：
+也可以下载我们预编译好的 [静态库 tar 包]()
 
+不推荐静态链接到 ToplingDB，参考 [101](101)，如果必须使用静态链接，需特别注意以下事项：
 
 ### 4.1. 用户程序必须使用 --whole-archive
 用户程序静态连接 ToplingDB 时，需要在前后增加 `-Wl,--whole-archive` 和 `--no-whole-archive`，因为 ToplingDB 的插件机制为了隔离用户代码对插件代码的直接依赖，通过 C++ 的全局对象构造来注册插件，注册插件的这些代码静态链接时会被链接器自动删除，所以需要通过 `-Wl,--whole-archive` 来强制链接器不要删除这些代码，但同时也会导致链接器保留了真正无用的代码。
