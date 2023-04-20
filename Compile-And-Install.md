@@ -19,7 +19,7 @@ ssh-keyscan -t rsa github.com >> ~/.ssh/known_hosts # silent git
 make -j`nproc` DEBUG_LEVEL=0 shared_lib
 sudo make install-shared PREFIX=/opt
 ```
-动态库 编译、安装 时 会将 dcompact_worker.exe 安装到 /opt/bin 下
+动态库 编译、安装 时 会将 [dcompact_worker](https://github.com/topling/topling-dcompact/blob/main/README-zh_CN.md) 安装到 /opt/bin 下
 
 ## 4. 静态库 编译、安装
 ```bash
