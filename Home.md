@@ -3,6 +3,8 @@
 # SidePlugin
 关于 ToplingDB SidePlugin 的设计动机，请参考 [Motivation To Solution](Motivation-To-Solution)
 
+[编译、安装 ToplingDB](Compile-And-Install)
+
 将现有使用 RocksDB 的代码迁移到 ToplingDB，请参考[从零开始使用 ToplingDB](101)
 
 ## 1. **概要**
