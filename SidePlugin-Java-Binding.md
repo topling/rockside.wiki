@@ -48,7 +48,7 @@ sudo yum -y install git gcc-c++ jemalloc-devel
 sudo yum -y install java-latest-openjdk java-latest-openjdk-devel maven
 sudo yum -y install libaio-devel gflags-devel zlib-devel bzip2-devel libcurl-devel liburing-devel
 ```
-### 步骤 1：编译并安装 rocksdb
+### 步骤 1：编译并安装 toplingdb
 ```bash
 git clone https://github.com/topling/toplingdb.git --depth 1
 cd toplingdb
