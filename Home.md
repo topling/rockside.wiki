@@ -22,6 +22,9 @@ ToplingDB SidePlugin 配置系统采用 json/yaml 格式定义配置项，将 To
 ToplingDB/RocksDB 的根配置对象是 DBOptions 和 ColumnFamilyOptions，额外的 Options 对象是 DBOptions 和 ColumnFamilyOptions(简称 CFOptions) 的结合体（从后两者继承而来）。
 
 DBOptions 和 CFOptions 中包含二级配置对象，有些二级对象还进一步包含三级配置对象。所有这些对象，都定义为 json 中以其基类名命名的一级 json 对象的子对象，另外，json 中还有另外几个特殊的一级 json 对象（http,setenv,databases,open）。可以在 json 对象中引用其它 json 对象，这些引用将转化成 C++ 对象间的引用关系。
+
+DBOptions 和 CFOptions 还支持用 template 指定一个作为模板的 DBOptions/CFOptions 对象，当前对象先从模板拷贝过来，然后再修改。
+
 ### 2.1. **json 配置示例**
 ```json
 {
@@ -88,6 +91,11 @@ DBOptions 和 CFOptions 中包含二级配置对象，有些二级对象还进�
         "max_write_buffer_number": 4, "write_buffer_size": "128M",
         "target_file_size_base": "16M", "target_file_size_multiplier": 2,
         "table_factory": "dispatch", "ttl": 0
+    },
+    "cf2": {
+      "template": "${default}",
+      "comments": "copy from ${default} cf, then update write_buffer_size",
+      "write_buffer_size": "256M"
     }
   },
   "databases": {
