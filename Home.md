@@ -94,8 +94,9 @@ DBOptions 和 CFOptions 还支持用 template 指定一个作为模板的 DBOpti
     },
     "cf2": {
       "template": "${default}",
-      "comments": "copy from ${default} cf, then update write_buffer_size",
-      "write_buffer_size": "256M"
+      "comments": "copy from ${default} cf, then update write_buffer_size and cf_paths",
+      "write_buffer_size": "256M",
+      "cf_paths": "/path/to/cf2/data/dir"
     }
   },
   "databases": {
