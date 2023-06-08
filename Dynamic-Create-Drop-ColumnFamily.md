@@ -12,7 +12,7 @@ make -j`nproc` EXTRA_CXXFLAGS='-DROCKSDB_DYNAMIC_CREATE_CF' rocksdbjava DEBUG_LE
 
 ## （二）SidePlugin 支持动态创建 ColumnFamily 功能
 我们在 2023-06-08 新增了该功能，该功能原本只写了个空壳，现在已经完整实现：
-### C++
+### 2.1. C++
 ```c++
 struct DB_MultiCF { // 略去无关代码，使用动态创建 CF 功能时，仅有这些成员是可用的
   virtual Status CreateColumnFamily(const std::string& cfname,
@@ -27,7 +27,7 @@ struct DB_MultiCF { // 略去无关代码，使用动态创建 CF 功能时，�
 };
 ```
 示例代码：[dyna_new_cf.cc](https://github.com/topling/rockside/blob/master/sample/dyna_new_cf.cc)
-### Java
+### 2.2. Java
 ```java
 // 省略其它方法，Java 中 无 DB_MultiCF 相应的 class，用户代码需要自行管理所有 CF 对象
 public class SidePluginRepo extends RocksObject {
@@ -36,7 +36,7 @@ public class SidePluginRepo extends RocksObject {
   public void dropCF(RocksDB db, ColumnFamilyHandle cfh) throws RocksDBException;
 }
 ```
-### 参数 spec
+### 2.3. 参数 spec
 CreateColumnFamily/createCF 的参数 `spec` 用来指定 cf option，一般情况下是在 json/yaml 中定义的 `CFOptions` 对象名。
 
 ## （三）打开未定义的 ColumnFamily
