@@ -16,7 +16,7 @@ make -j`nproc` EXTRA_CXXFLAGS='-DROCKSDB_DYNAMIC_CREATE_CF' rocksdbjava DEBUG_LE
 ```c++
 struct DB_MultiCF { // 略去无关代码，使用动态创建 CF 功能时，仅有这些成员是可用的
   virtual Status CreateColumnFamily(const std::string& cfname,
-                                    const std::string& json_str,
+                                    const std::string& spec,
                                     ColumnFamilyHandle**) = 0;
   virtual Status DropColumnFamily(const std::string& cfname) = 0;
   virtual Status DropColumnFamily(ColumnFamilyHandle*) = 0;
@@ -36,6 +36,9 @@ public class SidePluginRepo extends RocksObject {
   public void dropCF(RocksDB db, ColumnFamilyHandle cfh) throws RocksDBException;
 }
 ```
+### 参数 spec
+CreateColumnFamily/createCF 的参数 `spec` 用来指定 cf option，一般情况下是在 json/yaml 中定义的 `CFOptions` 对象名。
+
 ## （三）打开未定义的 ColumnFamily
 json/yaml 文件中可能只定义了最基础的 CF，甚至完全没有定义 CF，然后在运行中动态创建了很多 CF，但下一次 Open DB 时，又要指定所有 CF，而这几乎是不可能完成的事情。
 
