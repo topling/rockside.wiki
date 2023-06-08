@@ -54,3 +54,4 @@ databases:
 open: db_bench_enterprise
 ```
 这样，对于在 DB 中存在，但是在 json/yaml 中未定义的 CF，我们可以通过 ListColumnFamilies 获得 cf name，再将 dyna_cf_opt 作为 CFOption，来打开这些 CF。
+> RocksDB 原始接口中，不同的 CF 可以指定不同的 Option，ToplingDB 的 json/yaml 用 column_families 参数来实现这个目标。但是，通过 dyna_cf_opt，所有**未定义**的 CF 使用的就是完全相同的 Option，无法实现不同 CF 使用不同 Option。
