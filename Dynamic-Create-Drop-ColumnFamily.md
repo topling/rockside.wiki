@@ -1,4 +1,4 @@
-## 背景
+## （一）背景
 一直依赖 `SidePlugin` 不支持动态创建 ColumnFamily，这主要是出于性能方面的考虑，创建 ColumnFamily 的应用场景很少，但是它会引发一些性能开销，例如 MyRocks 中为处理该问题还使用了对象级 TLS 以改善它引起的性能问题。
 
 在 MyTopling 中，我们彻底禁用了动态创建 ColumnFamily，彻底消除了这个问题。
@@ -10,7 +10,7 @@ make DEBUG_LEVEL=0 # must clean to delete old *.o files
 make -j`nproc` EXTRA_CXXFLAGS='-DROCKSDB_DYNAMIC_CREATE_CF' rocksdbjava DEBUG_LEVEL=0
 ```
 
-## SidePlugin 支持动态创建 ColumnFamily 功能
+## （二）SidePlugin 支持动态创建 ColumnFamily 功能
 我们在 2023-06-08 新增了该功能，该功能原本只写了个空壳，现在已经完整实现：
 ### C++
 ```c++
@@ -26,6 +26,7 @@ struct DB_MultiCF { // 略去无关代码，使用动态创建 CF 功能时，�
   std::vector<ColumnFamilyHandle*> cf_handles;
 };
 ```
+示例代码：[dyna_new_cf.cc](https://github.com/topling/rockside/blob/master/sample/dyna_new_cf.cc)
 ### Java
 ```java
 // 省略其它方法，Java 中 无 DB_MultiCF 相应的 class，用户代码需要自行管理所有 CF 对象
@@ -35,7 +36,7 @@ public class SidePluginRepo extends RocksObject {
   public void dropCF(RocksDB db, ColumnFamilyHandle cfh) throws RocksDBException;
 }
 ```
-## 打开未定义的 ColumnFamily
+## （三）打开未定义的 ColumnFamily
 json/yaml 文件中可能只定义了最基础的 CF，甚至完全没有定义 CF，然后在运行中动态创建了很多 CF，但下一次 Open DB 时，又要指定所有 CF，而这几乎是不可能完成的事情。
 
 为了解决该问题，我们在 json/yaml 中新增了一个参数 `dyna_cf_opt`：
