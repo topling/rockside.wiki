@@ -38,6 +38,10 @@ public class SidePluginRepo extends RocksObject {
 ```
 ### 2.3. 参数 spec
 CreateColumnFamily/createCF 的参数 `spec` 用来指定 cf option，一般情况下是在 json/yaml 中定义的 `CFOptions` 对象名。
+### 2.4. 为什么不能直接使用 DB::CreateColumnFamily
+ToplingDB 通过 SidePlugin 进行配置管理，直接使用 DB::CreateColumnFamily，就会导致创建出来的 CF 在 SidePlugin 中感知不到：
+* WebView 上看不到
+* 各种元对象和配置参数也脱离了 SidePlugin 的控制
 
 ## （三）打开未定义的 ColumnFamily
 json/yaml 文件中可能只定义了最基础的 CF，甚至完全没有定义 CF，然后在运行中动态创建了很多 CF，但下一次 Open DB 时，又要指定所有 CF，而这几乎是不可能完成的事情。
