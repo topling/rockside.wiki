@@ -157,7 +157,9 @@ permissions 的每个子对象定义一个权限。
 1. 只包含默认 ColumnFamily 的 DB
 2. 包含多个 ColumnFamily 的 DB （`DB_MultiCF`）
 
-这两类 database 通过其是否包含子对象`column_families`来区分。哪怕一个 database 实际上只有一个 ColumnFamily，但它将该 ColumnFamily 定义在子对象 `column_families` 中，那它也是 `DB_MultiCF`。
+这两类 database 通过其是否包含子对象 `column_families` 来区分。哪怕一个 database 实际上只有一个 ColumnFamily，但它将该 ColumnFamily 定义在子对象 `column_families` 中，那它也是 `DB_MultiCF`，`column_families` 中必须包含子对象 `default`，因为 RocksDB 必定有 default cf。
+
+可以将 `DB_MultiCF` 的 DB 当作单 CF 的 DB 打开。
 
 database 对象通过 method 指定的函数打开，C++ 代码中 method 是重载的，在 json 中 method 也是重载的，相同的 method，对 DB 和 `DB_MultiCF` 分别重载。
 #### 2.2.5. **open**
