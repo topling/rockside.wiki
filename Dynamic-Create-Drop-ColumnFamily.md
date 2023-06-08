@@ -39,7 +39,7 @@ public class SidePluginRepo extends RocksObject {
 ## （三）打开未定义的 ColumnFamily
 json/yaml 文件中可能只定义了最基础的 CF，甚至完全没有定义 CF，然后在运行中动态创建了很多 CF，但下一次 Open DB 时，又要指定所有 CF，而这几乎是不可能完成的事情。
 
-为了解决该问题，我们在 json/yaml 中新增了一个参数 `dyna_cf_opt`：
+为了解决该问题，我们在 json/yaml 中新增了一个参数 `dyna_cf_opt`([完整配置](https://github.com/topling/rockside/blob/master/sample-conf/db_bench_enterprise.yaml))：
 ```yaml
 ## 省略...省略...省略...省略...省略...
 databases:
