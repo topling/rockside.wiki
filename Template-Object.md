@@ -38,14 +38,14 @@ DBOptions:
     create_missing_column_families: true
 CFOptions:
   default:
-    template: "$template_cfo" # will be ingested by put
+    template: "$template_cfo" # has been ingested by put
     table_factory: dispatch
   cfo1:
-    template: "$template_cfo" # will be ingested by put
+    template: "$template_cfo" # has been ingested by put
     memtable_factory: "${cspp}"
     table_factory: dispatch
   cfo2:
-    template: "$template_cfo" # will be ingested by put
+    template: "$template_cfo" # has been ingested by put
     memtable_factory: "${cspp}"   
 databases:
   db1:
