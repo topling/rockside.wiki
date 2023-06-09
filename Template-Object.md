@@ -76,4 +76,5 @@ databases:
   // now CFOptions objects have been initialized with "template_cfo"
   // and modified by their "params"
 ```
-
+## （四）相关文档
+* [[Dynamic Create Drop ColumnFamily]]
