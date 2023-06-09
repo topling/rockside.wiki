@@ -3,7 +3,7 @@
 
 使用 RocksDB 时，这样的重复可以通过抽取共同代码来解决。
 
-所以，在 SidePlugin 配置中，我们新加了一个功能，允许定义 `template` 参数，把共同的配置定义在 template 中，不同的配置再分别定义。
+所以，在 SidePlugin 配置中，我们新加了一个功能，允许定义 `template` 参数，把共同的配置定义在 template 中，然后再分别定义不同的配置项。
 
 ## （二）template 参数
 目前支持 template 参数的对象有 `Options`, `DBOptions`, `ColumnFamilyOptions`, `DcompactEtcd`，举例如下：
