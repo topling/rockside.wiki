@@ -1,11 +1,11 @@
-## 背景
+## （一）背景
 很多时候我们定义多个 DB，多个 CF(ColumnFamily)，而这些 DB/CF 的 Option 又大同小异，都在 json/yaml 中重复写一遍，会很啰嗦，并且很可能因疏忽导致不一致的情况发生。
 
 使用 RocksDB 时，这样的重复可以通过抽取共同代码来解决，反而比 SidePlugin 更简洁。
 
 所以，我们新加了一个功能，允许定义 `template` 参数，把共同的配置定义在 template 中，不同的配置再分别定义。
 
-## template 参数
+## （二）template 参数
 目前支持 template 参数的对象有 `Options`, `DBOptions`, `ColumnFamilyOptions`, `DcompactEtcd`，举例如下：
 ```yaml
 DBOptions:
@@ -23,7 +23,7 @@ DBOptions:
     max_level1_subcompactions: 3 # override this param
 ```
 
-## 和预定义对象一起工作
+## （三）和预定义对象一起工作
 
 在 [[Ingest Predefine Object]] 中，用户可以通过 `SidePluginRepo::Put` 注入自己用代码创建的 Option 等对象，但在这种情况下，整个对象需要全部由用户代码创建，例如 CFOptions 中的 compaction_filter/merge_operator 等对象需要用户自己提前设置好。一旦注入，这个对象就不能再改变，这大大限制了灵活性。
 
