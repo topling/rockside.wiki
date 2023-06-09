@@ -25,7 +25,7 @@ DBOptions:
 
 ## （三）和预定义对象一起工作
 
-在 [[Ingest Predefine Object]] 中，用户代码可以通过 `SidePluginRepo::Put` 注入自己用代码创建的 Option 等对象，但在这种情况下，整个对象需要全部由用户代码创建，例如 CFOptions 中的 compaction_filter/merge_operator 等对象需要用户自己提前设置好。一旦注入，这个对象就不能再改变，这大大限制了灵活性。
+在 [[Ingest Predefine Object]] 中，用户代码可以通过 `SidePluginRepo::Put` 注入自己用代码创建的 Option 等对象，但在这种情况下，整个对象需要全部由用户代码来配置，例如 CFOptions 中的 compaction_filter/merge_operator 等对象需要用户自己提前设置好。一旦注入，这个对象就不能再改变，这大大限制了灵活性。
 
 现在，我们可以组合 template 和 put：先 put 一个 Option 作为模板，然后其它 Option 在该模板的基础上修改。
 
