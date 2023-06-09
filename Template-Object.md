@@ -78,3 +78,4 @@ databases:
 ```
 ## （四）相关文档
 * [[Dynamic Create Drop ColumnFamily]]
+* [[Ingest Predefine Object]]
