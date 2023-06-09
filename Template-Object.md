@@ -1,9 +1,9 @@
 ## （一）背景
 很多时候我们定义多个 DB，多个 CF(ColumnFamily)，而这些 DB/CF 的 Option 又大同小异，都在 json/yaml 中重复写一遍，会很啰嗦，并且很可能因疏忽导致不一致的情况发生。
 
-使用 RocksDB 时，这样的重复可以通过抽取共同代码来解决，反而比 SidePlugin 更简洁。
+使用 RocksDB 时，这样的重复可以通过抽取共同代码来解决。
 
-所以，我们新加了一个功能，允许定义 `template` 参数，把共同的配置定义在 template 中，不同的配置再分别定义。
+所以，在 SidePlugin 配置中，我们新加了一个功能，允许定义 `template` 参数，把共同的配置定义在 template 中，不同的配置再分别定义。
 
 ## （二）template 参数
 目前支持 template 参数的对象有 `Options`, `DBOptions`, `ColumnFamilyOptions`, `DcompactEtcd`，举例如下：
