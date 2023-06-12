@@ -95,5 +95,45 @@ repo.CloseAllDB(false); // new code 3, close
 DBOptions dbo = repo.getDBOptions("dbo");
 ColumnFamilyOptions cfo = repo.getCFOptions("cfo");
 ```
+完整示例：
+```java
+// begin new code 1
+SidePluginRepo repo = new SidePluginRepo();
+repo.importAutoFile(json_or_yaml_file1); // basic conf
+DBOptions dbo = repo.getDBOptions("dbo");
+ColumnFamilyOptions cfo = repo.getCFOptions("cfo");
+// end new code 1
+
+oldCodeUpdateDBO(dbo);
+oldCodeUpdateCFO(cfo);
+
+// maybe update "dbo" and "cfo", "basic conf" and "update conf" can be
+// both present or just one of the two.
+// here dbo/cfo are from old user code, we put them to repo
+repo.put("dbo", dbo);
+repo.put("cfo", cfo);
+repo.importAutoFile(json_or_yaml_file2); // update conf
+
+// begin old code, open db, omit error check
+List<ColumnFamilyOptions> cf_desc = new ArrayList<ColumnFamilyOptions>();
+List<ColumnFamilyHandle> cf_handles = new ArrayList<ColumnFamilyHandle>();
+// Add_Many_cfo_to(cf_desc); // wired, rocksdb jni cfname is byte[]
+   cf_desc.add(new ColumnFamilyDescriptor("cfo".getBytes(), cfo));
+   cf_desc.add(new ColumnFamilyDescriptor("more cfo".getBytes(), more_cfo));
+String dbpath = FromSomeConf(); // DB::Open's name param is really path
+RocksDB db = RocksDB.open(dbpath, cf_desc);
+// end old code
+
+// begin new code 2
+String dbname; // name, not path, new concept of SidePluginRepo
+repo.put(dbname, db, cf_handles);
+repo.startHttpServer();
+// end new code 2
+
+// old code ...
+
+repo.closeAllDB(); // new code 3, close
+
+```
 
 ## 【完】
