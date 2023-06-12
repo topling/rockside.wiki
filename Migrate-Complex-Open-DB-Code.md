@@ -85,7 +85,16 @@ repo.CloseAllDB(false); // new code 3, close
 
 ### 3.2. Java 代码示例
 
-使用 Java，大部分与 C++ 几乎完全相同，不一样的地方主要有：
+使用 Java，大部分与 C++ 几乎完全相同，最主要的不同是，Java 中 importAutoFile 之后必须重新用对象名向 repo 中 get 相应的对象引用：
+```java
+repo.put("dbo", dbo);
+repo.put("cfo", cfo);
+repo.importAutoFile(json_or_yaml_file2); // update conf
+dbo = repo.getDBOptions("dbo"); // update to dbo in java
+cfo = repo.getCFOptions("cfo"); // update to cfo in java
+```
+
+另一个不同的地方是：
 ```java
 // C++ Code:
 // shared_ptr<DBOptions> dbo = repo["dbo"];
