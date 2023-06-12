@@ -60,7 +60,7 @@ repo.Put("dbo", dbo);
 repo.Put("cfo", cfo);
 repo.ImportAutoFile(json_or_yaml_file2); // update conf
 
-// begin old code, open db omit error check
+// begin old code, open db, omit error check
 vector<ColumnFamilyOptions> cf_desc;
 vector<ColumnFamilyHandle*> cf_handles;
 Add_Many_cfo_to(cf_desc);
