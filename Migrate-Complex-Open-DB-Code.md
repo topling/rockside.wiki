@@ -1,22 +1,22 @@
-## 背景
+## （一）背景
 在很多场景下，使用 RocksDB 的老代码，其 Open DB 的代码非常复杂，甚至可能有一套管理 DB/ColumnFamily 的框架（例如 flink 的 rocksdb state backend）。
 
 要把这样的项目迁移到 ToplingDB，并使用 SidePluginRepo 来配置和管理 DB/ColumnFamily 对象，需要的改动会比较多，所以，为了降低这种代码迁移成本，我们设计了一个新的方案。
 
-## 将打开的 DB 注入 SidePluginRepo
+## （二）将打开的 DB 注入 SidePluginRepo
 这个功能很久以前已经在 SidePluginRepo 有初步支持了，但是当初觉得这是一个鸡肋功能，并未进行深入的设计考虑，现在，我们对此进行了完善和测试。
-### 主要的接口
+### 2.1. 主要的接口（ C++ ）
 ```c++
-class SidePluginRepo {
+class SidePluginRepo { // 省略无关的成员
 public:
-  void Put(const std::string& name, const std::shared_ptr<Options>&);
-  void Put(const std::string& name, const std::shared_ptr<DBOptions>&);
-  void Put(const std::string& name, const std::shared_ptr<ColumnFamilyOptions>&);
-
   // The caller should ensure DB handle's life time is longer than SidePluginRepo
   void Put(const std::string& name, DB*);
   void Put(const std::string& name, DB*, const std::vector<ColumnFamilyHandle*>&);
   void Put(const std::string& name, DB_MultiCF*);
+
+  void Put(const std::string& name, const std::shared_ptr<Options>&);
+  void Put(const std::string& name, const std::shared_ptr<DBOptions>&);
+  void Put(const std::string& name, const std::shared_ptr<ColumnFamilyOptions>&);
 
   bool Get(const std::string& name, std::shared_ptr<Options>*) const;
   bool Get(const std::string& name, std::shared_ptr<DBOptions>*) const;
@@ -26,7 +26,22 @@ public:
   Auto operator[](const std::string& name) const; // C++ trick
 };
 ```
-### 使用方法 C++
+### 2.2. 主要的接口（ Java ）
+```java
+class SidePluginRepo { // 省略无关的成员
+    public void put(String name, RocksDB db);
+    public void put(String name, String spec, Options opt);
+    public void put(String name, String spec, DBOptions dbo);
+    public void put(String name, String spec, ColumnFamilyOptions cfo);
+
+    // will get a clone on each call, to sync, put after modified
+    public ColumnFamilyOptions getCFOptions(String name);
+    public DBOptions getDBOptions(String name);
+}
+```
+
+## （三）使用方法
+### 3.1. C++ 代码示例
 ```c++
 // begin new code 1
 SidePluginRepo repo;
@@ -71,7 +86,8 @@ repo.CloseAllDB(false);
 
 其中，我们可以先从 json/yaml 文件导入 option，再用代码修改 option，然后再次用导入另一个 json/yaml 文件对 option 做最后的修改，这两次 ImportAutoFile，根据具体情况，可以缩减为一次。
 
-### 使用方法 Java
+### 3.2. Java 代码示例
+
 使用 Java，大部分与 C++ 几乎完全相同，不一样的地方主要有：
 ```java
 // C++ Code:
