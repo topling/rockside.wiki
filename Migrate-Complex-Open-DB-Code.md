@@ -81,7 +81,7 @@ repo.CloseAllDB(false); // new code 3, close
 ```
 一般情况，只需要这些修改，RocksDB 到 ToplingDB 的迁移就完成了。
 
-其中，我们可以先从 json/yaml 文件导入 option，再用代码修改 option，然后再次用导入另一个 json/yaml 文件对 option 做最后的修改，这两次 ImportAutoFile，根据具体情况，可以缩减为一次。
+其中，我们可以先从 json/yaml 文件导入 option，再用代码修改 option，然后再次用导入另一个 json/yaml 文件对 option 做最后的修改，这两次 ImportAutoFile，根据具体情况，可以缩减为一次。总的原则是：后面的覆盖前面的。
 
 ### 3.2. Java 代码示例
 
@@ -135,5 +135,5 @@ repo.startHttpServer();
 repo.closeAllDB(); // new code 3, close
 
 ```
-Java 代码也一样，两次 importAutoFile，根据具体情况，可以缩减为一次，主要看是用 Java 代码覆盖 json/yaml 中的同名配置项（DBOptions/ColumnFamilyOptions 的成员），还是用 json/yaml 覆盖 Java 代码中设定的同名配置项。
+Java 代码也一样，两次 importAutoFile，根据具体情况，可以缩减为一次，主要看是用 Java 代码覆盖 json/yaml 中的同名配置项（DBOptions/ColumnFamilyOptions 的成员），还是用 json/yaml 覆盖 Java 代码中设定的同名配置项。总的原则是：后面的覆盖前面的。
 ## 【完】
