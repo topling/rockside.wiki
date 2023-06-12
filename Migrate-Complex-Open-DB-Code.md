@@ -113,6 +113,8 @@ oldCodeUpdateCFO(cfo);
 repo.put("dbo", dbo);
 repo.put("cfo", cfo);
 repo.importAutoFile(json_or_yaml_file2); // update conf
+dbo = repo.getDBOptions("dbo"); // update to dbo in java
+cfo = repo.getCFOptions("cfo"); // update to cfo in java
 
 // begin old code, open db, omit error check
 List<ColumnFamilyOptions> cf_desc = new ArrayList<ColumnFamilyOptions>();
