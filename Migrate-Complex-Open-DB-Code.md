@@ -60,7 +60,7 @@ repo.Put("dbo", dbo);
 repo.Put("cfo", cfo);
 repo.ImportAutoFile(json_or_yaml_file2); // update conf
 
-// begin old code, omit error check
+// begin old code, open db omit error check
 vector<ColumnFamilyOptions> cf_desc;
 vector<ColumnFamilyHandle*> cf_handles;
 Add_Many_cfo_to(cf_desc);
@@ -77,10 +77,7 @@ repo.StartHttpServer();
 
 // old code ...
 
-// begin new code 3, close
-repo.CloseAllDB(false);
-// end new code 3
-
+repo.CloseAllDB(false); // new code 3, close
 ```
 一般情况，只需要这些修改，RocksDB 到 ToplingDB 的迁移就完成了。
 
