@@ -135,5 +135,5 @@ repo.startHttpServer();
 repo.closeAllDB(); // new code 3, close
 
 ```
-
+Java 代码也一样，两次 importAutoFile，根据具体情况，可以缩减为一次，主要看是用 Java 代码覆盖 json/yaml 中的同名配置项（DBOptions/ColumnFamilyOptions 的成员），还是用 json/yaml 覆盖 Java 代码中设定的同名配置项。
 ## 【完】
