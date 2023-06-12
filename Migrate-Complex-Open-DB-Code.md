@@ -117,7 +117,7 @@ repo.importAutoFile(json_or_yaml_file2); // update conf
 // begin old code, open db, omit error check
 List<ColumnFamilyOptions> cf_desc = new ArrayList<ColumnFamilyOptions>();
 List<ColumnFamilyHandle> cf_handles = new ArrayList<ColumnFamilyHandle>();
-// Add_Many_cfo_to(cf_desc); // wired, rocksdb jni cfname is byte[]
+// Add_Many_cfo_to(cf_desc); // weird, rocksdb jni cfname is byte[]
    cf_desc.add(new ColumnFamilyDescriptor("cfo".getBytes(), cfo));
    cf_desc.add(new ColumnFamilyDescriptor("more cfo".getBytes(), more_cfo));
 String dbpath = FromSomeConf(); // DB::Open's name param is really path
