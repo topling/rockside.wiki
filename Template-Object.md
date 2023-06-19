@@ -60,8 +60,7 @@ databases:
 ### C++ 代码
 ```c++
   SidePluginRepo repo;
-  auto str_json_spec = "{}"; // an empty json object, can be complex
-  repo.Put("template_cfo", str_json_spec, CreateMyColumnFamilyOptions());
+  repo.Put("template_cfo", CreateMyColumnFamilyOptions());
   repo.ImportAutoFile("config.yaml"); // omit error check
   // now CFOptions objects have been initialized with "template_cfo"
   // and modified by their "params"
@@ -70,8 +69,7 @@ databases:
 ### Java 代码
 ```c++
   SidePluginRepo repo = new SidePluginRepo();
-  auto str_json_spec = "{}"; // an empty json object, can be complex
-  repo.put("template_cfo", str_json_spec, createMyColumnFamilyOptions());
+  repo.put("template_cfo", createMyColumnFamilyOptions());
   repo.importAutoFile("config.yaml"); // omit error check
   // now CFOptions objects have been initialized with "template_cfo"
   // and modified by their "params"
