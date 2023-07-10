@@ -1,3 +1,5 @@
+## [[English Version]](https://github.com/topling/sideplugin-wiki-en/wiki/Http-Command-Manual-Compaction)
+
 ## 1. Command 概览
 ```
 curl 'http://somehost:port/db/dbname?html=0&compact=default'
