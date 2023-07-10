@@ -20,7 +20,7 @@ localTempDir     | string | /tmp  | ToplingZipTable SST 创建过程中会用到
 enableStatistics | bool   | true  | 是否对 SST 的 Get 操作进行性能测量
 keyPrefixLen     | int    | 0     | MyRocks 等 DB 系统使用固定长度的前缀（一般为 4）来区分不同的表或索引，不同的表或索引，其数据特征一般不同，应使用不同的压缩方案
 checksumLevel    | int    | 0     | 0: 不启用 checksum<br/>1: 只对元数据启用 checksum<br/>2: 对每条数据单独 checksum<br/>3: 对整个文件整体 checksum
-warmupLevel      | enum   | kIndex | 打开 SST 时预热文件（加载到内存）<br/>kNone : 不预热<br/>kIndex: 预热 index<br/>kValue: 预热整个文件（包括 value 内容）
+warmupLevel      | enum   | kIndex | 打开 SST 时预热文件（加载到内存）<br/>kNone: 不预热<br/>kIndex: 预热 index<br/>kValue: 预热整个文件（包括 value 内容）
 debugLevel       | int    | 0     | 主要是为测试
 sampleRatio      | float  | 0.03  | 采样率，因为 Value 的全局压缩需要采样
 minPreadLen      | int    | 0     | 当 page fault 比较频繁时，使用 pread 性能会更好，因为需要的 IO 次数更少，并且避免了创建 PTE 的开销，该参数用来控制何时使用 pread<br/>&nbsp;&nbsp;&lt; 0 : 不使用 pread <br/> == 0 : 总是使用 pread<br/>&nbsp;&nbsp;&gt; 0 : 大于该值时使用 pread
