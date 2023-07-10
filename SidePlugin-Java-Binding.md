@@ -1,3 +1,5 @@
+## [[English Version]](https://github.com/topling/sideplugin-wiki-en/wiki/SidePlugin-Java-Binding)
+
 ## SidePlugin Java Binding 只需要极小的工作量
 
 只需要 Bind `SidePluginRepo`，并且只需要 bind 极少的方法（此处仅列出声明）：
