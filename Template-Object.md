@@ -1,3 +1,5 @@
+## [[English Version]](https://github.com/topling/sideplugin-wiki-en/wiki/Template-Object)
+
 ## （一）背景
 很多时候我们会定义多个 DB，多个 CF(ColumnFamily)，而这些 DB/CF 的 Option 又大同小异，都在 json/yaml 中重复写一遍，会很啰嗦，并且很可能会因疏忽导致不一致的情况发生。
 
