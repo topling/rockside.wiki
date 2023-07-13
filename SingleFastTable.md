@@ -12,4 +12,17 @@ SingleFastTable 是通过 SidePlugin 进行配置的，在(yaml)配置文件中�
   fast2: # 完整版配置语法
     class: SingleFastTable
     params: # 即便用完整版配置语法，params 也可以省略
+      # RocksDB 自身的 write 有很大的性能损失，ToplingDB 性能太高，此损失难以接受
+      # {kRocksdbNative, kToplingMmapWrite, kToplingFileWrite}
+      writeMethod: kToplingFileWrite # 默认 kToplingFileWrite
+      fileWriteBufferSize: 16K # default 8K
+      # 默认 true, false 表示仅随机抽取 key，anchor.size 按均分填入，忽略实际尺寸，不建议
+      accurateKeyAnchorsSize: true
+      # 仅当 accurateKeyAnchorsSize 为 true 时有效
+      # default 0, ApproximateKeyAnchors: 每个 key 覆盖多大 SST 尺寸（字节数）
+      # default 0 表示 ApproximateKeyAnchors 最多返回 256 个 Anchor(ukey, size)
+      keyAnchorSizeUnit: 100K
+      warmupLevel: kValue # {kNone,kIndex,kValue} 默认 kValue 表示 Open SST 时读入全部内容
+      useFilePreallocation: true # 默认 true, 表示创建 SST 时预分配文件空间
+      debugLevel: 0 # 默认 0
 ```
