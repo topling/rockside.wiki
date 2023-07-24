@@ -3,7 +3,7 @@
 # 背景
 在稍微复杂点的 RocksDB 应用中，都少不了使用 CompactionFilter，虽然可以直接在 Options 中设置 CompactionFilter 对象，但我们还是更多地使用 CompactionFilterFactory，因为 CompactionFilter 经常是有状态的，而不是一个纯函数，所以需要动态创建并且在单个 subcompact 中维护其状态。
 
-因为 C++ 没有语言级反射，要通过 ToplingDB 的 SidePlugin 来管理和配置 CompactionFilterFactory，我们就需要修改一点代码，主要是将我们自定义的 CompactionFilterFactory 注册到 SidePlugin 体系。
+因为 C++ 没有语言级反射，所以要通过 ToplingDB 的 SidePlugin 来管理和配置 CompactionFilterFactory，我们就需要修改一点代码，主要是将我们自定义的 CompactionFilterFactory 注册到 SidePlugin 体系。
 
 除了 CompactionFilterFactory，还有很多其它对象需要用相似的方式将它纳入 SidePlugin 体系，例如 Comparator, MergeOperator, EventHandler ...，因为 CompactionFilterFactory 相比其它对象更加常用，所以我们在此以 CompactionFilterFactory 为例来展开。
 
