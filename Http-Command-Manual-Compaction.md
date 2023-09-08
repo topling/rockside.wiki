@@ -68,10 +68,12 @@ curl 'http://hostname:port/db/dbname?html=0&compact=default&max_compaction_bytes
 ## 5. 代替方案
 Manual Compact 无法并发，但是自动 Compact 可以并发，利用这一点，我们可以尝试主动触发自动 Compact：
 ```
-curl -d '{"cfo":{"cfname":"max_bytes_for_level_base=1K"}}' 'http://somehost:port/db/dbname?html=0&indent=2'
+curl -d '{"cfo":{"cfname":"max_bytes_for_level_base=50M"}}' 'http://somehost:port/db/dbname?html=0&indent=2'
 ```
 把 max_bytes_for_level_base 改到很小会触发自动 compact，自动 compact 可以跑满 max_background_compaction 设置的并发。compact 完成之后要手动把该参数改回旧值。
 
 在分布式 compact 加持下，可以把 Compact 任务调度到多个 Compact 计算结点上，从而快速完成全量 compact。
+
+**注意**：max_bytes_for_level_base 不宜设置得过小（极端值是设为 1），否则会导致触发 hard/soft_pending_compaction_bytes_limit，进而 write stall 甚至 write stop。
 
 **注意**：这个方法虽然提高了并发，但是增加了计算量，Manual Compact 是从顶层到底层一层一层 Compact 的，而这个方法是所有层同时 Compact，从而下层的一部分 Compact 会发生在上层 compact 之前，从而相比 Manual Compact 多了一些工作量。
