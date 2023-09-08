@@ -76,4 +76,4 @@ curl -d '{"cfo":{"cfname":"max_bytes_for_level_base=50M"}}' 'http://somehost:por
 
 **注意**：max_bytes_for_level_base 不宜设置得过小（极端值是设为 1），否则会导致触发 hard/soft_pending_compaction_bytes_limit，进而 write stall 甚至 write stop。
 
-**注意**：这个方法虽然提高了并发，但是增加了计算量，Manual Compact 是从顶层到底层一层一层 Compact 的，而这个方法是所有层同时 Compact，从而下层的一部分 Compact 会发生在上层 compact 之前，从而相比 Manual Compact 多了一些工作量。
+**注意**：这个方法虽然提高了并发，但是增加了计算量，Manual Compact 是从顶层到底层一层一层 Compact 的，而这个方法是所有层同时 Compact，从而下层的一部分 Compact 会发生在上层 compact 之前，从而相比 Manual Compact 多了一些工作量（直接的指标就是写放大升高）。
