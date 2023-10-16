@@ -24,5 +24,8 @@ SingleFastTable 是通过 SidePlugin 进行配置的，在(yaml)配置文件中�
       keyAnchorSizeUnit: 100K
       warmupLevel: kValue # {kNone,kIndex,kValue} 默认 kValue 表示 Open SST 时读入全部内容
       useFilePreallocation: true # 默认 true, 表示创建 SST 时预分配文件空间
+      minPreadLen:  -1 # 当某个 sst 所有 value 长度的平均值大于该配置时，使用 pread。默认 -1, 表示不使用 pread
+      maxPreadLen:   0
+      minPreadLevel: 1 # 当 sst 在 LSM 中所处的 level 大于等于该配置时，使用 pread
       debugLevel: 0 # 默认 0
 ```
