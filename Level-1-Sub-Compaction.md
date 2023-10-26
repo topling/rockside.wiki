@@ -1,7 +1,7 @@
 ### [[English version]](https://github.com/topling/sideplugin-wiki-en/wiki/Level-1-Sub-Compaction)
 
 在 RocksDB 中，有配置项 `max_subcompactions`，在 Level Compaction Style 中，`max_subcompactions` 在两种情况下生效：
-1. L0 + L1 -> L1 compaction (更准确地说 output 不一定是 L1，但 input 一定有 L0)
+1. L0 + L1 -> L1 compaction (更准确地说: a. output 不一定是 L1，但 input 一定有 L0；b. L1 泛指 BaseLevel)
 2. Manual Compaction
 
 当 `num_subcompact > 1` 时，不同的 subcompact 会在多个线程中并发执行，对于覆盖了多个 subcompact 的 SST 文件，会在这多个 subcompact 线程中分别读取相应的部分，如果是发生在 DB 结点上对热数据的 compact，这没什么问题，因为读文件要通过操作系统 PageCache，即便多个线程访问，也有很大概率会命中 PageCache。
