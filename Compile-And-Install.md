@@ -6,9 +6,9 @@ Makefile 编译脚本会自动从 github 获取并更新各个组件仓库，目
 ## 1. 安装依赖
 ```bash
 sudo yum config-manager --set-enabled powertools # 有些 linux 发行版不需要此行
-sudo yum install -y liburing-devel git gcc-c++ gflags-devel libcurl-devel \
-    libaio-devel cmake nfs-utils openssl-devel ncurses-devel libtirpc-devel \
-    rpcgen bison libudev-devel
+sudo yum -y epel-release centos-release-scl
+sudo yum -y install git libaio-devel gcc-c++ gflags-devel zlib-devel bzip2-devel libcurl-devel liburing-devel
+#sudo apt-get update -y && sudo apt-get install -y libjemalloc-dev libaio-dev libgflags-dev zlib1g-dev libbz2-dev libcurl4-gnutls-dev liburing-dev libsnappy-dev libbz2-dev liblz4-dev libzstd-dev
 ```
 可以直接下载我们预编译好的 [动态库 tar 包](https://topling-tools.oss-cn-qingdao.aliyuncs.com/toplingdb/toplingdb-shared-community-gcc12.1-haswell-rhel8.tar.gz) 或 [静态库 tar 包](https://topling-tools.oss-cn-qingdao.aliyuncs.com/toplingdb/toplingdb-static-community-gcc12.1-haswell-rhel8.tar.gz)，或者按照以下流程自行编译。
 
