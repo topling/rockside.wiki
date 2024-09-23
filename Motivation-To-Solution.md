@@ -9,7 +9,7 @@
 
 2. 致命的是：如果要更换的是第三方的 Factory，必须在代码中引入对第三方 Factory 的依赖！
 
-   * 如果通过其它语言（例如 Java）使用，还需要专门为第三方依赖实现 binding
+   * 如果通过其它语言（例如 Java, rust ...）使用，还需要专门为第三方依赖实现 binding
 
 当年在 `TerarkDB` 中，我为了实现无缝集成 `TerarkZipTable`，避免用户修改代码，使用了一种非常 Hack 的方案：在 `DB::Open` 中拦截配置，如果发现了相关的环境变量，就启用 `TerarkZipTable`。
 这样就允许用户不用修改代码，只需要定义环境变量就能使用 `TerarkZipTable`。
