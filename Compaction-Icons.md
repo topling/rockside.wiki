@@ -1,5 +1,5 @@
 ## 概述
-为了更准确地表达 Compaction 的类型，我们为 Compacting Files 加上了多个不同的图标。
+为了更准确直观地表达 Compaction 的类型，我们为 Compacting Files 加上了多个不同的图标。
 
 ## 图标含义
 图标| Compact Reason<br>（触发原因）|特别说明
