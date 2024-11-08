@@ -211,6 +211,20 @@ default 用来定义当 level < 0 时（level 是 TableBuilderOptions 的成员�
 readers 用来定义 `class_name` 到 varname 的映射，因为在内部实现中，加载 Table 是通过 `DispatcherTable::NewTableReader` 实现的，作为 dispather，自然需要知道加载的 Table 具体是哪种 Table，这是通过 TableMagicNumber 来区分的，是编译期静态确定的，但是 TableFactory 是运行时创建的，并且每个具体的 TableFactory class 可以有多个(params 不同的) object，所以，我们需要在这里指定相应的 TableFactory class 使用哪个 TableFactory object 来加载。
 
 在这个 DispatcherTable 定义中，L0\~L2 使用 fast，L3\~L6 使用 zip。
+
+#### DispatcherTable 的其它配置选项
+ToplingDB 以解压后的尺寸衡量的 wamp(写放大)，DispatcherTable 会对候选 compact 进行审查，如果不符合条件，会拒绝 compact，对 trivial move 也类似，如果审查不符合 trivial move 条件，会拒绝 trivial move，从而进行实质 compact。
+
+配置项名称                            | 类型  | 默认值 | 说明
+-------------------------------------|-------|-------|--------
+measure_builder_stats                | bool  | false |测量分层统计信息
+always_compact_max_bytes             | uint  | 64 MiB|尺寸小于该值时总是 compact
+auto_compaction_max_wamp             | float |  1e9  |自动触发的 compact 写放大小于该值才会执行
+mark_for_compaction_max_wamp         | float |  1e9  |标记触发的 compact 写放大小于该值才会执行
+allow_trivial_move                   | bool  | true  |是否允许 trivial move，允许时才进一步判断
+trivial_move_always_max_output_level |  int  |   0   |目标层号小于等于该值时执行
+trivial_move_max_file_size_multiplier| float |  4.0  |目标层的文件尺寸小于输入文件平均尺寸的这么多倍时执行
+
 ## 3. **Yaml 文件**
 熟悉 Kubernetes 的用户，可能更喜欢 Yaml，作为配置文件，Yaml 的可读性更好，ToplingDB 配置系统也支持 Yaml。
 
