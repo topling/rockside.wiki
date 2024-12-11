@@ -77,3 +77,10 @@ curl -d '{"cfo":{"cfname":"max_bytes_for_level_base=50M"}}' 'http://somehost:por
 **注意**：max_bytes_for_level_base 不宜设置得过小（极端值是设为 1），否则会导致触发 hard/soft_pending_compaction_bytes_limit，进而 write stall 甚至 write stop。
 
 **注意**：这个方法虽然提高了并发，但是增加了计算量，Manual Compact 是从顶层到底层一层一层 Compact 的，而这个方法是所有层同时 Compact，从而下层的一部分 Compact 会发生在上层 compact 之前，从而相比 Manual Compact 多了一些工作量（直接的指标就是写放大升高）。
+
+## 5. 其它
+### 5.1 启用/禁用 自动 Compaction
+通过设置 ColumnFamily 的 `disable_auto_compactions` 属性，true 表示禁用，false 表示启用。
+```
+curl -d '{"cfo":{"cfname":"disable_auto_compactions=true"}}' 'http://somehost:port/db/dbname?html=0&indent=2'
+```
