@@ -84,3 +84,4 @@ curl -d '{"cfo":{"cfname":"max_bytes_for_level_base=50M"}}' 'http://somehost:por
 ```
 curl -d '{"cfo":{"cfname":"disable_auto_compactions=true"}}' 'http://somehost:port/db/dbname?html=0&indent=2'
 ```
+**注意：** 将 `disable_auto_compactions` 设为 false 并不会立即触发 Compaction 任务，只有在随后自动 Compaction 的条件满足时才会触发。
