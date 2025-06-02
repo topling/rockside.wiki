@@ -22,7 +22,7 @@ class SidePluginRepo extends RocksObject {
 ```
 > 这么小的工作量，我已经多年没碰过 java，jni 更是从来没用过，实现这个 Binding，现学现卖，从头至尾，也只花了不到一天的时间。所以，良好的架构设计，可以极大地减小工作量，如果按照 SidePlugin 的架构，rocksdbjava 中的代码（java 代码与 c++ 各约 4 万行）至少可以缩减 90%。
 
-参考 C++ 版的 [101](101)，Java 版的写法没啥大的不同；再参考实际的例子 [SideGetBenchmarks](https://github.com/topling/toplingdb/blob/sideplugin-7.10.0-2022-12-21-bec42648/java/jmh/src/main/java/org/rocksdb/jmh/SideGetBenchmarks.java)，相信大家很容易使用 java 调用 ToplingDB。
+参考 C++ 版的 [101](101)，Java 版的写法没啥大的不同；再参考实际的例子 [SideGetBenchmarks](https://github.com/topling/toplingdb/blob/sideplugin-8.10.2-2022-12-21-bec42648/java/jmh/src/main/java/org/rocksdb/jmh/SideGetBenchmarks.java)，相信大家很容易使用 java 调用 ToplingDB。
 
 其中的 `put` 方法是为了兼容已有代码：如果现存代码对各种 Option 进行了一些设置，并且这些设置无法通过配置文件进行配置（例如自定义了 java 版的 CompactionFilter），就先把 option put 到 `SidePluginRepo`，然后再调用 importAutoFile —— importAutoFile 会补充 put option 中的缺失选项，并覆盖同名选项！
 
@@ -57,37 +57,55 @@ cd toplingdb
 git submodule update --init --recursive
 ssh-keyscan -t rsa github.com >> ~/.ssh/known_hosts # silent git
 make -j`nproc` DEBUG_LEVEL=0 shared_lib
-sudo make install-shared PREFIX=/opt
+sudo make install-shared PREFIX=/opt DEBUG_LEVEL=0
 ```
 ### 步骤 2: 编译 rocksdbjava
 ```bash
 # 务必设置正确的环境变量 JAVA_HOME, 这里设置的是 open jdk 的默认路径
 export JAVA_HOME=/usr/lib/jvm/jre-openjdk
 make rocksdbjava -j`nproc` DEBUG_LEVEL=0
+
+# 安装 librocksdbjni 动态库（可选）
+sudo make install-jni PREFIX=/opt DEBUG_LEVEL=0
 ```
+注意：因为动态库尺寸太大，ToplingDB 编译出来的 jar 包中不包含动态库。
 ### 步骤 3: 将 rocksdbjava 加入 maven 仓库
 你现在应该位于 toplingdb 仓库的根目录
+
+提示：步骤 3+4 已包装在 toplingdb/`java/jmh/build.sh` 中。
 ```bash
 cd java/target
-cp rocksdbjni-7.10.0-linux64.jar rocksdbjni-7.10.0-SNAPSHOT-linux64.jar
-mvn install:install-file -Dfile=rocksdbjni-7.10.0-SNAPSHOT-linux64.jar -DgroupId=org.rocksdb -DartifactId=rocksdbjni -Dversion=7.10.0-SNAPSHOT -Dpackaging=jar
+cp rocksdbjni-8.10.2-linux64.jar rocksdbjni-8.10.2-SNAPSHOT-linux64.jar
+mvn install:install-file -Dfile=rocksdbjni-8.10.2-SNAPSHOT-linux64.jar \
+    -DgroupId=org.rocksdb -DartifactId=rocksdbjni \
+    -Dversion=8.10.2-SNAPSHOT -Dpackaging=jar
 ```
 ### 步骤 4: 编译 SideGetBenchmarks
 假定你现在位于 toplingdb 仓库的根目录
+
+提示：步骤 3+4 已包装在 toplingdb/`java/jmh/build.sh` 中。
 ```bash
 cd java/jmh
 mvn clean package
 ```
 ### 步骤 5: 运行 SideGetBenchmarks
 假定你现在已经位于 toplingdb/java/jmh
+
+提示：本步骤已包装在 toplingdb/`java/jmh/run.sh` 中。
 ```bash
 mkdir -p /dev/shm/db_bench_enterprise
 cp ../../sideplugin/rockside/src/topling/web/{style.css,index.html} /dev/shm/db_bench_enterprise
-export LD_LIBRARY_PATH=/opt/lib:$LD_LIBRARY_PATH # for libterark-*
-export LD_PRELOAD=libterark-zbs-g++-12.1-r.so:libterark-fsa-g++-12.1-r.so:libjemalloc.so
+
+# 将 toplingdb 和 librocksdbjni 的目录加入 LD_LIBRARY_PATH
+export LD_LIBRARY_PATH=/opt/lib:$LD_LIBRARY_PATH
+
+# LD_PRELOAD 至少包含以下两项，libjemalloc 必须是第一个
+export LD_PRELOAD=libjemalloc.so:librocksdbjni-linux64.so
+
 java -jar target/rocksdbjni-jmh-1.0-SNAPSHOT-benchmarks.jar \
      -p keyCount=1000 -p keySize=128 -p valueSize=32768 \
-     -p sideConf=../../sideplugin/rockside/sample-conf/db_bench_enterprise.yaml SideGetBenchmarks
+     -p sideConf=../../sideplugin/rockside/sample-conf/db_bench_enterprise.yaml \
+     SideGetBenchmarks
 ```
 运行起来之后，可以访问 http://127.0.0.1:2011 观测 db 状态。
 
@@ -97,7 +115,9 @@ java -jar target/rocksdbjni-jmh-1.0-SNAPSHOT-benchmarks.jar \
 **说明 2**：设置 LD_PRELOAD 是因为 toplingdb 和 jemalloc 动态库使用了 init exec 类型的 TLS(线程局部存储)，这种 TLS 访问速度最快，但使用了这种 TLS 的动态库必须预先加载，或者由可执行文件显式链接。而 java 加载 jni 是由 jvm 动态加载的，如果不用 LD_PRELOAD，会导致动态库中的这种 TLS 初始化失败。
 
 ## 限制
-目前使用 Java 实现的组件无法用 Java 代码注册到 SidePlugin 的插件库中，一般情况下这并不是什么严重问题，唯一的问题在于：无法使用分布式 Compact。
+目前使用 Java 实现的组件无法用 Java 代码注册到 SidePlugin 的插件库中，一般情况下这并不是什么严重问题，唯一的问题是使用分布式 Compact 会有些麻烦。
 
-例如在 Java 中实现了自定义的 CompactionFilter/MergeOperator ，因为无法注册到 SidePlugin 的插件库中，所以无法为 dcompact_worker 预加载相应的动态库以运行分布式 Compact。除非（1）实现专门的动态库，在其中用 jni 创建 JVM 并调用 Java 代码，并创建 C++ 包装类，把相应的组件注册到 SidePlugin 中。或者（2）使用 C++ 实现相同功能的插件并注册到 SidePlugin 中，例如数据都是 protobuf 格式，用 C++ 实现相应插件并不困难，而且性能还更高。
+例如在 Java 中实现了自定义的 CompactionFilter/MergeOperator ，因为无法注册到 SidePlugin 的插件库中，所以无法为 dcompact_worker 预加载相应的动态库以运行分布式 Compact。除非使用以下方式：<br>
+　　（1）实现专门的动态库，在其中用 jni 创建 JVM 并调用 Java 代码，并创建 C++ 包装类，把相应的组件注册到 SidePlugin 中。<br>
+　　（2）使用 C++ 实现相同功能的插件并注册到 SidePlugin 中，例如数据都是 protobuf 格式，用 C++ 实现相应插件并不困难，而且性能还更高。实际项目中应首选该方案。
 > 例如 flink rocksdb state backend 就是用 C++ 实现的 CompactionFilter，用 jni 包装后再通过 java 来管理
