@@ -1,14 +1,13 @@
 ## 概述
 为了更准确直观地表达 Compaction 的类型，我们为 Compacting Files 加上了多个不同的图标。
 
-## 图标含义
-### 文件没有参与 Compact
+## 文件没有参与 Compact
 文件没有参与 Compact 时，无高亮背景
 &#128161;|文件被标记需要 Compact
 :-------:|----------------
 &#128309;|文件无标记
 
-### 文件正在参与 Compact
+## 文件正在参与 Compact
 文件正在参与 Compact 时，会增加高亮背景，不同的高亮背景色与前景色表示不同的 Compact Job，同时通过文件图标来表达 Compact 触发原因及文件标记。
 
 图标| Compact Reason<br>（触发原因）|特别说明
@@ -32,3 +31,6 @@
 “最底层”的含义包括两种情况：
 1. SST 文件处于最下面一层
 2. SST 文件覆盖的 Key Range 在更下面所有层均无文件
+## 截图示意
+不同的高亮背景表示不同的 Compact 任务。
+![alt text](image/lsm-sst-list.png)
