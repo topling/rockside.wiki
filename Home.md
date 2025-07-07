@@ -16,7 +16,7 @@ ToplingDB SidePlugin 配置系统采用 json/yaml 格式定义配置项，将 To
 1. 可视化：通过 [Web Service](WebView) 展示引擎内部状态（[站外文档](https://topling.cn/todis-monitor/)）
    * 监控：通过 [Web Service](WebView) 将引擎指标[[导出到 Prometheus | grafana展示toplingdb运行指标-手动配置-基础]]，进而使用 grafana 可视化
 1. 通过 Web Service 使用 REST API [在线修改配置](Online-Change-Options)
-1. 简化多语言 Binding （只需要 bind conf 对象即可）
+1. 简化多语言 Binding （只需要适配 conf 对象），比如 [Java](https://github.com/topling/rockside/wiki/SidePlugin-Java-Binding) 和 [rust](https://github.com/topling/rust-toplingdb)
 
 ## 2. **详细介绍**
 ToplingDB/RocksDB 的根配置对象是 DBOptions 和 ColumnFamilyOptions，额外的 Options 对象是 DBOptions 和 ColumnFamilyOptions(简称 CFOptions) 的结合体（从后两者继承而来）。
