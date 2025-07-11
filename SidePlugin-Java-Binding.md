@@ -20,7 +20,14 @@ class SidePluginRepo extends RocksObject {
     public void put(String name, String spec, ColumnFamilyOptions cfo); // rarely used
 }
 ```
+<details>
+<summary>
+两句题外话
+</summary>
+
 > 这么小的工作量，我已经多年没碰过 java，jni 更是从来没用过，实现这个 Binding，现学现卖，从头至尾，也只花了不到一天的时间。所以，良好的架构设计，可以极大地减小工作量，如果按照 SidePlugin 的架构，rocksdbjava 中的代码（java 代码与 c++ 各约 4 万行）至少可以缩减 90%。
+
+</details>
 
 参考 C++ 版的 [101](101)，Java 版的写法没啥大的不同；再参考实际的例子 [SideGetBenchmarks](https://github.com/topling/toplingdb/blob/sideplugin-8.10.2-2022-12-21-bec42648/java/jmh/src/main/java/org/rocksdb/jmh/SideGetBenchmarks.java)，相信大家很容易使用 java 调用 ToplingDB。
 
@@ -42,6 +49,85 @@ class SidePluginRepo extends RocksObject {
 
 一般情况下，在 openDB ... startHttpServer ... closeHttpServer ... closeAllDB 中，closeHttpServer 可以省略，因为 http 会在 closeAllDB 中自动关闭，同时，close 是 closeAllDB 的同义词，从而，可以简化为 openDB ... startHttpServer ... close，在使用了 try (...) {} 的情况下，close 也可以省略。
 > 仍然提供 closeHttpServer 的原因在于，用户可能并不想在 db 的整个生存期内一直开启 http
+
+## Iterator Zero Copy
+ToplingDB jni 为 RocksIterator 增加了 Zero Copy 的能力。
+
+ToplingDB 的 native iter 迭代每个 kv 不到 50 纳秒，现有的接口扫描每条 kv 要 4 次 jni 调用并拷贝 kv，新增的接口扫描每条 kv 只要 1 个 jni 调用同时无需拷贝，可以大幅提升扫描性能。
+
+用户程序可以通过 Unsafe 接口来使用 ZeroCopy，RocksIterator 的相关方法：
+```java
+  // 新增的方法，用于支持 Zero Copy
+  public Unsafe getUnsafe(); // 方便用户直接获取 Unsafe 实例
+  public long getZeroCopyKeyPtr();
+  public long getZeroCopyKeyLen();
+  public long getZeroCopyValuePtr();
+  public long getZeroCopyValueLen();
+  public boolean isValueFetched();
+
+  // 如果未使用下述 xxxWithValue 方法而是使用 xxx 方法，需要显式调用
+  // fetchValue 通过 jni 获取 value，效率低于 xxxWithValue。
+  // 典型场景是 value 很大，同时可通过 key 判断是否需要 fetchValue
+  public void fetchValue();
+
+  public void nextWithValue();
+  public void prevWithValue();
+  public void seekToFirstWithValue();
+  public void seekToLastWithValue();
+  public void seekWithValue(final byte[] target);
+  public void seekForPrevWithValue(final byte[] target);
+  public void seekWithValue(final ByteBuffer target);
+  public void seekForPrevWithValue(final ByteBuffer target);
+```
+### 旧有方法的改进
+<table><tr><td>
+
+#### 1. **旧有方法**也支持 zero copy
+**推荐方案**：如果传递给 `key()` 和 `value()` 的 ByteBuffer 是由
+`DirectSlice.newZeroCopyDirectBuffer()` 创建的，就会用上 zero copy。
+
+**最小化迁移**：如果现有代码中 DirectBuffer 是由 `ByteBuffer.allocateDirect(capacity)` 创建的，
+要使用 zero copy，需要定义环境变量，并添加 java 的启动参数：
+```bash
+export ROCKSDB_FORCE_DIRECT_BUFFER_ZERO_COPY=true
+java --add-opens java.base/jdk.internal.ref=ALL-UNNAMED ....
+```
+<details>
+<summary><b>最小化迁移</b>的细节，太长不看</summary>
+
+这就需要在 zero copy 之前，先将原本在 `ByteBuffer.allocateDirect(capacity)` 中
+分配的内存释放掉，这是通过使用反射来调用 `DirectByteBuffer.cleaner.clean()` 来实现的，
+释放之后设置 `DirectByteBuffer.cleaner = null`。这又是件脏活，因为 `jdk.internal.ref.Cleaner`
+是无法通过常规方式访问的，要使用反射访问，运行时还要额外的选项：
+```bash
+java --add-opens java.base/jdk.internal.ref=ALL-UNNAMED ...
+```
+
+总之，这种方式不是推荐的方案，不仅是因为使用了非标准的技术，还因为这会导致用户申请的内存被
+zero copy “借来的内存”代替，有可能破坏现有逻辑：当用户真正分配一个
+巨大的 DirectBuffer 用来拼接多个 key 或 value 时（虽然很少有程序这样干）。
+</details>
+</td></tr></table>
+
+<table><tr><td>
+
+#### 2. 不使用 zero copy 时
+**旧有方法**的改进：`isValid()` 和 byte[] 版的 `key()`/`value()` 不再需要单独的 jni 调用。
+</td></tr></table>
+
+<table><tr><td>
+
+#### 3. **旧有方法**对 value 也支持 Eager/Lazy Fetch
+* 增加了环境变量 TOPLINGDB_EAGER_FETCH_VALUE，默认为 false；
+* RocksIterator 支持实例级 enableEagerFetchValue(bool)，优先级高于环境变量；
+* 这个改进是独立的，无论是否使用 zero copy，这个改进都是生效的。
+
+|             |    优势    | 劣势
+|-------------|-----------|-----
+| Eager Fetch |需要 value 时，减少了 jni 调用|如果不需要访问 value 则造成浪费
+| Lazy Fetch  |不需要访问 value 时，<br>避免了获取 value 的开销|需要 value 时增加了 jni 调用
+
+</td></tr></table>
 
 ## 运行 SideGetBenchmarks
 ### 步骤 0：安装必备工具和前置依赖
