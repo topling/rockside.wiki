@@ -106,6 +106,8 @@ java --add-opens java.base/jdk.internal.ref=ALL-UNNAMED ...
 总之，这种方式不是推荐的方案，不仅是因为使用了非标准的技术，还因为这会导致用户申请的内存被
 zero copy “借来的内存”代替，有可能破坏现有逻辑：当用户真正分配一个
 巨大的 DirectBuffer 用来拼接多个 key 或 value 时（虽然很少有程序这样干）。
+
+——因为 zero copy 总是将 DirectBuffer 进行重置：position=0, limit 和 capacity 为其长度(remains 也等于其长度)。
 </details>
 </td></tr></table>
 
@@ -128,6 +130,33 @@ zero copy “借来的内存”代替，有可能破坏现有逻辑：当用户�
 | Lazy Fetch  |不需要访问 value 时，<br>避免了获取 value 的开销|需要 value 时增加了 jni 调用
 
 </td></tr></table>
+
+## 点查的 Zero Copy
+要在点查中使用 Zero Copy，必须修改现有代码：<br>
+　　使用　`DirectSlice.newZeroCopyDirectBuffer()` 创建 DirectBufer，
+并在点查前后使用　ReadOptions.startZeroCopy() / finishZeroCopy(),
+为了避免粗心导致错误，推荐使用 ReadOptions.autoZeroCopy().
+
+只有在 startZeroCopy() / finishZeroCopy() 之间，zero copy 才是安全的，
+超出这个范围，zero copy 就**有可能**出错——这个出错的可能性非常低，但必须排除这个可能。
+
+可以在同一对 startZeroCopy() / finishZeroCopy() 之间执行多个 get 操作，这样做
+效率更高，如果可能的话，应该尽量这样做。
+
+旧有的使用 DirectBuffer 的 db.get 支持 zero copy，key, value 参数必须同时都是
+DirectBuffer，这是上游 rocksdb 旧有的限制。
+
+环境变量 `ROCKSDB_FORCE_DIRECT_BUFFER_ZERO_COPY` 在这里也有效力。
+
+**注意事项1**：zero copy 总是将 value 的 DirectBuffer 进行重置：
+设置 position=0, limit 和 capacity 为 value 长度(remains 也等于长度)。
+现有代码可使用 DirectBuffer 连续 get 多个 value，原始语义是对这些 value 进行拼接，
+但是环境变量 `ROCKSDB_FORCE_DIRECT_BUFFER_ZERO_COPY=true` 会改变这个语义，导致
+严重错误，甚至出现 segfault。虽然这不是典型用法，但是必须注意这一点。
+
+**注意事项2**：在 zero copy 作用范围内，不能使用不带 ReadOption 参数的
+get/multiGet/keyExists 等方法，因为这些方法在 JNI 端会使用一个临时
+ReadOptions 对象，进而导致出现问题。
 
 ## 运行 SideGetBenchmarks
 ### 步骤 0：安装必备工具和前置依赖
