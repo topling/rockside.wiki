@@ -1,8 +1,8 @@
 ## [[English Version]](https://github.com/topling/sideplugin-wiki-en/wiki/SidePlugin-Java-Binding)
 
-## SidePlugin Java Binding 只需要极小的工作量
+## （一）Java 程序迁移到 ToplingDB 只需要极小的工作量
 
-只需要 Bind `SidePluginRepo`，并且只需要 bind 极少的方法（此处仅列出声明）：
+ToplingDB 在 Java Binding 中只增加了必要的 class `SidePluginRepo`，这是一个非常简单的 class（此处仅列出声明）：
 ```java
 class SidePluginRepo extends RocksObject {
     public SidePluginRepo(); // constructor
@@ -50,12 +50,13 @@ class SidePluginRepo extends RocksObject {
 一般情况下，在 openDB ... startHttpServer ... closeHttpServer ... closeAllDB 中，closeHttpServer 可以省略，因为 http 会在 closeAllDB 中自动关闭，同时，close 是 closeAllDB 的同义词，从而，可以简化为 openDB ... startHttpServer ... close，在使用了 try (...) {} 的情况下，close 也可以省略。
 > 仍然提供 closeHttpServer 的原因在于，用户可能并不想在 db 的整个生存期内一直开启 http
 
-## Iterator Zero Copy
+## （二）RocksIterator Zero Copy
 ToplingDB jni 为 RocksIterator 增加了 Zero Copy 的能力。
 
-ToplingDB 的 native iter 迭代每个 kv 不到 50 纳秒，现有的接口扫描每条 kv 要 4 次 jni 调用并拷贝 kv，新增的接口扫描每条 kv 只要 1 个 jni 调用同时无需拷贝，可以大幅提升扫描性能。
+ToplingDB 的 native iter 迭代每个 kv 不到 50 纳秒，现有的接口扫描每条 kv 要 4 次 jni 调用并拷贝 kv，zero copy 在无需拷贝的前提下扫描每条 kv 只要 1 个 jni 调用，大幅提升了扫描性能。
 
-用户程序可以通过 Unsafe 接口来使用 ZeroCopy，RocksIterator 的相关方法：
+### 2.1 RocksIterator 新增的方法
+RocksIterator 新增的方法允许用户程序可以通过 Unsafe 接口来使用 ZeroCopy，这是性能最高的方案：
 ```java
   // 新增的方法，用于支持 Zero Copy
   public Unsafe getUnsafe(); // 方便用户直接获取 Unsafe 实例
@@ -79,10 +80,10 @@ ToplingDB 的 native iter 迭代每个 kv 不到 50 纳秒，现有的接口扫�
   public void seekWithValue(final ByteBuffer target);
   public void seekForPrevWithValue(final ByteBuffer target);
 ```
-### 旧有方法的改进
+### 2.2 RocksIterator 旧有方法的改进
 <table><tr><td>
 
-#### 1. **旧有方法**也支持 zero copy
+#### 2.2.1. **旧有方法**也支持 zero copy
 **推荐方案**：如果传递给 `key()` 和 `value()` 的 ByteBuffer 是由
 `DirectSlice.newZeroCopyDirectBuffer()` 创建的，就会用上 zero copy。
 
@@ -113,13 +114,13 @@ zero copy “借来的内存”代替，有可能破坏现有逻辑：当用户�
 
 <table><tr><td>
 
-#### 2. 不使用 zero copy 时
+#### 2.2.2. 不使用 zero copy 时
 **旧有方法**的改进：`isValid()` 和 byte[] 版的 `key()`/`value()` 不再需要单独的 jni 调用。
 </td></tr></table>
 
 <table><tr><td>
 
-#### 3. **旧有方法**对 value 也支持 Eager/Lazy Fetch
+#### 2.2.3. **旧有方法**对 value 也支持 Eager/Lazy Fetch
 * 增加了环境变量 TOPLINGDB_EAGER_FETCH_VALUE，默认为 false；
 * RocksIterator 支持实例级 enableEagerFetchValue(bool)，优先级高于环境变量；
 * 这个改进是独立的，无论是否使用 zero copy，这个改进都是生效的。
@@ -131,7 +132,7 @@ zero copy “借来的内存”代替，有可能破坏现有逻辑：当用户�
 
 </td></tr></table>
 
-## 点查的 Zero Copy
+## （三）点查的 Zero Copy
 要在点查中使用 Zero Copy，必须修改现有代码：<br>
 　　使用　`DirectSlice.newZeroCopyDirectBuffer()` 创建 DirectBufer，
 并在点查前后使用　ReadOptions.startZeroCopy() / finishZeroCopy(),
@@ -158,7 +159,7 @@ DirectBuffer，这是上游 rocksdb 旧有的限制。
 get/multiGet/keyExists 等方法，因为这些方法在 JNI 端会使用一个临时
 ReadOptions 对象，进而导致出现问题。
 
-## 运行 SideGetBenchmarks
+## （四）运行 SideGetBenchmarks
 ### 步骤 0：安装必备工具和前置依赖
 ```bash
 sudo yum -y install git gcc-c++ jemalloc-devel
@@ -229,7 +230,7 @@ java -jar target/rocksdbjni-jmh-1.0-SNAPSHOT-benchmarks.jar \
 
 **说明 2**：设置 LD_PRELOAD 是因为 toplingdb 和 jemalloc 动态库使用了 init exec 类型的 TLS(线程局部存储)，这种 TLS 访问速度最快，但使用了这种 TLS 的动态库必须预先加载，或者由可执行文件显式链接。而 java 加载 jni 是由 jvm 动态加载的，如果不用 LD_PRELOAD，会导致动态库中的这种 TLS 初始化失败。
 
-## 限制
+## （五）限制
 目前使用 Java 实现的组件无法用 Java 代码注册到 SidePlugin 的插件库中，一般情况下这并不是什么严重问题，唯一的问题是使用分布式 Compact 会有些麻烦。
 
 例如在 Java 中实现了自定义的 CompactionFilter/MergeOperator ，因为无法注册到 SidePlugin 的插件库中，所以无法为 dcompact_worker 预加载相应的动态库以运行分布式 Compact。除非使用以下方式：<br>
