@@ -108,7 +108,7 @@ java --add-opens java.base/jdk.internal.ref=ALL-UNNAMED ...
 zero copy “借来的内存”代替，有可能破坏现有逻辑：当用户真正分配一个
 巨大的 DirectBuffer 用来拼接多个 key 或 value 时（虽然很少有程序这样干）。
 
-——因为 zero copy 总是将 DirectBuffer 进行重置：position=0, limit 和 capacity 为其长度(remains 也等于其长度)。
+——因为 zero copy 总是将 DirectBuffer 进行重置：position=0, limit 和 capacity 为其长度(remaining 也等于其长度)。
 </details>
 </td></tr></table>
 
@@ -150,7 +150,7 @@ DirectBuffer，这是上游 rocksdb 旧有的限制。
 环境变量 `ROCKSDB_FORCE_DIRECT_BUFFER_ZERO_COPY` 在这里也有效力。
 
 **注意事项1**：zero copy 总是将 value 的 DirectBuffer 进行重置：
-设置 position=0, limit 和 capacity 为 value 长度(remains 也等于长度)。
+设置 position=0, limit 和 capacity 为 value 长度(remaining 也等于长度)。
 现有代码可使用 DirectBuffer 连续 get 多个 value，原始语义是对这些 value 进行拼接，
 但是环境变量 `ROCKSDB_FORCE_DIRECT_BUFFER_ZERO_COPY=true` 会改变这个语义，导致
 严重错误，甚至出现 segfault。虽然这不是典型用法，但是必须注意这一点。
