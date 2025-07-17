@@ -56,7 +56,11 @@ ToplingDB jni 为 RocksIterator 增加了 Zero Copy 的能力。
 ToplingDB 的 native iter 迭代每个 kv 不到 50 纳秒，现有的接口扫描每条 kv 要 4 次 jni 调用并拷贝 kv，zero copy 在无需拷贝的前提下扫描每条 kv 只要 1 个 jni 调用，大幅提升了扫描性能。
 
 ### 2.1 RocksIterator 新增的方法
-RocksIterator 新增的方法允许用户程序可以通过 Unsafe 接口来使用 ZeroCopy，这是性能最高的方案：
+<details>
+<summary>
+(点击展开) RocksIterator 新增的方法是 LowLevel 方法，允许用户程序可以通过 Unsafe 接口来使用 ZeroCopy，性能最高，但使用麻烦。
+</summary>
+
 ```java
   // 新增的方法，用于支持 Zero Copy
   public Unsafe getUnsafe(); // 方便用户直接获取 Unsafe 实例
@@ -80,6 +84,8 @@ RocksIterator 新增的方法允许用户程序可以通过 Unsafe 接口来使�
   public void seekWithValue(final ByteBuffer target);
   public void seekForPrevWithValue(final ByteBuffer target);
 ```
+</details>
+
 ### 2.2 RocksIterator 旧有方法的改进
 <table><tr><td>
 
@@ -146,6 +152,10 @@ zero copy “借来的内存”代替，有可能破坏现有逻辑：当用户�
 
 旧有的使用 DirectBuffer 的 db.get 支持 zero copy，key, value 参数必须同时都是
 DirectBuffer，这是上游 rocksdb 旧有的限制。
+
+**get 方法新增重载**：key 是 `byte[]`，可选参数 offset 和 len；value 是 ByteBuffer。
+
+multiGetByteBuffers 也支持 zero copy。
 
 环境变量 `ROCKSDB_FORCE_DIRECT_BUFFER_ZERO_COPY` 在这里也有效力。
 
