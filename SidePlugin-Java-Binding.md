@@ -92,6 +92,8 @@ ToplingDB 的 native iter 迭代每个 kv 不到 50 纳秒，现有的接口扫�
 #### 2.2.1. **旧有方法**也支持 zero copy
 **推荐方案**：如果传递给 `key()` 和 `value()` 的 ByteBuffer 是由
 `DirectSlice.newZeroCopyDirectBuffer()` 创建的，就会用上 zero copy。
+   * 这个方法只是创建一个 DirectBuffer 的“壳”，在 zero copy 中通过 Hack 手段修改其指向的内存；
+   * zero copy 通过 Unsafe.putLong/putInt 直接修改用户传入的 DirectBuffer 对象的 (address,capacity) 字段，至少比 DirectSlice.newZeroCopyDirectBuffer() 快 100 倍。所以 DirectBuffer 要重复使用！
 
 **最小化迁移**：如果现有代码中 DirectBuffer 是由 `ByteBuffer.allocateDirect(capacity)` 创建的，
 要使用 zero copy，需要定义环境变量，并添加 java 的启动参数：
@@ -148,14 +150,16 @@ zero copy “借来的内存”代替，有可能破坏现有逻辑：当用户�
 超出这个范围，zero copy 就**有可能**出错——这个出错的可能性非常低，但必须排除这个可能。
 
 可以在同一对 startZeroCopy() / finishZeroCopy() 之间执行多个 get 操作，这样做
-效率更高，如果可能的话，应该尽量这样做。
+效率更高，如果可能的话，应该尽量这样做，但是也**不应太多**，比如多到几千几万个，因为每个
+zero copy 的结果在 Native 侧都**可能会** Pin 住一些资源，直到 finishZeroCopy
+的时候这些资源才会被释放。
 
 旧有的使用 DirectBuffer 的 db.get 支持 zero copy，key, value 参数必须同时都是
 DirectBuffer，这是上游 rocksdb 旧有的限制。
 
 **get 方法新增重载**：key 是 `byte[]`，可选参数 offset 和 len；value 是 ByteBuffer。
 
-multiGetByteBuffers 也支持 zero copy。
+multiGetByteBuffers 也支持 zero copy；推荐**新增方法 multiGetZeroCopy**，更快更易用。
 
 环境变量 `ROCKSDB_FORCE_DIRECT_BUFFER_ZERO_COPY` 在这里也有效力。
 
@@ -168,6 +172,17 @@ multiGetByteBuffers 也支持 zero copy。
 **注意事项2**：在 zero copy 作用范围内，不能使用不带 ReadOption 参数的
 get/multiGet/keyExists 等方法，因为这些方法在 JNI 端会使用一个临时
 ReadOptions 对象，进而导致出现问题。
+
+**注意事项3**：创建 DirectBuffer 很慢，所以创建出来的 DirectBuffer 必须重复使用才有价值，否则是负优化，参考以下测试（CPU 是 老古董 E5-2682v4）：
+| JIT **预热后** 测试                     | 典型耗时
+|---------------------------------------|----------------------:
+| ToplingDB C++ Iter::Next              | 50 纳秒
+| ToplingDB C++ DB::Get                 | 200 纳秒
+| JNI 调用(什么都不干的空 JNI 函数)         | 40 纳秒
+| JNI GetByteArrayRegion 4 字节         | 22 纳秒
+| **DirectSlice.newZeroCopyDirectBuffer()** | **280 纳秒**
+| **ByteBuffer.allocateDirect(capacity=99)**| **550 纳秒**
+| Unsafe.allocateMemory/freeMemory<br>分配尺寸 len 1k ~ 10K 指数分布| 190 纳秒<br>160 纳秒
 
 ## （四）运行 SideGetBenchmarks
 ### 步骤 0：安装必备工具和前置依赖
