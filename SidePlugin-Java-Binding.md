@@ -148,6 +148,9 @@ zero copy “借来的内存”代替，有可能破坏现有逻辑：当用户�
 
 只有在 startZeroCopy() / finishZeroCopy() 之间，zero copy 才是安全的，
 超出这个范围，zero copy 就**有可能**出错——这个出错的可能性非常低，但必须排除这个可能。
+  * Iterator 使用 zero copy 不需要 startZeroCopy() / finishZeroCopy()，因为
+Iterator 本身就是一个隐式的 Context 对象，可以保证它引用的内存合法有效，不需要
+startZeroCopy() / finishZeroCopy() 来保活。
 
 可以在同一对 startZeroCopy() / finishZeroCopy() 之间执行多个 get 操作，这样做
 效率更高，如果可能的话，应该尽量这样做，但是也**不应太多**，比如多到几千几万个，因为每个
