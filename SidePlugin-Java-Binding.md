@@ -113,8 +113,8 @@ java --add-opens java.base/jdk.internal.ref=ALL-UNNAMED ...
 ```
 
 总之，这种方式不是推荐的方案，不仅是因为使用了非标准的技术，还因为这会导致用户申请的内存被
-zero copy “借来的内存”代替，有可能破坏现有逻辑：当用户真正分配一个
-巨大的 DirectBuffer 用来拼接多个 key 或 value 时（虽然很少有程序这样干）。
+zero copy “借来的内存”代替，有可能破坏现有逻辑：当用户设置 DirectBuffer.position 非零
+或 limit 需要的尺寸时。
 
 ——因为 zero copy 总是将 DirectBuffer 进行重置：position=0, limit 和 capacity 为其长度(remaining 也等于其长度)。
 </details>
@@ -165,8 +165,8 @@ multiGetByteBuffers 也支持 zero copy；推荐**新增方法 multiGetZeroCopy*
 
 **注意事项1**：zero copy 总是将 value 的 DirectBuffer 进行重置：
 设置 position=0, limit 和 capacity 为 value 长度(remaining 也等于长度)。
-现有代码可使用 DirectBuffer 连续 get 多个 value，原始语义是对这些 value 进行拼接，
-但是环境变量 `ROCKSDB_FORCE_DIRECT_BUFFER_ZERO_COPY=true` 会改变这个语义，导致
+当现有代码依赖非0 position 或 limit 非全部 value 长度时，
+环境变量 `ROCKSDB_FORCE_DIRECT_BUFFER_ZERO_COPY=true` 会将它们覆盖，导致
 严重错误，甚至出现 segfault。虽然这不是典型用法，但是必须注意这一点。
 
 **注意事项2**：在 zero copy 作用范围内，不能使用不带 ReadOption 参数的
