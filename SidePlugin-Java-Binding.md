@@ -183,9 +183,12 @@ ReadOptions 对象，进而导致出现问题。
 | ToplingDB C++ DB::Get                 | 200 纳秒
 | JNI 调用(什么都不干的空 JNI 函数)         | 40 纳秒
 | JNI GetByteArrayRegion 4 字节         | 22 纳秒
-| **DirectSlice.newZeroCopyDirectBuffer()** | **280 纳秒**
+| **DirectSlice.newZeroCopyDirectBuffer()** | **280 纳秒**<br>**60 纳秒**
 | **ByteBuffer.allocateDirect(capacity=99)**| **550 纳秒**
 | Unsafe.allocateMemory/freeMemory<br>分配尺寸 len 1k ~ 10K 指数分布| 190 纳秒<br>160 纳秒
+
+要想 `DirectSlice.newZeroCopyDirectBuffer()` 从280纳秒减小到60纳秒，需要添加
+`--add-opens java.base/java.nio=ALL-UNNAMED` 命令行选项。
 
 ## （四）环境变量
 ### 4.1 环境变量 USE_INTERNAL_UNSAFE
