@@ -187,7 +187,27 @@ ReadOptions 对象，进而导致出现问题。
 | **ByteBuffer.allocateDirect(capacity=99)**| **550 纳秒**
 | Unsafe.allocateMemory/freeMemory<br>分配尺寸 len 1k ~ 10K 指数分布| 190 纳秒<br>160 纳秒
 
-## （四）运行 SideGetBenchmarks
+## （四）环境变量
+### 4.1 环境变量 USE_INTERNAL_UNSAFE
+主要目的是提高 `byte[]` **创建即拷贝**的性能：
+
+对于返回 byte[] 的现存方法，ToplingDB 尽可能把
+Native Slice 返回给 Java 并在 Java 侧创建 byte[] 并进行拷贝，这比在 JNI 侧创建 byte[]
+并进行拷贝更快。通常情况下 Java 无法跳过创建 byte[] 时全部填0的初始化，使用 Java9 以上的
+jdk.internal.misc.Unsafe.allocateUninitializedArray
+可以实现这个优化，因为新创建出来的 byte[] 我们要马上把 Native 传来的 Slice 拷贝到里面，
+此时全部填0的初始化纯属浪费。
+
+优化方案：当环境变量 `USE_INTERNAL_UNSAFE=true` 时，跳过 byte[] 创建时全部填0的初始化，此时必须添加 java 启动参数：
+`--add-exports java.base/jdk.internal.misc=ALL-UNNAMED`
+
+### 4.2 环境变量 ROCKSDB_FORCE_DIRECT_BUFFER_ZERO_COPY
+如前所述。
+
+### 4.3 环境变量 TOPLINGDB_EAGER_FETCH_VALUE
+如前所述。
+
+## （五）运行 SideGetBenchmarks
 ### 步骤 0：安装必备工具和前置依赖
 ```bash
 sudo yum -y install git gcc-c++ jemalloc-devel
@@ -258,7 +278,7 @@ java -jar target/rocksdbjni-jmh-1.0-SNAPSHOT-benchmarks.jar \
 
 **说明 2**：设置 LD_PRELOAD 是因为 toplingdb 和 jemalloc 动态库使用了 init exec 类型的 TLS(线程局部存储)，这种 TLS 访问速度最快，但使用了这种 TLS 的动态库必须预先加载，或者由可执行文件显式链接。而 java 加载 jni 是由 jvm 动态加载的，如果不用 LD_PRELOAD，会导致动态库中的这种 TLS 初始化失败。
 
-## （五）限制
+## （六）限制
 目前使用 Java 实现的组件无法用 Java 代码注册到 SidePlugin 的插件库中，一般情况下这并不是什么严重问题，唯一的问题是使用分布式 Compact 会有些麻烦。
 
 例如在 Java 中实现了自定义的 CompactionFilter/MergeOperator ，因为无法注册到 SidePlugin 的插件库中，所以无法为 dcompact_worker 预加载相应的动态库以运行分布式 Compact。除非使用以下方式：<br>
