@@ -210,6 +210,15 @@ jdk.internal.misc.Unsafe.allocateUninitializedArray
 ### 4.3 环境变量 TOPLINGDB_EAGER_FETCH_VALUE
 如前所述。
 
+### 4.4 环境变量 ROCKSDB_GET_PREFER_ZERO_COPY
+默认值为 true, 表示 RocksDB.get 优先使用 zero copy, 不过这里的 zero copy
+指的是尽量在 java 端执行 copy, 因为可使用 allocateUninitializedArray 来
+创建 byte[] 并在 java 端使用 Unsafe 执行 copy, 减少了 JNI 交互, 充分利用
+了 JVM 的优化能力。
+
+完全的 zero copy 需要使用带 `ByteBuffer value` 参数的 get 。
+
+
 ## （五）运行 SideGetBenchmarks
 ### 步骤 0：安装必备工具和前置依赖
 ```bash
