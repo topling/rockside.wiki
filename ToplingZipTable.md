@@ -16,7 +16,7 @@ ToplingZipTable **压缩**的计算开销较大（大约是 zstd 的两倍），
 ## 2. 配置
 配置项            | 类型    | 默认值 | 说明
 -----------------|--------|-------|------
-localTempDir     | string | /tmp  | ToplingZipTable SST 创建过程中会用到临时文件，这里指定临时文件目录
+localTempDir     | string | /tmp  | ToplingZipTable SST 创建过程中会用到临时文件，这里指定临时文件目录，<span></span>$$\color{red}{该目录必须已经存在}$$
 enableStatistics | bool   | true  | 是否对 SST 的 Get 操作进行性能测量
 keyPrefixLen     | int    | 0     | MyRocks 等 DB 系统使用固定长度的前缀（一般为 4）来区分不同的表或索引，不同的表或索引，其数据特征一般不同，应使用不同的压缩方案
 checksumLevel    | int    | 0     | 0: 不启用 checksum<br/>1: 只对元数据启用 checksum<br/>2: 对每条数据单独 checksum<br/>3: 对整个文件整体 checksum
@@ -25,7 +25,7 @@ debugLevel       | int    | 0     | 主要是为测试
 sampleRatio      | float  | 0.03  | 采样率，因为 Value 的全局压缩需要采样
 minPreadLen      | int    | 0     | 当 page fault 比较频繁时，使用 pread 性能会更好，因为需要的 IO 次数更少，并且避免了创建 PTE 的开销，该参数用来控制何时使用 pread<br/>&nbsp;&nbsp;&lt; 0 : 不使用 pread <br/> == 0 : 总是使用 pread<br/>&nbsp;&nbsp;&gt; 0 : 大于该值时使用 pread
 minPrefetchPages | int    | 0     | 从 mmap 读取每条 value 时，如果 value 在文件中的尺寸较大（至少是跨了 Page 边界），一次性预读多少个 page，用来缓解随机访问时频繁的 page fault。0 表示禁用该功能，因为对 MADV_POPULATE_READ 的调用也有开销，在 page fault 很低时就没有必要
-builderMinLevel  | int    | 0     | LSM 中以该层为界，更顶层的不使用 ToplingZipTable, 更底层（含）的才使用 ToplingZipTable。<hr/>这是为了在使用分布式 Compact 时，如果分布式 Compact 失败后回退到执行本地 Compact，就要消耗 DB 结点的计算资源，而 DB 结点的计算资源是紧缺的，所以此时我们希望使用创建开销更低的其它 TableFactory(例如 SingleFastTable), 该参数就是主要为了实现这个目的
+builderMinLevel  | int    | 0     | LSM 中以该层为界，更顶层的不使用 ToplingZipTable, 更底层（含）的才使用 ToplingZipTable。<blockquote>这是为了在使用分布式 Compact 时，如果分布式 Compact 失败后回退到执行本地 Compact，就要消耗 DB 结点的计算资源，而 DB 结点的计算资源是紧缺的，所以此时我们希望使用创建开销更低的其它 TableFactory(例如 SingleFastTable), 该参数就是主要为了实现这个目的</blockquote>
 indexType        | string | Mixed_XL_<br/>256_32_FL | 默认的 NestLoudsTrie 类型，NestLoudsTrie 可以使用不同类型的 Rank-Select 实现，主要用于测试，正常使用默认值即可
 indexNestLevel   | int    | 3     | NestLoudsTrie 索引的最大嵌套层数
 indexNestScale   | int    | 8     | NestLoudsTrie 每嵌套每加深一层，深一层的尺寸就会减少，减少到最外层的**多少**分之一时，就停止嵌套<ul><li>一般情况下嵌套层数越深，压缩比越高，搜索速度越慢，我们希望在压缩比和速度之间取得一个平衡</li></ul>
@@ -41,12 +41,12 @@ entropyAlgo        | enum | kNoEntropy | 使用全局字典压缩 Value 之后�
 offsetArrayBlockUnits |int| 0     | 变长 Value 的定位通过 Offset 数组来实现，长度通过相邻 Offset 求差，该数组可以使用 PForDelta 压缩，该选项用来配置每个 PForDelta 压缩块的元素数量。0 表示不压缩；要压缩，首选 128, 还可设为 64, 不可设为其它值
 minDictZipValueSize| int  | 30    | 平均 Value 长度小于该值时，不压缩
 keyRankCacheRatio  | float | 0    | 用来加速 ApproximateOffsetOf, 设为 0 表示禁用，非零表示 Cache 从总体中的采样率
-acceptCompressionRatio | float | 0.8 | <sup>压缩后</sup>/<sub>压缩前</sub> 表示的 Value 的压缩率太差时，放弃压缩
+acceptCompressionRatio | float | 0.8 | $$\frac{压缩后}{压缩前}$$ 表示的 Value 的压缩率太差时，放弃压缩
 nltAcceptCompressionRatio | float | 0.4 | NestLoudsTrie 的压缩率太差时，放弃使用该索引，改用其它类型的索引
 softZipWorkingMemLimit<br/>hardZipWorkingMemLimit<br/>smallTaskMemory|uint64| 16G<br/>32G<br/>1.2G| 多个 Compact 并发执行时，每个都需要内存，所以要进行限制，预期内存用量超过软限制时，允许单个预期内存用量不超过 smallTaskMemory 的新任务执行，达到硬限制时，任何新任务都不得执行
 fileWriterBufferSize|int|128K| 写缓冲尺寸
 fixedLenIndexCacheLeafSize|int|512|对于 FixedLenKeyIndex, 配置其双数组查询缓存的叶节点尺寸，叶节点越大，缓存越小，保持默认即可
-enableApproximateKeyAnchors|bool|true|启用 ApproximateKeyAnchors, 主要用于 debug
+enable<br/>ApproximateKeyAnchors|bool|true|启用 ApproximateKeyAnchors, 主要用于 debug
 
 ### 2.1. 示例
 ToplingZipTable 是通过 SidePlugin 进行配置的，在(yaml)配置文件中，举例如下：
