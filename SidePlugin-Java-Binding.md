@@ -237,7 +237,8 @@ sudo make install-shared PREFIX=/opt DEBUG_LEVEL=0
 ```
 ### 步骤 2: 编译 rocksdbjava
 ```bash
-# 务必设置正确的环境变量 JAVA_HOME, 这里设置的是 open jdk 的默认路径
+# 请设置正确的环境变量 JAVA_HOME, 这里设置的是 open jdk 的默认路径
+# Makefile 会尝试检测 JAVA_HOME, 但最好还是自己指定
 export JAVA_HOME=/usr/lib/jvm/jre-openjdk
 make rocksdbjava -j`nproc` DEBUG_LEVEL=0
 
