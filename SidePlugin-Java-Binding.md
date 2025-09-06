@@ -140,6 +140,20 @@ zero copy “借来的内存”代替，有可能破坏现有逻辑：当用户�
 
 </td></tr></table>
 
+
+<table><tr><td>
+
+### 2.3. 极速 count
+RocksIterator 新增了 countKeysInRange(begKey, endKey[, fixedKeyLen]) 方法，比写 java 代码自己实现该功能快3倍以上。
+
+非 0 的 fixedKeyLen 是个深度优化，需要满足条件：
+* 范围内的 key 全部是定长 -- 该条件必须满足，否则是未定义行为
+* begKey, endKey 长度等于 fixedKeyLen
+* fixedKeyLen 仅对 {8,12,16,20,24,28,32} 有优化
+* 在 MyTopling 中该优化可达每秒 4000 万条 KV
+
+</td></tr></table>
+
 ## （三）点查的 Zero Copy
 要在点查中使用 Zero Copy，必须修改现有代码：<br>
 　　使用　`DirectSlice.newZeroCopyDirectBuffer()` 创建 DirectBufer，
