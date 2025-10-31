@@ -36,7 +36,7 @@ SingleFastTable 是通过 SidePlugin 进行配置的，在(yaml)配置文件中�
 #pragma pack(push,4)
   struct TopFastIndexEntry {
     // seqvt: SequenceNumber and ValueType
-    uint64_t seqvt; // value zip bit on highest bit of ValueType
+    uint64_t seqvt;
     uint32_t valuePos;
     uint32_t valueLen : 31;
     uint32_t valueMul :  1;
