@@ -34,7 +34,6 @@ SingleFastTable 是通过 SidePlugin 进行配置的，在(yaml)配置文件中�
 底层 cspptrie 可以认为是一个 `map<string, POD_Value>`，SingleFastTable 的 POD_Value 是个结构体：
 ```c++
 #pragma pack(push,4)
-  // for both TopFastTableBuilder and TopFastTableReader
   struct TopFastIndexEntry {
     // seqvt: SequenceNumber and ValueType
     uint64_t seqvt; // value zip bit on highest bit of ValueType
