@@ -3,7 +3,7 @@
 # 简介
 SingleFastTable 使用 CSPPTrie 存储索引和数据，不执行任何压缩，目的是提供最高的读写性能，主要将它通过 DispatchTable 配置在 LSM 的较上层，相应的 Flush/Compact 在 DB 结点上执行。
 
-相比 ToplingFastTable，SingleFastTable 只有一个 cspp 对象，结构更简单，速度也更快一丢丢。
+相比 ToplingFastTable(已退役)，SingleFastTable 只有一个 cspp 对象，结构更简单，速度也更快一丢丢。
 
 # 配置
 SingleFastTable 是通过 SidePlugin 进行配置的，在(yaml)配置文件中，举例如下：
@@ -30,3 +30,24 @@ SingleFastTable 是通过 SidePlugin 进行配置的，在(yaml)配置文件中�
       minPreadLevel: 1 # 当 sst 在 LSM 中所处的 level 大于等于该配置时，使用 pread
       debugLevel: 0 # 默认 0
 ```
+# 索引结构
+底层 cspptrie 可以认为是一个 `map<string, POD_Value>`，SingleFastTable 的 POD_Value 是个结构体：
+```c++
+#pragma pack(push,4)
+  // for both TopFastTableBuilder and TopFastTableReader
+  struct TopFastIndexEntry {
+    // seqvt: SequenceNumber and ValueType
+    uint64_t seqvt; // value zip bit on highest bit of ValueType
+    uint32_t valuePos;
+    uint32_t valueLen : 31;
+    uint32_t valueMul :  1;
+  };
+#pragma pack(pop)
+```
+SST 逻辑上是个 `map<string, map<seqvt, value>>`，其中大部分 `map<seqvt, value>` 实际上只有一条{seqvt, value}。
+
+`valueMul` 就是用来标记是多条还是一条，只有一条数据的情况下，用 valuePos 和 valueLen 直接访问 Value，有多条数据的情况下稍微复杂一点 ：
+* $$TopFastIndexEntry.valueLen$$ 表示数据条数 n
+* $$TopFastIndexEntry.valuePos$$ 指向元数据区，包含 seqvt 数组和 $$\lbrace{ValuePos,ValueLen}\rbrace$$ 数组
+* $$TopFastIndexEntry.seqvt$$ 是第一条数据的 seqvt，剩余的 $$n-1$$ 条放在元数据区的 seqvt 数组中
+* 需要注意的是：元数据区 seqvt 数组的长度是 $$n-1$$， $$\lbrace{ValuePos,ValueLen}\rbrace$$ 数组的长度是 n
