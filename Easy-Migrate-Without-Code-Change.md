@@ -306,7 +306,7 @@ ColumnFamily 的动态创建和删除在完整 SidePluginRepo 中也有完善的
 
 ### 6.1 一个小陷阱
 
-"default" 这个名字一个有意思的问题：它既是兜底配置的名字，又可能是一个真实的 DB 路径名或 ColumnFamily 名。比如一个实例的 dbpath 可能就是 `/data/prod/default`，或者用户创建了一个名为 "default" 的 ColumnFamily。
+"default" 这个名字一个有意思的问题：它既是兜底配置的名字，又可能是一个真实的 DB 路径名或 ColumnFamily 名。比如一个实例的 dbpath 可能就是 `/data/prod/default`，或者 DB 的默认 ColumnFamily（名字就是"default"）。
 
 此时，"default" 已经在命名空间遍历中被当作合法名称尝试过了。如果再重复一次兜底查找，就是纯粹的浪费——尽管结果等效，但这种重复意味着命名的语义被不必要地模糊了。
 
