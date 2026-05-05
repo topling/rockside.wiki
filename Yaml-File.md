@@ -1,7 +1,7 @@
 ### [[English version]](https://github.com/topling/sideplugin-wiki-en/wiki/Yaml-File)
 
 # 概述
-Yaml 通常被认为是 json 的一个超集，相比 json，Yaml 更适合做配置文件。
+Yaml 通常被认为是 json 的一个超集，相比 json，Yaml 更适合做配置文件。Easy Migrate 的配置文件也使用同样的 JSON/YAML 格式（参见 [Easy Migrate 配置查找的命名空间解析](Easy-Migrate-Without-Code-Change)）。
 
 # Yaml in ToplingDB
 ```c++

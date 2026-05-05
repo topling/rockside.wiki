@@ -2,6 +2,8 @@
 
 ## 从 0 开始使用 ToplingDB
 
+> 如果只想快速体验 ToplingDB 的性能改进而不想修改代码，可以先试试 [Easy Migrate](SidePlugin-Seamless-Integration) 方式，只需一个环境变量即可。
+
 ### 部署安装 ToplingDB
 
 0. 服务器环境

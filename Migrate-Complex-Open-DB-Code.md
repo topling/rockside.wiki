@@ -5,6 +5,8 @@
 
 要把这样的项目迁移到 ToplingDB，并使用 SidePluginRepo 来配置和管理 DB/ColumnFamily 对象，需要的改动会比较多，所以，为了降低这种代码迁移成本，我们设计了一个新的方案。
 
+如果不需要 SidePluginRepo 的高级功能（WebView、在线热更新等），只想获得 ToplingDB 的核心性能改进，也可以考虑 [Easy Migrate](SidePlugin-Seamless-Integration) 方式——只需一个环境变量，完全不用修改代码。
+
 ## （二）将打开的 DB 注入 SidePluginRepo
 这个功能很久以前已经在 SidePluginRepo 有初步支持了，但是当初觉得这是一个鸡肋功能，并未进行深入的设计考虑，现在，我们对此进行了完善和测试。
 ### 2.1. 主要的接口（ C++ ）

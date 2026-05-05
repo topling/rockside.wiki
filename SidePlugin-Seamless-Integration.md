@@ -9,4 +9,6 @@
 
 办法总比困难多，我们可以照搬 Hack DB::Open 这样的方式，检测环境变量……
 
-只是目前，我们还没有这样的需求……
+现在，我们实现了这个机制：环境变量 **`TOPLINGDB_EASY_MIGRATE_CONF`**。用户只需要在启动脚本中设置该环境变量指向一个 JSON/YAML 配置文件，无需修改任何应用程序代码，原有的 `DB::Open()` 调用就能自动获得 ToplingDB 的性能改进。
+
+配置文件中 DBOptions/CFOptions 的格式与完整 SidePluginRepo 完全相同，并且支持基于 db 路径的命名空间解析，允许不同路径的 DB 实例匹配不同的配置。详见：[Easy Migrate 配置查找的命名空间解析](Easy-Migrate-Without-Code-Change)

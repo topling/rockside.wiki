@@ -5,7 +5,7 @@
 
 [编译、安装 ToplingDB](Compile-And-Install)
 
-将现有使用 RocksDB 的代码迁移到 ToplingDB，请参考[从零开始使用 ToplingDB](101)
+将现有使用 RocksDB 的代码迁移到 ToplingDB，请参考[从零开始使用 ToplingDB](101)。如果不想修改任何代码，可以使用 [Easy Migrate](SidePlugin-Seamless-Integration) 方式，只需设置环境变量 `TOPLINGDB_EASY_MIGRATE_CONF`。
 
 ## 1. **概要**
 ToplingDB SidePlugin 配置系统采用 json/yaml 格式定义配置项，将 ToplingDB/RocksDB 的所有元对象均纳入此配置系统。总体而言，ToplingDB 配置系统实现了以下目标：
