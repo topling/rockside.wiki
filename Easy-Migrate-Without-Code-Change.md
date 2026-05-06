@@ -1,91 +1,132 @@
-# ToplingDB Easy Migrate 配置查找的命名空间解析
+# Easy Migrate to ToplingDB: 全功能，代码零修改
 
 ## 一、背景：ToplingDB 的两种使用方式
 
-### 1.1 全功能 SidePluginRepo
+### 1.1 完整 Topling 集成（SidePluginRepo）
 
 ToplingDB 从 RocksDB fork 而来。为了降低开发成本、避免生态分裂、与 RocksDB 社区共同繁荣，ToplingDB 尽可能最小化对 RocksDB 代码的修改。为此 ToplingDB 设计了"旁路插件化"（Side Plugin）体系，通过 Factory/Product 类的动态注入机制引入第三方实现，将新增代码放在 RocksDB 原有代码之外。其设计动机和架构思路在 [Wiki: Motivation To Solution](https://github.com/topling/rockside/wiki/Motivation-To-Solution) 中有详细阐述。
 
 一个典型的配置文件（如 [mytopling.json](https://github.com/topling/rockside/blob/main/sample-conf/mytopling.json)）包含了数十个模块的定义：
 
-- **插件注册**：通过 `PluginFactory<Product>` 模板类和 `ROCKSDB_FACTORY_REG` 宏注册自定义 Comparator、TableFactory、MemTableRepFactory、MergeOperator、CompactionFilter 等，详见 [Wiki: AnyPlugin](https://github.com/topling/rockside/wiki/AnyPlugin) 和 [Wiki: CompactionFilterFactory-As-SidePlugin](https://github.com/topling/rockside/wiki/CompactionFilterFactory-As-SidePlugin)
+- **插件与扩展**：支持在配置或产品中接入自定义比较器、表格式、MemTable、合并算子、Compaction 过滤等，详见 [Wiki: AnyPlugin](https://github.com/topling/rockside/wiki/AnyPlugin) 与 [CompactionFilterFactory As SidePlugin](https://github.com/topling/rockside/wiki/CompactionFilterFactory-As-SidePlugin)
 - **高级存储引擎**：[CSPP MemTable](https://github.com/topling/rockside/wiki/ToplingCSPPMemTab)（Crash Safe Parallel Patricia Trie，写并发性能超过 SkipList 30 倍）、[ToplingZipTable](https://github.com/topling/rockside/wiki/ToplingZipTable)（CO-Index + PA-Zip 实现内存高压缩）、[SingleFastTable](https://github.com/topling/rockside/wiki/SingleFastTable)（零压缩、最高性能）、[DispatcherTable](https://github.com/topling/rockside/wiki#25-dispatchertable)（LSM 各层可配置不同的 TableFactory）
-- **分布式 Compact**：通过 DcompactEtcd 将 compaction 卸载到远程 workers，详见 [Wiki: Distributed Compaction](https://github.com/topling/rockside/wiki/Distributed-Compaction)
+- **分布式 Compact**：把压缩卸载到远程 worker 集群，详见 [Wiki: Distributed Compaction](https://github.com/topling/rockside/wiki/Distributed-Compaction)
 - **进程内嵌 WebView**：内置 HTTP 服务器，提供可观测性 Dashboard，详见 [Wiki: WebView](https://github.com/topling/rockside/wiki/WebView)
 - **Prometheus 监控**：Statistics 模块支持 Prometheus 指标暴露，可接入 Grafana Dashboard，详见 [Wiki: Grafana 展示](https://github.com/topling/rockside/wiki/grafana%E5%B1%95%E7%A4%BAtoplingdb%E8%BF%90%E8%A1%8C%E6%8C%87%E6%A0%87-%E6%89%8B%E5%8A%A8%E9%85%8D%E7%BD%AE)
-- **在线热更新**：通过 WebView 的 `/db/strings` 接口可以直接更新 DBOptions/CFOptions，[Dyna MemTable](https://github.com/topling/rockside/wiki/Online-Change-Options) 可在 SkipList 和 CSPP 之间动态切换，无需重启进程
+- **在线热更新**：通过网页提供的配置入口调整库级 / 列族级可变参数，[Dyna MemTable](https://github.com/topling/rockside/wiki/Online-Change-Options) 等可在 SkipList 与 CSPP 等实现间切换，无需重启进程
 - **配置模板**：通过 `${var}` 引用和 `${template}` 继承，复用配置片段，详见 [Wiki: Template Object](https://github.com/topling/rockside/wiki/Template-Object)
 
-这是 ToplingDB 功能最完整的使用方式，需要编写一个结构完整的配置文件，理解 SidePluginRepo 的插件注册机制，了解 ToplingDB 特有组件的参数含义。对于已经使用 RocksDB 的用户来说，有一定的迁移成本。从零开始的完整教程可以参考 [Wiki: 101 - 从零开始使用 ToplingDB](https://github.com/topling/rockside/wiki/101)。
+这是 ToplingDB 功能最完整的使用方式，需要编写一份结构完整的配置文件，并熟悉 Topling 特有组件的含义与参数。**新项目建议直接采用程序内的 SidePluginRepo（完整集成）**，从零教程见 [Wiki: 101 - 从零开始使用 ToplingDB](https://github.com/topling/rockside/wiki/101)。已有 RocksDB 存量则可用下文 Easy Migrate：**代码零修改**，**只需要把编译依赖改成 ToplingDB**，即可实现迁移。
 
 ### 1.2 Easy Migrate 路径
 
 为了降低迁移成本，ToplingDB 引入了环境变量 **`TOPLINGDB_EASY_MIGRATE_CONF`**。
 
-用户只需设置这个环境变量指向一个 JSON 文件，然后**不需要修改任何应用程序代码**，原有的 `DB::Open()` 调用就能自动获得 ToplingDB 的性能改进——CSPP MemTable、ToplingZipTable、DispatcherTable 等核心优化。
+用户只需设置这个环境变量指向 **JSON 或 YAML** 配置文件；**代码零修改**，**只需要把编译依赖改成 ToplingDB**，在配置里启用相应组件后，即可获得 ToplingDB 的**全部性能改进**——例如 CSPP MemTable、ToplingZipTable、DispatcherTable 等（具体启用哪些仍取决于你的 YAML/JSON）。
 
 ```bash
 export TOPLINGDB_EASY_MIGRATE_CONF=/path/to/easy_conf.json
 ```
 
-这个 easy conf 文件的格式与全功能 SidePluginRepo 配置文件完全相同，只设环境变量即可生效，对应用程序透明。
+这个 easy conf 与 **SidePluginRepo / 完整集成**所用配置文件格式完全相同，只设环境变量即可生效，对应用程序透明。
 
-### 1.3 两种方式的权衡
+配置里启用 **`http.auto_start_http`** 后，进程加载 Easy Migrate 配置时会按需启动与 [WebView](https://github.com/topling/rockside/wiki/WebView) 相同的内置Web服务；**照常使用数据库即可**（只读、辅助副本等用法都算在内），**已在跑的实例会自动出现在 Web 面板**中按库名浏览，**无需**为运维面板再写集成代码。具体写法见下文 **内置Web（可选）**。
 
-| 维度 | Easy Migrate (TOPLINGDB_EASY_MIGRATE_CONF) | 全功能 SidePluginRepo |
-|------|--------------------------------------------|----------------------|
-| **迁移成本** | 较低，只设一个环境变量 | 需要修改 Open/Close 代码，见 [Wiki: 101](https://github.com/topling/rockside/wiki/101) |
-| **性能收益** | 核心性能改进 | 全部性能改进（含分布式 Compact 等） |
-| **WebView 可观测性** | 无 | [进程内嵌 HTTP Dashboard](https://github.com/topling/rockside/wiki/WebView) |
-| **Prometheus 监控** | 无 | [完整的统计指标暴露](https://github.com/topling/rockside/wiki/grafana%E5%B1%95%E7%A4%BAtoplingdb%E8%BF%90%E8%A1%8C%E6%8C%87%E6%A0%87-%E6%89%8B%E5%8A%A8%E9%85%8D%E7%BD%AE)，可接入 Grafana |
-| **在线热更新** | 无 | [支持运行时动态调整配置](https://github.com/topling/rockside/wiki/Online-Change-Options) |
-| **分布式 Compact** | 无 | [支持 compaction 卸载到 workers](https://github.com/topling/rockside/wiki/Distributed-Compaction) |
-| **适用场景** | 简单迁移，快速验证 | 生产环境的全部功能需求 |
+### 1.3 该选 Easy Migrate 还是 SidePluginRepo？
 
-**Easy Migrate 是起点，不是终点。** 用户可以先走 Easy Migrate 路径快速获得性能提升，在运维中逐步过渡到全功能 SidePluginRepo。对于复杂的已有 Open DB 代码（如 flink 的 rocksdb state backend），[Wiki: Migrate Complex Open DB Code](https://github.com/topling/rockside/wiki/Migrate-Complex-Open-DB-Code) 提供了通过 `SidePluginRepo::Put`/`Get` 接口注入现有对象、再通过 `ImportAutoFile` 增量覆盖配置的平滑迁移方案。
+- **新项目**：**优先使用 SidePluginRepo（完整集成）**——在进程内加载配置、管理数据库生命周期，并与多库编排、多语言 Binding 等自然配合；入门见 [Wiki: 101](https://github.com/topling/rockside/wiki/101)、总览见 [Home](https://github.com/topling/rockside/wiki/Home)。
+- **已有 RocksDB 存量**：用 **Easy Migrate**，设 `TOPLINGDB_EASY_MIGRATE_CONF`，**代码零修改**、**只需要把编译依赖改成 ToplingDB**；Web 面板、监控、[在线改配置](https://github.com/topling/rockside/wiki/Online-Change-Options)、本文**按库路径选配置**等，仍靠**同一份** JSON/YAML 打开即可。
+
+两种方式的配置文件**格式相同**。启动阶段若要把自有比较器、表格式、MemTable、合并策略、[Compaction 过滤](https://github.com/topling/rockside/wiki/CompactionFilterFactory-As-SidePlugin) 等接入 Topling，按 [AnyPlugin](https://github.com/topling/rockside/wiki/AnyPlugin) 等专题文档做即可，与是否 Easy Migrate **无冲突**；接好后只要远端 Compact 集群能消费**同一套配置语义**，还可同时开 [分布式 Compact](https://github.com/topling/rockside/wiki/Distributed-Compaction)。
+
+存量里若仍要在**不改业务主路径**的前提下，把已在跑的实例**手工挂进 SidePluginRepo 做编排**，可参考 [Wiki：复杂场景集成迁移](https://github.com/topling/rockside/wiki/Migrate-Complex-Open-DB-Code)——这是**遗留集成**的补救写法，**不替代「新项目优先 SidePluginRepo」**。
 
 ---
 
 ## 二、Easy Migrate 的配置
 
-Easy Migrate 的配置文件与全功能 SidePluginRepo 是完全相同的格式。事实上，同一个配置文件既可以作为 Easy Migrate 的配置通过环境变量加载，也可以在完整 SidePluginRepo 中通过 API 加载——两者的文件格式没有任何区别，区别仅在于加载后用户代码能触达的功能集不同。
+Easy Migrate 的配置文件与 **SidePluginRepo / 完整集成** 所用格式**完全相同**，将来若要改成程序内托管 SidePluginRepo，同一份文件可直接复用。需要自定义 Compaction 过滤、[分布式 Compact](https://github.com/topling/rockside/wiki/Distributed-Compaction) 等时，按对应 Wiki 操作即可，与 Easy Migrate **不互斥**（前提仍是 worker 与配置语义一致）。
 
-配置中的 DBOptions/CFOptions 部分同样可以引用配置文件中定义的其他组件（如插件），格式参考 [`sample-conf/`](https://github.com/topling/rockside/tree/main/sample-conf) 目录中的 `db_bench_*.yaml` 文件（支持 JSON/YAML 双格式，详见 [Wiki: Yaml File](https://github.com/topling/rockside/wiki/Yaml-File)）。
+配置中的 DBOptions/CFOptions 部分同样可以引用配置文件中定义的其他组件（如插件）：**`DBOptions.write_buffer_manager`** 引用顶层 **`WriteBufferManager`** 模块实例；**`CFOptions.memtable_factory`**、**`CFOptions.table_factory`** 可分别接入 [Topling CSPP MemTable](https://github.com/topling/rockside/wiki/ToplingCSPPMemTab)（`MemTableRepFactory`）与 [DispatcherTable](https://github.com/topling/rockside/wiki#25-dispatchertable)（先在 **`TableFactory`** 里定义具名条目，再在列族选项里引用）。**[`sample-conf/db_bench_enterprise.yaml`](https://github.com/topling/rockside/blob/main/sample-conf/db_bench_enterprise.yaml)** 集中给出了 `WriteBufferManager`、`cspp`、`dispatch` 等与上述字段配套的完整写法，可作为 **`WriteBufferManager` / CSPP / DispatcherTable** 引用方式的权威示例；同目录下其他 `db_bench_*.yaml` 亦可对照阅读（支持 JSON/YAML 双格式，详见 [Wiki: Yaml File](https://github.com/topling/rockside/wiki/Yaml-File)）。
 
-示例：
+### 内置Web（可选）
 
-```json
-{
-  "DBOptions": {
-    "default": {
-      "max_background_compactions": 32,
-      "max_subcompactions": 1,
-      "max_background_flushes": 2,
-      "db_write_buffer_size": "2560M",
-      "max_total_wal_size": "5G",
-      "allow_mmap_reads": false,
-      "manual_wal_flush": true,
-      "two_write_queues": true
-    }
-  },
-  "CFOptions": {
-    "default": {
-      "num_levels": 7,
-      "write_buffer_size": "2560M",
-      "max_write_buffer_number": 4,
-      "target_file_size_base": "32M",
-      "level_compaction_dynamic_level_bytes": true,
-      "disable_auto_compactions": true
-    }
-  }
-}
+与完整集成相同，配置文件顶层可写 **`http`**（`document_root`、`listening_ports` 等见 [Home](https://github.com/topling/rockside/wiki/Home) 与 [WebView](https://github.com/topling/rockside/wiki/WebView)）。与业务相关的行为如下：
+
+- **`http.auto_start_http`**：**仅在为 true 时**，加载 Easy Migrate 配置后会**自动启动**内置Web服务；为 false 或未写则**不监听端口**，避免无意中对外暴露运维入口。语义与「通过配置文件拉起整套 Topling 服务」时一致。
+- **谁在 Web 面板里可见**：**照常使用数据库**（只读、辅助副本等均可），实例会**自动出现在 Web 面板**中，无需为了让面板认出库而去改业务代码。若你用的是 **SidePluginRepo** 完整集成，还可以在仓库侧**主动登记**实例；**新项目建议走这条**。存量补救写法见 [Wiki：复杂场景集成迁移](https://github.com/topling/rockside/wiki/Migrate-Complex-Open-DB-Code)。
+
+示例（节选，YAML）：
+
+```yaml
+http:
+  document_root: /dev/shm/mydb_web
+  listening_ports: '2011'
+  auto_start_http: true   # 为 true 时才自动启动内置Web
 ```
 
-在这个配置文件中，`"default"` 是一个 key，对应着"配置名"——即要查找的配置的名称。如果用户只需要一份全局配置而不关心多实例区分，最简单的配置就是 DBOptions 和 CFOptions 各一个 `default`——仅此而已。例如 Sui 区块链项目中 ToplingDB 的配置，就只有 [DBOptions/CFOptions 各一个 `default`](https://github.com/rockeet/sui/blob/use-toplingdb/crates/typed-store/config/topling_sui.yaml)，没有任何额外的命名空间层级。
+### DBOptions / CFOptions 配置示例
+
+下列 YAML 为节选；**`WriteBufferManager` / `MemTableRepFactory`（CSPP）/ `TableFactory`（DispatcherTable）的完整定义与参数**请对照 **[`db_bench_enterprise.yaml`](https://github.com/topling/rockside/blob/main/sample-conf/db_bench_enterprise.yaml)**。
+
+```yaml
+# MemTableRepFactory / TableFactory / WriteBufferManager 的完整示例见上方链接的 db_bench_enterprise.yaml
+MemTableRepFactory:
+  cspp:
+    class: cspp
+    params:
+      mem_cap: 1G
+TableFactory:
+  fast:
+    class: SingleFastTable
+    params:
+      indexType: MainPatricia
+      keyPrefixLen: 0
+  zip:
+    class: ToplingZipTable
+    params:
+      localTempDir: /dev/shm
+      sampleRatio: 0.01
+  dispatch:
+    class: DispatcherTable
+    params:
+      default: fast
+      readers:
+        SingleFastTable: fast
+        ToplingZipTable: zip
+      level_writers: [fast, fast, zip, zip, zip, zip, zip, zip]
+WriteBufferManager:
+  wbm:
+    class: WriteBufferManager
+    params:
+      buffer_size: 2560M
+DBOptions:
+  default:
+    write_buffer_manager: "${wbm}"   # → 顶层 WriteBufferManager（本文件中的 wbm）
+    max_background_compactions: 32
+    max_subcompactions: 1
+    max_background_flushes: 2
+    max_total_wal_size: 5G
+    allow_mmap_reads: false
+    manual_wal_flush: true
+    two_write_queues: true
+CFOptions:
+  default:
+    memtable_factory: "${cspp}"      # Topling CSPP MemTable（MemTableRepFactory），见本节上文 Wiki: ToplingCSPPMemTab
+    table_factory: dispatch          # DispatcherTable（引用 TableFactory.dispatch），见本节上文 Home / DispatcherTable 链接
+    num_levels: 7
+    write_buffer_size: 2560M
+    max_write_buffer_number: 4
+    target_file_size_base: 32M
+    level_compaction_dynamic_level_bytes: true
+    disable_auto_compactions: true
+```
+
+迁移时若**所有库共用一套参数**，在 `DBOptions`、`CFOptions` 里各写一个名为 **`default`** 的配置块即可（这也是按路径匹配失败时的最终兜底名）。可参考 [Sui 链上的极简示例](https://github.com/rockeet/sui/blob/use-toplingdb/crates/typed-store/config/topling_sui.yaml) 或仓库 [`sample-conf`](https://github.com/topling/rockside/tree/main/sample-conf)。
 
 但这里有一个根本问题：
 
-**当一台机器上运行多个不同的 DB 实例时，如何让它们使用不同的配置？**
+**当同一进程或同一台机器里跑着多个路径不同的 DB 实例时，如何让它们各取所需的配置？**
 
 答案就在命名空间解析机制中。
 
@@ -95,7 +136,7 @@ Easy Migrate 的配置文件与全功能 SidePluginRepo 是完全相同的格式
 
 ### 3.1 问题场景
 
-假设同一台机器上运行着三个 DB 实例：
+下面三个实例路径不同，却很典型——要么在同一进程里各开一个 DB，要么分布在同一批节点上：
 
 ```
 /data/order/prod/orders/db
@@ -103,43 +144,32 @@ Easy Migrate 的配置文件与全功能 SidePluginRepo 是完全相同的格式
 /data/analytics/prod/metrics/db
 ```
 
-它们有不同的工作负载：
+负载不同，往往需要差异化的 **DBOptions（库级）** 与 **CFOptions（列族级）** 组合（不必死记每一项落在哪一类，只需知道两类都可能要调）：
 
-- `orders/db`：写量大，需要更快的 MemTable 和更多的后台线程
-- `items/db`：读多写少，需要更快的 SST
-- `metrics/db`：批量导入，对写入延迟不敏感
+- **`orders/db`（路径后缀）**：写量大——常见会调大 MemTable / write buffer 等（多在 CFOptions），以及后台 compaction 并行度等（多在 DBOptions）。
+- **`items/db`**：读多写少——常见会偏向更快的 SST / 表格式与块相关参数（多在 CFOptions）。
+- **`metrics/db`**：批量导入——常见会偏向吞吐与 compaction 策略（CFOptions / DBOptions 都可能涉及）。
 
-在传统的 RocksDB 中，如果要区分配置，需要在应用层做判断，根据不同的 dbpath 构造不同的 `DBOptions`。而在 Easy Migrate 下，配置文件是全局的，所有 DB 实例从同一个 Repo 中查找配置。
+在传统接入里，这类差别往往靠**应用代码**按路径分支组装 Options。Easy Migrate 则把这些意图写进**一份全局** JSON/YAML：进程里每个实例照常各自打开库，但都从**同一文件**里按**自己的库路径**解析该用的段落（再配合列族名维度的规则，见 §五）。
 
-这就需要一种机制，让不同路径的 DB 实例能从同一个配置文件中找到属于自己的那份配置。
+于是需要一套规则：只靠**路径字符串**（以及 CF 名），就能稳定区分实例；同时又要支持「**后缀相同**、前缀不同的一批实例默认共用同一段」（见下）。
 
-这里有一个极强的约束：用户代码不做任何修改。这意味着 Easy Migrate 无法从应用程序获取数据库的角色、用途、优先级等任何额外语义信息——唯一能拿到的，就是 `DB::Open()` 调用中天然携带的 db 路径和 ColumnFamily 名称。但反过来看，db 路径本身就是一个天然携带丰富信息的逻辑结构：从根目录开始，机器名、集群标识、业务线、环境（prod/staging）、实例名，层层嵌套，每一层都是一个天然的配置维度。问题转化为：如何用仅有的 db 路径这一条信息，表达出所有这些层级的配置意图。
+**典型意图**：同一进程里按路径做分区或拆业务线时，**同一种库形态**的路径往往 **后缀一致**（例如都以 `orders/db`、`items/db` 结尾），只是 **前缀**（挂载根、租户、集群目录等）随分区而变。这时通常希望 **后缀相同的多实例共用一套 DBOptions/CFOptions**，只维护较短后缀键（如 `orders/db`）即可；若某一前缀下必须例外，再把 **更长的路径限定名**（把多出来的前缀段写进键名）单独开一段，依靠「先尝试更长限定名、命中即停止」覆盖默认值。
+
+这种 **「共用相同后缀」** 的归并与编程语言里按 **namespace（命名空间）** 解析符号时「由更完全的限定名试到更一般的名字」的习惯 **异曲同工**——下文也把路径当作命名空间来读。
+
+Easy Migrate 以 **代码零修改**、**只需要把编译依赖改成 ToplingDB** 为前提：配置里拿不到「这是订单库」「这是审计库」这类标签，只能靠 **引擎已知的库路径** 与 **ColumnFamily 名称**（内置 Default CF 名固定为 **`"default"`**，见 §五、§六）。路径字符串本身往往已编码了机房、租户、业务线、环境等层级；核心问题就是：**如何仅用这一条路径（加上 CF 名），表达你想调的各级意图。**
 
 ### 3.2 核心思路：路径即命名空间
 
-答案就是把数据库路径看作编程语言中的命名空间。
+可以把数据库路径理解成**由外到内的限定名**：路径 **左侧**多对应分区/业务等可变前缀，**右侧后缀**多对应「这一类库」的固定形态（见上一段典型意图）。整体上，**更长**的限定名（含更多左侧段）更「针对某一前缀」，**更短**的后缀键更「跨前缀共用」。匹配配置时，从**整条路径**开始试，再层层去掉最左侧的一段，直到命中配置中的某一项——这和「先找带分区前缀的专用名，再回落到仅后缀的共用名」的直觉一致。
 
-在 C++ 中，全限定名是从最外层到最内层的：
-
-```cpp
-::com::company::project::func   // 全限定名，最左边 :: 是全局作用域
-```
-
-当需要从最精确到最不精确地匹配时，逐级去掉最左边的分量：
-
-```
-::com::company::project::func   最精确（对应绝对路径 / 开头）
-com::company::project::func     去掉全局作用域 ::
-company::project::func          去掉 com
-project::func                   去掉 company
-func                            只剩函数名，最不精确
-```
-
-这和路径的匹配如出一辙：路径 `/data/order/prod/orders/db` 从左侧逐级剥离，得到 `data/order/prod/orders/db`、`order/prod/orders/db`、`prod/orders/db`、`orders/db`、`db`，逐级向外退却。
+例如 `/data/order/prod/orders/db` 会依次尝试（与下一节步骤表一致）  
+`/data/order/prod/orders/db`、`data/order/prod/orders/db`、`order/prod/orders/db`、`prod/orders/db`、`orders/db`、`db`，再必要时落到配置块名 **`default`**（见下文）。
 
 将路径的每一段映射为一个命名空间层级。例如 `/data/order/prod/orders/db` 中，`data` 是最外层，`order` 和 `prod` 是嵌套的中间层，`orders/db` 是最内层的"实体名"。
 
-配置查找就从最精确的 `/data/order/prod/orders/db` 开始，逐级向外退却，直到找到匹配的配置。
+配置查找从**最长**限定名开始，沿 §3.3 的规则逐步去掉最左段、得到**越来越短的后缀键名**依次尝试，直到命中为止。
 
 ### 3.3 具体的查找规则
 
@@ -157,9 +187,9 @@ db                           第 6 步：只剩 basename
 "default"                    第 7 步：以上都不匹配时的最终兜底
 ```
 
-为什么是从左侧剥，而不是从右侧（像 `parent_path()` 那样）？
+为什么从路径**左侧**缩短，而不是从末尾一层层往上揭？
 
-**因为左侧是外层命名空间，右侧是内层（实体）。** 在命名空间解析中，全限定名 `::com::company::project::Table` 的最左边 `::` 是全局作用域，对应绝对路径的 `/`；`Table` 是实体。从全限定名退到全局范围，是逐级去掉最左边的分量。如果从右边剥，第一步就去掉了实体名 `Table`，后面拿的路径前缀去当配置 key 就没有意义了。
+**因为左侧对应部署拓扑的外层（机房、业务线、环境），右侧才是「这一个库」本身。** 若从右边删，第一步就去掉了最能区分实例的那段路径，剩下的前缀无法表达「同一业务线下的不同库」这类常见需求。
 
 ---
 
@@ -179,28 +209,32 @@ db                           第 6 步：只剩 basename
       "max_write_buffer_number": 4
     },
     "prod/orders/db": {
-      "max_background_compactions": 8
+      "target_file_size_base": "64M"
     }
   }
 }
 ```
 
-追踪 `/data/order/prod/orders/db` 的 DBOptions 查找：
+追踪 `/data/order/prod/orders/db` 的 CFOptions 查找（示例 JSON 仅有 `CFOptions`）：
 
 ```
 第 1 步：/data/order/prod/orders/db    ×
 第 2 步：data/order/prod/orders/db     ×
-第 3 步：order/prod/orders/db          ×    （repo 中无此 key）
-第 4 步：prod/orders/db                ✓   命中 max_background_compactions=8
+第 3 步：order/prod/orders/db          ×    （配置中未定义该键）
+第 4 步：prod/orders/db                ✓   命中 target_file_size_base=64M
 ```
 
 查找在此停止。`orders/db` 级别的 `write_buffer_size` 不会被匹配到，因为查找在 `prod/orders/db` 就已经停下了。
 
-### 4.2 Shadow 机制
+### 4.2 同一路径查找链上：命中即停止
 
-Shadow 是指内部（更精确的）命名空间的配置阻断外部（较不精确的）配置传播的能力。
+Easy Migrate 从**整条路径对应的限定名**开始尝试配置键（每一步去掉路径**最左侧**一段，等价于依次尝试越来越短的**后缀形态键名**）：**第一次命中某个已定义的键后，查找就结束了**，更短后缀上的键**不会再被尝试**，因此也**不会**与已命中块做「多段路径键之间的字段合并」。这与 §3.1 的意图一致：**默认靠较短后缀键跨前缀共用**；只有需要按分区/业务前缀例外时，才把更长限定名单独写出来。
 
-假设有一个全局配置定义在 `orders/db` 级别：
+这与「更精确的条目挡住外层共用配置」不是一回事：**只有落在同一条缩短链上的键才会相互排斥**；若某键压根不会出现在该实例的尝试序列里（例如实例路径末尾是 `…/orders`，链上永远不会出现 `orders/db` 这一段），则谈不上「被挡住」，只是**从未参与查找**。
+
+下面示例刻意使用同一路径族 `…/orders/db`，使 **§3.1 所说的「后缀共用」键** `orders/db` 与 **带更多前缀段的专用覆盖键** `sensitive/audit/orders/db` **出现在同一条查找链上**：
+
+跨分区共用的段落写在仅含后缀的 `orders/db`：
 
 ```json
 {
@@ -213,7 +247,7 @@ Shadow 是指内部（更精确的）命名空间的配置阻断外部（较不�
 }
 ```
 
-现在有一个路径为 `/data/sensitive/audit/orders` 的实例，审计要求完全禁用后台 compaction。只需在更精确的位置定义配置：
+审计库路径为 `/data/sensitive/audit/orders/db`，需要在仍保留「同一查找链」的前提下，对这一前缀下的实例单独覆盖少数字段时，在配置键里写出 **比共用后缀更长** 的限定名 `sensitive/audit/orders/db`（把分区差异写进键）；命中后会提前结束查找，**不会**再落到跨分区共用的 `orders/db`：
 
 ```json
 {
@@ -222,25 +256,26 @@ Shadow 是指内部（更精确的）命名空间的配置阻断外部（较不�
       "write_buffer_size": "256M",
       "max_write_buffer_number": 4
     },
-    "sensitive/audit/orders": {
+    "sensitive/audit/orders/db": {
       "disable_auto_compactions": true
     }
   }
 }
 ```
 
-查找 `/data/sensitive/audit/orders` 的配置：
+查找 `/data/sensitive/audit/orders/db` 时，前几步未定义则继续缩短，直到：
 
 ```
-/data/sensitive/audit/orders    ×
-sensitive/audit/orders          ✓ 命中 disable_auto_compactions=true
+/data/sensitive/audit/orders/db    ×
+data/sensitive/audit/orders/db     ×
+sensitive/audit/orders/db          ✓ 命中 disable_auto_compactions=true
 ```
 
-`orders/db` 级别的配置根本不会被看到。这就是 shadow——内部作用域 shadow 了外部作用域。
+查找在此停止，**更短后缀**上的 `audit/orders/db`、`orders/db`、`db` 等键**都不会再被尝试**，故共用后缀键 `orders/db` 里的 `write_buffer_size` **不会被合并进来**。若既要沿用 `orders/db` 中多数字段、又要在某一前缀（如审计分区）下少数字段覆盖，应在专用条目里通过 **`template` / `${template}`** 等机制显式继承共用片段（见 [Wiki: Template Object](https://github.com/topling/rockside/wiki/Template-Object)），而不是依赖多次路径命中自动拼在一起。
 
-### 4.3 完备性定理
+### 4.3 一眼看清「能配到哪一级」
 
-对于任意一个 DB 路径，其命名空间解析的查找空间覆盖了所有精度的配置表达。以 `/data/order/prod/orders/db` 为例，路径被分解为根 `/` 和 5 个分量，查找逐级退却：
+对任意库路径，**每次去掉最左侧一段路径分量**（见 §3.3），用得到的字符串依次去配置里找同名 key，总有一档能对上；以 `/data/order/prod/orders/db` 为例，路径可拆成根 `/` 与 5 段，查找顺序为：
 
 ```
 步骤  配置 key
@@ -254,21 +289,19 @@ sensitive/audit/orders          ✓ 命中 disable_auto_compactions=true
   7   "default"                     ← 最终兜底
 ```
 
-每一级都可以独立配置。ColumnFamily 在此基础上增加了 CF 名称维度，通过 `prefix:cf_name` → `prefix:default`（仅当 cf_name 不是 "default" 时）的两级回退，实现了从最精确（特定路径 + 特定 CF）到最通用（裸 "default"）的完整覆盖。
-
-这意味着：**任何精度级别的配置需求，都可以在这个框架中表达。**
+要为 **ColumnFamily** 套不同参数时，在路径后面再接 `:列族名` 按另一套规则试，见下一章。
 
 ---
 
 ## 五、ColumnFamily 的查找
 
-ColumnFamily 的配置查找比 DBOptions 多一个维度：CF 的名称。
+ColumnFamily 的配置查找比 DBOptions 多一个维度：**列族名**。说明：RocksDB 每个库都有一个 **Default Column Family**，引擎约定其列族名**固定为 `"default"`**，并非业务像给自定义列族那样另行起名。
 
-对某个 CF 名为 `mycf` 的 ColumnFamily，查找分两级，每级内部先走路径前缀、再尝试裸名（不带路径前缀）：
+对某个 CF 名为 `mycf` 的 ColumnFamily，查找分两级，每级内部先按 **与 §3.3 相同的路径后缀链**（由长到短）在键名后接 `:mycf` 尝试，最后再试不带路径的裸名 `mycf`：
 
 **第一级：带 CF 名的配置**
 
-依次尝试所有路径前缀加上 `:mycf` 后缀，最后尝试裸 `mycf`：
+依次在 **§3.3 路径后缀链的每一档**后拼接 `:mycf` 尝试，最后再试裸名 `mycf`：
 
 ```
 /data/order/prod/orders/db:mycf
@@ -280,9 +313,9 @@ db:mycf
 mycf                              ← 裸名兜底
 ```
 
-**第二级：default 配置**
+**第二级：回退到内置 Default CF 的配置**
 
-如果第一级无一命中，且 `mycf ≠ "default"`，则用同样的方式查找 `default`：
+如果第一级无一命中，且当前列族名 **`mycf` 不是引擎自带的 `"default"`**（即你在查的是业务列族），则用同样的方式再查一遍，把后缀换成 **`default`**——这里的 `"default"` 指的是 **Default Column Family 的固定名字**，用来继承「默认列族」上的 CFOptions：
 
 ```
 /data/order/prod/orders/db:default
@@ -294,31 +327,23 @@ db:default
 default                           ← 裸名兜底
 ```
 
-当 CF 名字本身就是 "default" 时，第一级已经覆盖了所有情况，不需要进入第二级。
+当正在配置的就是 **内置 Default CF**（名字只能是 `"default"`）时，第一级查找已经走完 **§3.3 整条路径后缀链**，**不应再进入第二级**去重复做一次「再回退到 default」。
 
-这样设计允许非常精细的控制粒度——可以为一个特定路径下的特定 CF 定制参数，也可以让所有 CF 共享同一份 default 配置。
+这样设计允许非常精细的控制粒度——可以为一个特定路径下的特定列族定制参数，也可以让业务列族在缺省配置时**沿用同一路径下针对内置 Default CF（名 `"default"`）写好的那一段**。
 
-ColumnFamily 的动态创建和删除在完整 SidePluginRepo 中也有完善的支持，详见 [Wiki: Dynamic Create Drop ColumnFamily](https://github.com/topling/rockside/wiki/Dynamic-Create-Drop-ColumnFamily)。
+列族的动态创建与删除在完整集成路径中有专门说明，详见 [Wiki: Dynamic Create Drop ColumnFamily](https://github.com/topling/rockside/wiki/Dynamic-Create-Drop-ColumnFamily)。
 
 ---
 
-## 六、"default" 的特殊处理
+## 六、写配置时分清三种 `"default"`
 
-### 6.1 一个小陷阱
+字符串 **`"default"`** 在配置文件里会出现三种含义，写键名时不要搞混：
 
-"default" 这个名字一个有意思的问题：它既是兜底配置的名字，又可能是一个真实的 DB 路径名或 ColumnFamily 名。比如一个实例的 dbpath 可能就是 `/data/prod/default`，或者 DB 的默认 ColumnFamily（名字就是"default"）。
+1. **`DBOptions` / `CFOptions` 下的配置块名**：表示「没有更细的命中就用这一段」，常用作全局默认。
+2. **磁盘路径里的一段目录名**：例如 `/data/prod/default`，只是路径字面量。
+3. **RocksDB 内置 Default Column Family 的名字**：引擎固定为 **`"default"`**，不是业务给自定义列族起的名字。
 
-此时，"default" 已经在命名空间遍历中被当作合法名称尝试过了。如果再重复一次兜底查找，就是纯粹的浪费——尽管结果等效，但这种重复意味着命名的语义被不必要地模糊了。
-
-### 6.2 如何避免
-
-解决思路是对 DB 端和 CF 端分别做一次判断：如果路径最后一段或 CF 名已经是 "default"，就跳过后续的兜底 fallback，不再重复查找。
-
-这样，无论用户的命名是什么，查找链都只走必要的路径，没有冗余步骤。
-
-### 6.3 启示
-
-任何回退机制中，sentinel 值都可能与输入值空间有交集。设计时需要考虑这个交集。"default" 的双重身份提醒我们：**fallback sentinel 也是一个合法的输入值，去重不是优化，而是正确性的一部分。**
+**实操**：路径 basename 已是 `default` 时，不要再叠一层无意义的同名兜底；正在为**内置 Default CF**写匹配规则时，走完第一级路径 × `:default` 链即可，不必再「第二次回退到 default CF」。
 
 ---
 
@@ -332,8 +357,7 @@ ColumnFamily 的动态创建和删除在完整 SidePluginRepo 中也有完善的
 {
   "DBOptions": {
     "default": {
-      "max_background_compactions": 8,
-      "db_write_buffer_size": "2560M"
+      "max_background_compactions": 8
     }
   },
   "CFOptions": {
@@ -347,9 +371,9 @@ ColumnFamily 的动态创建和删除在完整 SidePluginRepo 中也有完善的
 
 所有 DB 实例都匹配到 "default"，所有 CF 都匹配到 "default"。这是迁移代价较低的方式：用户只需要写一份配置，设一个环境变量，重启即可。
 
-### 7.2 按实例名区分
+### 7.2 按路径尾缀区分（如 `orders/db`）
 
-当需要为不同的表定制配置时，在 basename 级别定义：
+当需要为不同库形态定制配置时，常用 **多段路径尾缀** 做键（例如下面的 `orders/db`、`items/db`，与 §3.1「后缀共用」一致）：
 
 ```json
 {
@@ -369,13 +393,13 @@ ColumnFamily 的动态创建和删除在完整 SidePluginRepo 中也有完善的
 }
 ```
 
-- `/data/any/prefix/orders/db` → 匹配 `orders/db`，获得更大的 MemTable 和更多 flush 并发
+- `/data/any/prefix/orders/db` → 匹配 `orders/db`，获得更大的 MemTable / write buffer（示例里主要靠 `write_buffer_size` 与 `max_write_buffer_number`）
 - `/data/any/prefix/items/db` → 匹配 `items/db`，获得更大的 SST 文件
 - 其他所有实例 → 匹配 `default`，使用标准的 256M MemTable
 
-### 7.3 按路径前缀分组
+### 7.3 按较长路径限定名分组
 
-对于更复杂的部署，可以在中间层级共享配置，实现集群/业务线级别的差异化。假设 DB 路径按业务线组织：
+对于更复杂的部署，可以用 **更长的路径限定名**（键名里包含更多路径段）区分业务线或中间目录层级，与 §3.1「必要时长限定名覆盖」一致。假设 DB 路径按业务线组织：
 
 ```
 /data/order/db/orders/db
@@ -383,17 +407,17 @@ ColumnFamily 的动态创建和删除在完整 SidePluginRepo 中也有完善的
 /data/analytics/db/metrics/db
 ```
 
-在 `order/db` 这个中间层级定义配置，该业务线下所有实例都能命中：
+在路径键中使用包含业务线段的限定名（如下例中的 `order/db/…`、`analytics/db/…`），即可让该业务线下的各实例分别命中对应条目：
 
 ```json
 {
   "CFOptions": {
     "order/db/orders/db": {
-      "max_background_compactions": 16,
+      "max_write_buffer_number": 8,
       "level_compaction_dynamic_level_bytes": false
     },
     "order/db/items/db": {
-      "max_background_compactions": 4
+      "max_write_buffer_number": 2
     },
     "analytics/db/metrics/db": {
       "disable_auto_compactions": true,
@@ -407,11 +431,11 @@ ColumnFamily 的动态创建和删除在完整 SidePluginRepo 中也有完善的
 - `/data/order/db/items/db` 的查找链中会命中 `order/db/items/db`
 - `/data/analytics/db/metrics/db` 的查找链中会命中 `analytics/db/metrics/db`
 
-这样不同业务线的实例使用不同的配置，配置集中管理，修改一个 JSON 文件即可影响所有对应的实例。
+这样不同业务线的实例使用不同的配置，配置集中管理，修改同一份 JSON/YAML 即可影响所有对应的实例。
 
-### 7.4 Sentinel 隔离
+### 7.4 给单个库单独一条配置（精确命中）
 
-某审计实例要求完全禁用后台 compaction，且不使用任何继承来的配置：
+某审计实例要求完全禁用后台 compaction，且在同一路径查找链上只使用本条精确键（命中后即停止，更短后缀上的键不会再被尝试）：
 
 ```json
 {
@@ -424,13 +448,13 @@ ColumnFamily 的动态创建和删除在完整 SidePluginRepo 中也有完善的
 }
 ```
 
-这个实例会在第一步 `/data/compliance/audit/db` 没匹配到，但在第二步 `compliance/audit/db` 匹配到配置，后续所有更外层的配置都不会被看到。这就实现了完全的配置隔离。
+配置写在 `compliance/audit/db` 这一档即可命中 `/data/compliance/audit/db`。查找命中后即停止，**同一条缩短链上**更短后缀处的条目不会被读到；若另有写在其他路径形态下的「共用」键，本来就不在该实例的尝试序列里，则与本次命中无关。
 
 ### 7.5 显式排除
 
-有些时候，用户希望某个 DB 或 CF 完全不受 Easy Migrate 配置的影响——应用程序中已经通过代码设置了期望的参数，不希望被配置文件覆盖。
+有些时候，用户希望某个 DB 或 CF 完全不受 Easy Migrate 配置的影响——实例侧已有既定参数，不希望再被这份全局配置文件覆盖。
 
-利用命名空间解析"命中即停止"的规则，在适当的层级定义一个空对象 `{}`即可：
+利用命名空间解析「命中即停止」的规则，在适当的层级定义一个空对象 `{}`即可：
 
 ```json
 {
@@ -449,61 +473,24 @@ ColumnFamily 的动态创建和删除在完整 SidePluginRepo 中也有完善的
 }
 ```
 
-对于路径为 `/data/special/db` 的实例，查找链走到 `special/db` 即命中，空对象不覆盖任何参数，DB 完全使用应用程序代码中设置的原始值。该 DB 下的 CF `mycf` 同理——`special/db:mycf` 命中空对象，不会 fallback 到外层 `default` 中定义的配置。
-
-这本质上是 Sentinel 隔离的一个特例——用空对象充当"阻断器"，在不引入新参数的前提下完成隔离。
+对于路径为 `/data/special/db` 的实例，查找在 `special/db` 命中空对象后**不再向下合并**，库级选项保持命中前的既有行为。该库下的 CF `mycf` 同理：`special/db:mycf` 命中空对象后，不会再回落到配置块名 **`default`** 下的那段 CF 配置去填充。
 
 ---
 
-## 八、局限性与迁移路径
+## 八、推荐迁移步骤
 
-### 8.1 Easy Migrate 的局限性
+### 8.1 开始前记住这几条
 
-Easy Migrate 路径下用户代码没有修改，仍然只是调用 `DB::Open()`，因此无法触达那些需要额外 API 调用的功能：
+- 面板、监控、[在线改配置](https://github.com/topling/rockside/wiki/Online-Change-Options) 能不能用，取决于**你有没有在 YAML/JSON 里写 `http`、Statistics 等**，以及 **`auto_start_http` 是否打开**，与「是不是 Easy Migrate」无关。
+- 开了面板后，**进程里正在使用的数据库实例**会**自动出现在 Web 面板**中，一般不必为展示去改代码。
+- 自定义插件、[分布式 Compact](https://github.com/topling/rockside/wiki/Distributed-Compaction) 按专题 Wiki 做。**新项目请直接用 SidePluginRepo**，见 [Wiki: 101](https://github.com/topling/rockside/wiki/101)；存量若要把实例手工挂进仓库，可参考 [Wiki：复杂场景集成迁移](https://github.com/topling/rockside/wiki/Migrate-Complex-Open-DB-Code)。
 
-**无 WebView 可观测性**
+### 8.2 新项目 vs 存量项目
 
-完整 [SidePluginRepo 内置了 WebView](https://github.com/topling/rockside/wiki/WebView)，通过浏览器可以直接查看：
+- **新项目**：以 **SidePluginRepo** 完整集成为主路径，按 [Wiki: 101](https://github.com/topling/rockside/wiki/101)、[Compile And Install](https://github.com/topling/rockside/wiki/Compile-And-Install) 落地。
+- **存量项目**：可先用 **Easy Migrate** 验证（**代码零修改**，**只需要把编译依赖改成 ToplingDB**）；后续若改为程序内托管 SidePluginRepo，**同一份配置文件可直接复用**，不必推倒重来。
 
-- 每个 CF 的实时状态（SST 文件数、pending compaction 字节数等）
-- 各个插件的配置细节
-- 各 Level Compact 状态的[可视化图标](https://github.com/topling/rockside/wiki/Compaction-Icons)展示
-- 统计信息的实时图表
-- 通过 [HTTP 命令](https://github.com/topling/rockside/wiki/Http-Command-Manual-Compaction)发起手动 Compact/Flush
-
-WebView 的启动需要在用户代码中显式配置，Easy Migrate 路径下无法额外调用这些 API。
-
-**无 Prometheus 监控指标**
-
-完整的 SidePluginRepo 可以暴露 Prometheus 格式的指标，[接入 Grafana Dashboard](https://github.com/topling/rockside/wiki/grafana%E5%B1%95%E7%A4%BAtoplingdb%E8%BF%90%E8%A1%8C%E6%8C%87%E6%A0%87-%E6%89%8B%E5%8A%A8%E9%85%8D%E7%BD%AE)，可以监控每个 Level 的 SST 大小、Compaction 吞吐量、Write Stall 次数等数百个指标。这同样需要修改代码来配置和启用。
-
-**无在线热更新**
-
-完整 SidePluginRepo 的 [WebView 支持在线修改配置](https://github.com/topling/rockside/wiki/Online-Change-Options)，通过 `/db/strings` 接口 POST 新的 DBOptions/CFOptions 参数，不需要重启进程。这意味着可以在不影响服务的情况下调整 block cache 大小、更改 compaction 策略、调整压缩参数。Easy Migrate 路径下，由于没有 WebView 服务，每次配置变更都需要重启。
-
-**无分布式 Compact**
-
-ToplingDB 的[分布式 Compact](https://github.com/topling/rockside/wiki/Distributed-Compaction)（Dcompact）将 compaction 卸载到专用的 worker 节点上运行，可以降低本机的 CPU 和 IO 负载。分布式 Compact 的启用需要在用户代码中对 DcompactEtcd 进行配置，Easy Migrate 路径下无法额外调用这些 API。
-
-**无自定义插件**
-
-完整 SidePluginRepo 允许通过 [AnyPlugin 机制](https://github.com/topling/rockside/wiki/AnyPlugin)注册自定义的 TableFactory、MemTableRepFactory、Comparator、MergeOperator、[CompactionFilterFactory](https://github.com/topling/rockside/wiki/CompactionFilterFactory-As-SidePlugin) 等。Easy Migrate 路径下用户代码没有修改，无法调用插件注册 API。
-
-### 8.2 为什么还要使用 Easy Migrate？
-
-既然 Easy Migrate 无法直接触达这些高级功能，为什么还要设计这条路径？
-
-**答案是：迁移成本。**
-- Easy Migrate 只需要一个环境变量 + 一个 JSON 文件
-- 配置文件与全功能 SidePluginRepo 格式完全相同
-- 通过环境变量注入，对应用程序代码透明
-- 对已经使用 RocksDB 的用户，改动很小
-
-完整的 ToplingDB 使用流程（编译、安装、配置 SidePluginRepo）可以参考 [Wiki: 101](https://github.com/topling/rockside/wiki/101) 和 [Wiki: Compile And Install](https://github.com/topling/rockside/wiki/Compile-And-Install)。用户只需修改少量代码，就能触达全部功能。
-
-这就像编程语言中的"默认参数"——你可以先写一个简单的函数调用，跑通之后再逐步添加更多特性。
-
-### 8.3 渐进式迁移建议
+### 8.3 分阶段怎么做
 
 **第一阶段：Easy Migrate 快速验证**
 
@@ -511,36 +498,24 @@ ToplingDB 的[分布式 Compact](https://github.com/topling/rockside/wiki/Distri
 export TOPLINGDB_EASY_MIGRATE_CONF=./easy_conf.json
 ```
 
-验证 ToplingDB 在已有工作负载下的性能表现。此时已经获得了 CSPP MemTable、ToplingZipTable 等核心性能改进。
+验证 ToplingDB 在已有工作负载下的性能表现。配置里若已启用 CSPP MemTable、ToplingZipTable 等组件，即可在这一阶段得到对应的性能改进。
 
 **第二阶段：引入可观测性**
 
-改用 API 方式加载配置文件（而非环境变量），从而触达完整的 SidePluginRepo 功能，加入 HTTP 服务器和 Statistics 配置。通过 [WebView](https://github.com/topling/rockside/wiki/WebView) 和 [Prometheus 指标](https://github.com/topling/rockside/wiki/grafana%E5%B1%95%E7%A4%BAtoplingdb%E8%BF%90%E8%A1%8C%E6%8C%87%E6%A0%87-%E6%89%8B%E5%8A%A8%E9%85%8D%E7%BD%AE)来理解系统的实际行为，找到瓶颈。
+在 **继续用 Easy Migrate** 的前提下，于同一配置文件中加入 `http`、`auto_start_http: true` 与 Statistics 等，即可打开 [WebView](https://github.com/topling/rockside/wiki/WebView) 与 [Prometheus / Grafana](https://github.com/topling/rockside/wiki/grafana%E5%B1%95%E7%A4%BAtoplingdb%E8%BF%90%E8%A1%8C%E6%8C%87%E6%A0%87-%E6%89%8B%E5%8A%A8%E9%85%8D%E7%BD%AE)，**代码零修改**即可。若准备做成长期形态、要在程序里托管 SidePluginRepo 或多语言 Binding，**宜按 [Wiki: 101](https://github.com/topling/rockside/wiki/101) 直接上新项目推荐路径**，不必长期停在「只为存量省事」的集成方式上。
 
 **第三阶段：启用在线热更新**
 
-利用 SidePluginRepo 的[动态配置能力](https://github.com/topling/rockside/wiki/Online-Change-Options)，在不重启的情况下微调参数。针对不同业务线的差异化需求，通过命名空间解析自然隔离。
+利用内置Web提供的[动态改参能力](https://github.com/topling/rockside/wiki/Online-Change-Options)，在不重启的情况下微调参数。不同业务线通过本文命名空间机制自然隔离。
 
 **第四阶段：引入分布式 Compact**
 
-对于 compaction 成为瓶颈的场景，配置 [Dcompact](https://github.com/topling/rockside/wiki/Distributed-Compaction) 将 compaction 卸载到 worker 集群。这一步通常在规模较大的场景下才有必要。
+Compaction 成为瓶颈时，可配置 [Dcompact](https://github.com/topling/rockside/wiki/Distributed-Compaction) 把压缩卸载到 worker 集群。**自定义 Compaction 过滤等**按 [CompactionFilterFactory As SidePlugin](https://github.com/topling/rockside/wiki/CompactionFilterFactory-As-SidePlugin) 接入后，可与 Easy Migrate **同时采用**；关键是 worker 集群能使用**同一套配置语义**参与远端压缩。
 
-每个阶段都可以独立交付价值，用户可以根据自身需要决定停在哪个阶段。这就是 Easy Migrate 的设计哲学——**让第一步更简单，但为后续的演进保留空间**。
+每个阶段都可以停在任意一步；不必一次做完。
 
 ---
 
-## 九、命名空间解析的启发
+## 九、一条规则记牢
 
-回到命名空间解析这个机制本身，它在设计上的几个要点值得总结。这一机制的整体架构背景和设计动机，在 [Wiki: Motivation To Solution](https://github.com/topling/rockside/wiki/Motivation-To-Solution) 中有更详细的阐述。
-
-回过头看，这个设计的核心规则只有一条：把 DB 路径当命名空间，逐级剥掉最左边的分量去匹配配置，命中即停止。规则本身极其简单，但它自然涌现出第七章描述的全部场景——全局默认（"default"）、实例级定制（basename）、分组共享（中间前缀）、完全隔离（精确命中）、显式排除（空对象阻断），以及 CF 级别的细粒度控制。没有引入优先级数字，没有继承声明语法，没有额外的匹配规则。用户需要做的一切，就是按照路径的层级直觉去组织配置文件。好的设计往往如此：**一条简单规则，覆盖所有场景，用户无需学习额外的概念就能精确预测系统行为。**
-
-具体来说，这个设计体现了几个要点：
-
-**确定性大于智能性。** 查找链是线性的、确定的。一旦命中就停止，不合并、不继承、不推测。这让用户可以精确预测系统的行为。
-
-**完备性来自结构。** 路径本身就是层级结构，利用这种自然结构就得到了完备的配置表达能力。不需要额外引入复杂的匹配规则。
-
-**Shadow 是副作用。** Shadow 能力不是故意设计的特性，而是"最精确优先"规则的必然结果。好的架构设计往往如此：简单规则推出强大能力。
-
-**边界值需要特别关注。** "default" 的双重身份是审查了多轮才发现的。任何回退机制中的 sentinel 值都是潜在的陷阱，因为它天然地和输入空间有交集。
+**从库的完整路径开始，每次去掉最左边一段路径分量，去配置里找有没有同名 key；一旦命中就停止，不再与链上更短后缀处的配置块合并。** 全局兜底再用配置块名 **`default`**；列族再在 **同一路径后缀链**的每一档后接 `:列族名` 尝试，业务列族还可沿该链回退到各档的 **`:default`**（内置 Default CF 的固定名）。需要背景可读 [Motivation To Solution](https://github.com/topling/rockside/wiki/Motivation-To-Solution)。
