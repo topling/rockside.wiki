@@ -1,3 +1,5 @@
+## [English Version](https://github.com/topling/sideplugin-wiki-en/wiki/Easy-Migrate-Without-Code-Change)
+
 # Easy Migrate to ToplingDB: 全功能，代码零修改
 
 ## 一、背景：ToplingDB 的两种使用方式
