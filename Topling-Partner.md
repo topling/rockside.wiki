@@ -2,24 +2,41 @@
 
 # Topling Partner
 
-## 1. 获取 topling 私有仓库的访问权限
-联系 [topling](https://topling.cn) 工作人员（contact (at) topling.cn），将您的 github 账号告知我方，我们把您添加到我们的 github 仓库，从而使您拥有访问 topling github **私有仓库**的访问权限。
+## 1. 获取私有组件源码的访问权限
 
-您需要在您的 github 账号中添加公钥（\~/.ssh/id_rsa.pub），这样您就可以免密码直接 clone topling github 的**私有仓库**。
+企业版及私有组件源码访问，请联系 [Topling](https://topling.cn)（contact (at) topling.cn），并提供您的 GitHub 账号，由 Topling 确认相应仓库的访问权限。
 
-[ToplingDB](https://github.com/topling/toplingdb) 在 Makefile 中会自动 clone topling github 的私有仓库（用的是 git@ 协议，所以只要拥有访问权限，在自己的 github 账号中添加公钥是最方便的方法）。
+通过 SSH URL 访问已获授权的仓库时，需要在 GitHub 账号中配置 SSH 公钥。当前 Makefile 默认通过 `git@github.com:rockeet/topling-rocks` 获取 `topling-rocks`，通过 HTTPS 获取 `cspp-memtable`；访问方式并非全部都是 SSH。
 
-## 2. 获取 & 编译 ToplingDB
-大部分私有仓库通过 ToplingDB 的 Makefile 自动 clone，所以需要相应的访问权限，如果没有权限，自动 clone 会失败，该模块就被忽略，ToplingDB 仍会成功编译，只是编译产物(librocksdb.so)中不会包含相应组件。———这也是 SidePlugin 体系的一个独特优势。
+## 2. 获取与编译 ToplingDB
 
-参考 [ToplingDB db_bench 的编译、运行方法](https://github.com/topling/toplingdb#run-db_bench)。
+参考 [编译与安装](Compile-And-Install) 和 [ToplingDB 快速开始](https://github.com/topling/toplingdb#quick-start)。
 
-## 3. 对 Partner 开放的私有仓库
+当前构建默认启用 `WITH_TOPLING_ROCKS=1` 和 `WITH_CSPP_MEMTABLE=1`。没有相应私有源码时，Makefile 还提供下载预编译试用对象的路径：
 
-github 仓库 | wiki 文档
-------------|---------------
-[topling-rocks](https://github.com/rockeet/topling-rocks)|[ToplingZipTable](ToplingZipTable)
+- ToplingZipTable Builder：`top_zip_table_builder.o`。
+- CSPP MemTable：`cspp_memtable.o`。
 
-目前 topling-rocks 是唯一尚未开源的仓库，其中仅包含 ToplingZipTableBuilder，ToplingZipTableReader [已经开源](https://github.com/topling/topling-zip_table_reader)。从而开源社区版可以读取 ToplingZipTable 的 SST，但不能创建 ToplingZipTable 的 SST。
+因此，没有私库访问权限不等于构建中一定没有这些组件；也不能将社区版与企业版的区别概括为“仅不能创建 ToplingZipTable SST”。试用对象需要能够下载，并与当前构建配置匹配。
 
-ToplingZipTable 一般配置在 DispatcherTable 中，所以当 ToplingZipTableFactory 因为缺少 ToplingZipTableBuilder 而无法创建 SST 时，DispatcherTable 会退而求其次，使用 default TableFactory。
+如需明确禁用这两种组件，在构建和安装命令中都传入：
+
+```bash
+WITH_TOPLING_ROCKS=0 WITH_CSPP_MEMTABLE=0
+```
+
+这两个变量是 `make` 参数，不是独立命令。关闭 Topling Rocks 时必须同时关闭 CSPP MemTable；反过来，可以保留 Topling Rocks 而单独关闭 CSPP MemTable。
+
+## 3. 相关组件
+
+| 仓库 | 作用 |
+|---|---|
+| [topling-rocks](https://github.com/rockeet/topling-rocks) | 私有的 [ToplingZipTable](ToplingZipTable) Builder 实现 |
+| [cspp-memtable](https://github.com/topling/cspp-memtable) | 私有的 [CSPP MemTable](ToplingCSPPMemTab) 实现 |
+| [topling-zip_table_reader](https://github.com/topling/topling-zip_table_reader) | 开源的 ToplingZipTable Reader |
+
+ToplingZipTable Reader 可以读取已有的 ToplingZipTable SST；创建此格式的 SST 需要链接 Builder 实现（私有源码构建或预编译试用对象）。
+
+ToplingZipTable 通常配置在 DispatcherTable 中。未链接 Builder 时，ToplingZipTableFactory 的 `NewTableBuilder` 返回空指针；DispatcherTable 会改用配置中的 `default` TableFactory。该默认工厂必须具备创建 SST 的能力。
+
+以上构建行为对应 ToplingDB 的 [Makefile](https://github.com/topling/toplingdb/blob/memtable_as_log_index/Makefile)；源码访问和企业版使用事宜仍请联系 Topling。

@@ -19,7 +19,7 @@ ToplingZipTable **压缩**的计算开销较大（大约是 zstd 的两倍），
 localTempDir     | string | /tmp  | ToplingZipTable SST 创建过程中会用到临时文件，这里指定临时文件目录，<span></span>$$\color{red}{该目录必须已经存在}$$
 enableStatistics | bool   | true  | 是否对 SST 的 Get 操作进行性能测量
 keyPrefixLen     | int    | 0     | MyRocks 等 DB 系统使用固定长度的前缀（一般为 4）来区分不同的表或索引，不同的表或索引，其数据特征一般不同，应使用不同的压缩方案
-checksumLevel    | int    | 0     | 0: 不启用 checksum<br/>1: 只对元数据启用 checksum<br/>2: 对每条数据单独 checksum<br/>3: 对整个文件整体 checksum
+checksumLevel    | int    | 1     | 0: 不启用 checksum<br/>1: 只对元数据启用 checksum<br/>2: 对每条数据单独 checksum<br/>3: 对整个文件整体 checksum
 warmupLevel      | enum   | kIndex | 打开 SST 时预热文件（加载到内存）<br/>kNone: 不预热<br/>kIndex: 预热 index<br/>kValue: 预热整个文件（包括 value 内容）
 debugLevel       | int    | 0     | 主要是为测试
 sampleRatio      | float  | 0.03  | 采样率，因为 Value 的全局压缩需要采样
@@ -39,7 +39,7 @@ bytesPerBatch      | int  | 256K  | 压缩 Value 时，Pipeline 中每个 Task �
 recordsPerBatch    | int  | 500   | 压缩 Value 时，单个 Batch 中所有 value 的数量上限
 entropyAlgo        | enum | kNoEntropy | 使用全局字典压缩 Value 之后再使用熵编码压缩一次，熵编码的压缩收益很小，但是解压/读取的开销很大，所以默认关闭，不建议开启。其它可选值：kHuffman, kFSE
 offsetArrayBlockUnits |int| 0     | 变长 Value 的定位通过 Offset 数组来实现，长度通过相邻 Offset 求差，该数组可以使用 PForDelta 压缩，该选项用来配置每个 PForDelta 压缩块的元素数量。0 表示不压缩；要压缩，首选 128, 还可设为 64, 不可设为其它值
-minDictZipValueSize| int  | 30    | 平均 Value 长度小于该值时，不压缩
+minDictZipValueSize| int  | 15    | 平均 Value 长度小于该值时，不压缩
 keyRankCacheRatio  | float | 0    | 用来加速 ApproximateOffsetOf, 设为 0 表示禁用，非零表示 Cache 从总体中的采样率
 acceptCompressionRatio | float | 0.8 | $$\frac{压缩后}{压缩前}$$ 表示的 Value 的压缩率太差时，放弃压缩
 nltAcceptCompressionRatio | float | 0.4 | NestLoudsTrie 的压缩率太差时，放弃使用该索引，改用其它类型的索引

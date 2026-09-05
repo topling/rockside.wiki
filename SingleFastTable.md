@@ -27,7 +27,7 @@ SingleFastTable 是通过 SidePlugin 进行配置的，在(yaml)配置文件中�
       # sst 中 value 的平均长度满足条件时，使用 pread，否则使用 mmap
       minPreadLen:  -1 # 默认 -1, 表示不使用 pread
       maxPreadLen: 32K # 除作为 pread 条件之外，使用 mmap 且当前 value 大于该配置时，执行 madivise(POPULATE_READ)
-      minPreadLevel: 1 # 当 sst 在 LSM 中所处的 level 大于等于该配置时，使用 pread
+      minPreadLevel: 1 # 当 sst 在 LSM 中所处的 level 大于等于该配置时，使用 pread（当前实现默认值为 2）
       debugLevel: 0 # 默认 0
 ```
 # 索引结构

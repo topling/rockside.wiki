@@ -1,12 +1,12 @@
 ## [[English version]](https://github.com/topling/sideplugin-wiki-en/wiki/Compile-And-Install)
 # 编译并安装 ToplingDB
-Makefile 编译脚本会自动从 github 获取并更新各个组件仓库，目前 topling-rocks 仓库是私有仓库，需要访问权限，无该仓库访问权限的用户编译出来的 ToplingDB 是社区版，社区版除了不能创建 ToplingZipTable 的 SST，其它功能与企业版完全相同，社区版还可以读取 ToplingZipTable 的 SST。
+Makefile 会获取组件源码；默认启用 ToplingZipTable Builder 和 CSPP MemTable，缺少相应私有源码时还可下载预编译试用对象。开源 Reader 可读取 ToplingZipTable SST，创建此格式的 SST 则需要 Builder。源码访问、试用对象及禁用开关的关系见 [Topling Partner](Topling-Partner)。
 > 联系 `contact at topling.cn` 获取企业版 ToplingDB
 
 ## 1. 安装依赖
 ```bash
 sudo yum config-manager --set-enabled powertools # 有些 linux 发行版不需要此行
-sudo yum -y epel-release centos-release-scl
+sudo yum -y install epel-release centos-release-scl
 sudo yum -y install git libaio-devel gcc-c++ gflags-devel zlib-devel bzip2-devel libcurl-devel liburing-devel
 #sudo apt-get update -y && sudo apt-get install -y gcc-12 libjemalloc-dev libaio-dev libgflags-dev zlib1g-dev libbz2-dev libcurl4-gnutls-dev liburing-dev libsnappy-dev libbz2-dev liblz4-dev libzstd-dev which python3 cmake libncurses5-dev pkg-config bison libudev-dev git libssl-dev
 ```
@@ -17,35 +17,48 @@ sudo yum -y install git libaio-devel gcc-c++ gflags-devel zlib-devel bzip2-devel
 git clone https://github.com/topling/toplingdb.git
 cd toplingdb
 git submodule update --init --recursive
-ssh-keyscan -t rsa github.com >> ~/.ssh/known_hosts # silent git
 ```
 
 ## 3. 动态库 编译、安装
 ```bash
 make -j`nproc` DEBUG_LEVEL=0 shared_lib
-sudo make DEBUG_LEVEL=0 install-shared
+sudo make DEBUG_LEVEL=0 UPDATE_REPO=0 install-dev-shared
 ```
 默认安装路径是 `/usr/local`，如果要安装到别处，需指定 `PREFIX=somepath`，例如：
 ```bash
-sudo make install-shared DEBUG_LEVEL=0 PREFIX=/opt
+sudo make install-dev-shared DEBUG_LEVEL=0 UPDATE_REPO=0 PREFIX=/opt
 ```
 
 ### 3.1. 特别说明
 用户程序应首选动态链接到 ToplingDB，参考 [101](101)。
 
-动态库编译、安装时会将 [dcompact_worker](https://github.com/topling/topling-dcompact/blob/main/README-zh_CN.md) 安装到 `/$PREFIX/bin` 下。
+上述 `install-dev-shared` 安装动态库、开发头文件、pkg-config 文件、Web 资源与配置模板；`install-shared` 只安装动态库及其版本链接。两者都不安装 [dcompact_worker](https://github.com/topling/topling-dcompact/blob/main/README-zh_CN.md)。如需安装 worker，另外运行：
+
+```bash
+sudo make install-dcompact DEBUG_LEVEL=0 UPDATE_REPO=0 PREFIX=/opt
+```
+
+该目标将 `dcompact_worker.exe` 安装到 `/opt/bin`。构建和安装须使用相同的组件开关与 `DEBUG_LEVEL`；`UPDATE_REPO=0` 阻止已有组件仓库自动 pull，但缺失的组件仍可能触发 clone 或下载。
+
+当前源码构建将 Topling core 的对象文件直接合入 `librocksdb`，不需要单独加载 `libterark-*.so`。如果安装到 `/opt`，且 `/opt/lib` 尚未配置到动态链接器的搜索路径，可设置：
+
+```bash
+export LD_LIBRARY_PATH="/opt/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+```
+
+旧版本或预编译发行包应按对应版本的依赖与目录布局配置，不能套用当前源码构建的依赖说明。
 
 ### 3.2. DEBUG_LEVEL
 DEBUG_LEVEL=? | 编译版本 | library 名称 | 链接
 --------------|--------:|--------------|---------
 DEBUG_LEVEL=0 | release | librocksdb   | -lrocksdb
 DEBUG_LEVEL=1 | 带优化的 debug | librocksdb_debug_1 | -lrocksdb_debug_1
-DEBUG_LEVEL=2 | debug | librocksdb | -lrocksdb_debug | -lrocksdb_debug
+DEBUG_LEVEL=2 | debug | librocksdb_debug | -lrocksdb_debug
 
 ## 4. 静态库 编译、安装
 ```bash
 make -j`nproc` DEBUG_LEVEL=0 static_lib
-sudo make DEBUG_LEVEL=0 install-static
+sudo make DEBUG_LEVEL=0 UPDATE_REPO=0 install-dev-static
 ```
 
 不推荐静态链接到 ToplingDB，参考 [101](101)，如果必须使用静态链接，需特别注意以下事项：

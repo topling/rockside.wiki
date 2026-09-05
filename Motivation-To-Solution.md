@@ -151,7 +151,7 @@
 ```c++
   template<class Object> struct PluginManipFunc {
     virtual ~PluginManipFunc() {} // Repo 指 ConfigRepository
-    virtual void Update(Object*, const json&, const Repo&) const = 0;
+    virtual void Update(Object*, const json& query, const json& body, const Repo&) const = 0;
     virtual string ToString(const Object&, const json&, const Repo&) const = 0;
   };
   template<class Object>

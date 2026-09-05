@@ -6,7 +6,7 @@
 
 1. 创建一个新的 .cc/.cpp/.cxx 文件（在你想要的位置）；
 2. 定义 AnyPlugin 的派生类；
-3. 在派生类中实现两个 AnyPlugin 中的纯虚函数；
+3. 在派生类中实现 AnyPlugin 中的三个纯虚函数；
 4. 注册插件；
 5. 重新编译项目；
 6. 修改 json 文件；
@@ -23,9 +23,9 @@
 
 #### 2. 定义 AnyPlugin 的派生类
 
-AnyPlugin 是一个纯抽象类，其中包括 Update 和 ToSring 两个函数需要派生类实现。
+AnyPlugin 是一个纯抽象类，其中包括 `Name`、`Update` 和 `ToString` 三个函数需要派生类实现。以下签名与当前 `src/topling/side_plugin_repo.h` 一致：
 
-首先我们定义一个 AnyPlugin 的派生类 HtmlShowExample，并且实现其的两个纯虚函数如下：
+首先我们定义一个 AnyPlugin 的派生类 HtmlShowExample，并且实现其的三个纯虚函数如下：
 
 ```cpp
 #include "topling/side_plugin_factory.h"
@@ -33,8 +33,12 @@ AnyPlugin 是一个纯抽象类，其中包括 Update 和 ToSring 两个函数�
 namespace rocksdb {
 class HtmlShowExample : public AnyPlugin {
 public:
-  void Update(const json&, const SidePluginRepo&) {}
-  std::string ToString(const json& dump_options, const SidePluginRepo&) const {}
+  const char* Name() const override { return "HtmlShowExample"; }
+  void Update(const json& query, const json& body,
+              const SidePluginRepo&) override {}
+  std::string ToString(const json&, const SidePluginRepo&) const override {
+    return "This is an example of HTML show.";
+  }
 };
 
 } // namespace rocksdb
@@ -42,12 +46,13 @@ public:
 
 **注意**
 
-* 在我们实现 HTML 展示时，不会用到 Update 函数，但是依然需要将其定义出，且为空。
+* 在我们实现 HTML 展示时，不会用到 `Update` 函数，但是依然需要按 `Update(const json& query, const json& body, const SidePluginRepo&)` 签名定义它，且可以为空。
+* `Name()` 是当前接口的纯虚函数，也必须定义；它应返回该插件的注册名称。
 * 在 ToString 函数中，我们仅需要传入其第一个参数 dump_options，但我们可以不对这个参数做任何操作。
 
 
 
-#### 3. 在派生类中实现两个 AnyPlugin 中的纯虚函数
+#### 3. 在派生类中实现 AnyPlugin 中的纯虚函数
 
 Update 函数在此处不会用到，定义为空，我们不再理会，下面说 ToString 函数。
 

@@ -66,19 +66,18 @@
     - 编译安装动态库：
 
       ```bash
-      make shared_lib
-      sudo make install
+      make shared_lib DEBUG_LEVEL=0
+      sudo make install-dev-shared DEBUG_LEVEL=0 UPDATE_REPO=0
       ```
 
     - 设置环境变量：
 
-      除了 librocksdb.so 之外，我们还会用到 [topling-zip](https://github.com/topling/topling-zip) 编译生成的 libterark-zbs-r.so 等动态库。在刚才的 make 过程中， topling-zip 已被克隆到 `toplingdb/sideplugin` 目录下，它编译得到的动态库位于 `topling-zip/build/Linux-x86_64-g++-8.4-bmi2-1/lib_shared` 。
+      当前源码构建将 Topling core 的对象文件直接合入 `librocksdb.so`，不需要单独配置 `libterark-*.so` 的运行路径。以上命令默认安装到 `/usr/local`；如果 `/usr/local/lib` 尚未配置到动态链接器的搜索路径，可按下面的方法设置。
 
-      打开文件 `~/.bashrc` ，在文件的末尾增加下列两行：
+      打开文件 `~/.bashrc`，在文件的末尾增加下列一行：
       
       ```bash
-      export LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH
-      export LD_LIBRARY_PATH=~/toplingdb/sideplugin/topling-zip/build/Linux-x86_64-g++-8.4-bmi2-1/lib_shared:$LD_LIBRARY_PATH
+      export LD_LIBRARY_PATH="/usr/local/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
       ```
       
       保存后，执行以下命令，更新我们的设置：
@@ -87,7 +86,7 @@
       source ~/.bashrc
       ```
       
-      需要注意的是， `Linux-x86_64-g++-8.4-bmi2-1` 这一目录名称是根据编译环境而自动命名的。若您的编译环境与本文环境不同，您需要自行查看具体的目录，并调整之前设置的环境变量路径。
+      如果安装时指定了其它 `PREFIX`，请相应调整库目录。本文开头保留的是历史演示环境；旧版本或预编译发行包的依赖应按对应版本配置。
 
 
 
@@ -115,7 +114,7 @@ ToplingDB 是一个嵌入式数据库，数据库的库文件直接链接在应�
    "path": "/home/topling/db/db_mcf"
    ```
 
-   更多关于配置文件的信息，请参阅[配置系统介绍](https://github.com/topling/rockside/wiki/Configuration-File)。
+   更多关于配置文件的信息，请参阅 [Home](Home) 中的配置系统介绍和示例。
 
    
    
@@ -425,7 +424,8 @@ ToplingDB 支持[旁路插件化](https://github.com/topling/rockside/wiki)，�
    class HtmlShowExample : public AnyPlugin 
    {
    public:
-       void Update(const json&, const SidePluginRepo&) {}
+       void Update(const json& query, const json& body,
+                   const SidePluginRepo&) override {}
        std::string ToString(const json& dump_options, const SidePluginRepo&) const 
        {
            return "This is an example of HTML show.";
@@ -496,4 +496,3 @@ ToplingDB 支持[旁路插件化](https://github.com/topling/rockside/wiki)，�
    若您还使用了第三方插件，在实现并注册对应的 [PluginManipFunc](https://github.com/topling/rockside/wiki/Motivation-To-Solution#%E5%BA%94%E7%94%A8) 模板类后，即可在对应的 web 页面下看到 `ToString` 成员函数返回的序列化信息。
 
    
-

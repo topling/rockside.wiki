@@ -7,6 +7,7 @@ ToplingDB 在 Java Binding 中只增加了必要的 class `SidePluginRepo`，这
 class SidePluginRepo extends RocksObject {
     public SidePluginRepo(); // constructor
     public void importAutoFile(String fname) throws RocksDBException;
+    public void importJson(String strJson) throws RocksDBException;
     public RocksDB openDB(String js) throws RocksDBException;
     public RocksDB openDB(String js, List<ColumnFamilyHandle> out_cfhs) throws RocksDBException;
     public RocksDB openDB() throws RocksDBException;
@@ -249,6 +250,7 @@ ssh-keyscan -t rsa github.com >> ~/.ssh/known_hosts # silent git
 make -j`nproc` DEBUG_LEVEL=0 shared_lib
 sudo make install-shared PREFIX=/opt DEBUG_LEVEL=0
 ```
+当前源码构建将 Topling core 的对象文件直接合入主库和 JNI 库，不需要为它们单独配置 `libterark-*.so` 的运行路径。
 ### 步骤 2: 编译 rocksdbjava
 ```bash
 # 请设置正确的环境变量 JAVA_HOME, 这里设置的是 open jdk 的默认路径
@@ -287,21 +289,21 @@ mvn clean package
 mkdir -p /dev/shm/db_bench_enterprise
 cp ../../sideplugin/rockside/src/topling/web/{style.css,index.html} /dev/shm/db_bench_enterprise
 
-# 将 toplingdb 和 librocksdbjni 的目录加入 LD_LIBRARY_PATH
-export LD_LIBRARY_PATH=/opt/lib:$LD_LIBRARY_PATH
+# 当前目录为 java/jmh；../target 包含刚编译出的 JNI 动态库。
+export LD_LIBRARY_PATH="/opt/lib:$(realpath ../target)${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
 # LD_PRELOAD 至少包含以下两项，libjemalloc 必须是第一个
 export LD_PRELOAD=libjemalloc.so:librocksdbjni-linux64.so
 
-java -jar target/rocksdbjni-jmh-1.0-SNAPSHOT-benchmarks.jar \
+java --add-opens java.base/java.nio=ALL-UNNAMED \
+     -jar target/rocksdbjni-jmh-1.0-SNAPSHOT-benchmarks.jar \
      -p keyCount=1000 -p keySize=128 -p valueSize=32768 \
      -p sideConf=../../sideplugin/rockside/sample-conf/db_bench_enterprise.yaml \
      SideGetBenchmarks
 ```
 运行起来之后，可以访问 http://127.0.0.1:2011 观测 db 状态。
 
-**说明 1**：社区版用户请将 db_bench_enterprise.yaml 替换为 db_bench_community.yaml，这两个文件都在 `toplingdb`/sideplugin/rockside/sample-conf 中， sideplugin/rockside 是 ToplingDB 的 submodule。
-> 社区版强行使用 db_bench_enterprise.yaml 也可以正常工作，只是 compact 中不会创建 ToplingZipTable 的 SST，与 yaml 中 level_writers 定义的不一致。
+**说明 1**：请根据实际构建中可用的插件选择 `sideplugin/rockside/sample-conf` 中的配置。组件可能来自源码或试用对象，不能只凭 community/enterprise 文件名判断。未链接 ZipTable Builder 时，DispatcherTable 可回退到有效的默认 writer；这不意味着缺少其它插件时整份配置也一定能加载。
 
 **说明 2**：设置 LD_PRELOAD 是因为 toplingdb 和 jemalloc 动态库使用了 init exec 类型的 TLS(线程局部存储)，这种 TLS 访问速度最快，但使用了这种 TLS 的动态库必须预先加载，或者由可执行文件显式链接。而 java 加载 jni 是由 jvm 动态加载的，如果不用 LD_PRELOAD，会导致动态库中的这种 TLS 初始化失败。
 

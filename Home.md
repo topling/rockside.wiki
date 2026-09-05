@@ -21,7 +21,7 @@ ToplingDB SidePlugin 配置系统采用 json/yaml 格式定义配置项，将 To
 ## 2. **详细介绍**
 ToplingDB/RocksDB 的根配置对象是 DBOptions 和 ColumnFamilyOptions，额外的 Options 对象是 DBOptions 和 ColumnFamilyOptions(简称 CFOptions) 的结合体（从后两者继承而来）。
 
-DBOptions 和 CFOptions 中包含二级配置对象，有些二级对象还进一步包含三级配置对象。所有这些对象，都定义为 json 中以其基类名命名的一级 json 对象的子对象，另外，json 中还有另外几个特殊的一级 json 对象（http,setenv,databases,open）。可以在 json 对象中引用其它 json 对象，这些引用将转化成 C++ 对象间的引用关系。
+DBOptions 和 CFOptions 中包含二级配置对象，有些二级对象还进一步包含三级配置对象。所有这些对象，都定义为 json 中以其基类名命名的一级 json 对象的子对象，另外，json 中还有另外几个特殊的一级 json 对象（http,setenv,permissions,databases,open）。可以在 json 对象中引用其它 json 对象，这些引用将转化成 C++ 对象间的引用关系。
 
 DBOptions 和 CFOptions 还支持用 template 指定一个作为模板的 DBOptions/CFOptions 对象，当前对象先从模板拷贝过来，然后再修改。
 
@@ -165,7 +165,7 @@ database 对象通过 method 指定的函数打开，C++ 代码中 method 是重
 #### 2.2.5. **open**
 虽然我们可以在 json 中定义多个 database，但很多时候，我们只会打开其中的一个 database，当使用无 database 名字的 OpenDB api 时，这个 open 对象用来指定打开哪个 database。当用户使用了带 db 名字的 OpenDB api 时，这个 open 对象就被忽略。
 ### 2.3. **一般对象**
-json 的一级对象中，除以上 4 种特殊对象，其它都是一般对象，每个一级的一般对象的名字是 ToplingDB/RocksDB 中此类对象的基类的类名。例如示例中的 "Cache", "Statistics", "TableFactory"，这些一级对象本身相当于一个容器，其中每个子对象定义了真正的 C++ 对象。这样的每个“容器”相当于一个 namespace，不同 namespace 下可以有同名的对象。
+json 的一级对象中，除以上 5 种特殊对象，其它都是一般对象，每个一级的一般对象的名字是 ToplingDB/RocksDB 中此类对象的基类的类名。例如示例中的 "Cache", "Statistics", "TableFactory"，这些一级对象本身相当于一个容器，其中每个子对象定义了真正的 C++ 对象。这样的每个“容器”相当于一个 namespace，不同 namespace 下可以有同名的对象。
 
 json 对象对应的 C++ 对象包含类名和参数，分别通过 "class" 和 "params" 来表达。细心的用户可以发现，对象名为 "stat" 的 json 是字符串 "default"，这是为了简化，对于无参的 class，可以直接使用其类名的字符串来定义（此处"default" 是 stat 的注册类名，对应的 C++ 类是 StatisticsImpl），当然，这种对象也可以用一个包含 "class" 和 "params" 的完整正规的 json 对象来定义。
 
@@ -231,7 +231,7 @@ trivial_move_max_file_size_multiplier| float |  4.0  |目标层的文件尺寸�
 ## 4. **几个实际的配置文件**
 企业版均包含 `ToplingZipTable`，基于可检索内存压缩算法的 SST，使用多实例共享分布式 Compact 集群能通过规模效应实现降本增效。
 
-社区版不包含 ToplingZipTable，除此之外，企业版与社区版完全相同。
+社区构建可通过 `topling-zip_table_reader` 读取 ToplingZipTable SST；创建 ToplingZipTable SST 需要 `topling-rocks` 中的 builder，或 Makefile 下载的试用 builder 对象。`cspp-memtable` 等组件是否包含，还取决于对应版本的仓库、试用对象和构建变量；不能笼统地说企业版与社区版只有 ToplingZipTable 创建能力不同。
 
 Json | Yaml | 说明
 -----|------|-----
