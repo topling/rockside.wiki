@@ -4,7 +4,7 @@
 
 编译 ToplingDB 时，本模块(CSPP MemTable)由 ToplingDB 的 Makefile 中从 github 自动 clone 下来
 
-进程崩溃后的 MemTable 恢复见 [Crash-Safe Recovery](Crash-Safe-Recovery)；该恢复机制与 Flush/Close 时的 ConvertToSST 是独立功能。
+进程崩溃后的 MemTable 恢复见 [Crash-Safe Recovery](Crash-Safe-Recovery)；读侧无等待如何导出底层结构的 crash-safe 能力，见 [读侧无等待与 Crash-Safe 的同构性](Wait-Free-Reads-and-Crash-Safe)。该恢复机制与 Flush/Close 时的 ConvertToSST 是独立功能。
 
 ## 一、配置方式
 cspp-memtable 在 [SidePlugin](https://github.com/topling/rockside/wiki) 中配置，类名是 `cspp`，配置参数：

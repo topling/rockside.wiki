@@ -5,6 +5,8 @@
 
 ToplingDB 如何利用 CSPP 实现进程崩溃后的 MemTable 恢复，请参考 [Crash-Safe Recovery](Crash-Safe-Recovery)。
 
+CSPP 为并发读取建立的结构不变量为什么也能用于进程崩溃恢复，请参考 [读侧无等待与 Crash-Safe 的同构性](Wait-Free-Reads-and-Crash-Safe)。
+
 # 并发写很难，但更难的是整个系统
 撰写文档 [Dynamic Patricia Trie](https://github.com/topling/PureOld-TerarkDB/wiki/Dynamic-Patricia-Trie) (CSPP 的旧称) 时，其尚未有 **并发写** 的能力，只有 **单写 + 并发读** 的能力。
 

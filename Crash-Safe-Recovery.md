@@ -27,7 +27,7 @@ CSPP（Crash-Safe Parallel Patricia）的出发点是高性能并发读写，前
 
 读侧查找能在有限的自身步骤内完成，不依赖写者的进展，这种性质称为**读侧无等待（wait-free reads）**，见 [Herlihy 对 wait-free 的定义](https://cs.brown.edu/people/mph/Herlihy91/p124-herlihy.pdf)。
 
-由此再看进程崩溃：对读取已发布结构而言，写者在更新途中永久停止，与写者只是长时间暂停并无区别。这种并发读写方式与进程 crash-safe 在结构可读性上的同构，详见 [读侧无等待与 Crash-Safe 的同构性](Wait-Free-Reads-and-Crash-Safe)（待写）。
+由此再看进程崩溃：对读取已发布结构而言，写者在更新途中永久停止，与写者只是长时间暂停并无区别。这种并发读写方式与进程 crash-safe 在结构可读性上的同构，详见 [读侧无等待与 Crash-Safe 的同构性](Wait-Free-Reads-and-Crash-Safe)。
 
 要让新进程继续使用这份结构，还需要保留字节并解决重新寻址。新进程重新映射同一文件时，映射基址可能改变，原进程的绝对地址因而不能直接复用。CSPP / OSL 在结构内部使用相对偏移而非绝对地址；新进程从文件中确定结构入口后，便可基于新的映射地址访问结构。这样，file mmap 保留字节，相对偏移支持重新寻址，读侧无等待所需的更新与发布方式保住已发布结构的可读性，三者共同构成底层数据结构的 crash-safe 能力。
 
