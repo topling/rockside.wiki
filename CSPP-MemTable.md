@@ -3,6 +3,9 @@
 在 [ToplingDB](https://github.com/topling/toplingdb) 中，CSPP MemTable 在形式上是作为一个 SidePlugin 实现的，也就是说，要使用 CSPP MemTable，用户代码不需要任何修改，只需要改 json/yaml 配置文件。
 
 编译 ToplingDB 时，本模块(CSPP MemTable)由 ToplingDB 的 Makefile 中从 github 自动 clone 下来
+
+进程崩溃后的 MemTable 恢复见 [Crash-Safe Recovery](Crash-Safe-Recovery)；该恢复机制与 Flush/Close 时的 ConvertToSST 是独立功能。
+
 ## 一、配置方式
 cspp-memtable 在 [SidePlugin](https://github.com/topling/rockside/wiki) 中配置，类名是 `cspp`，配置参数：
 参数名        | 类型  |默认值| 说明
@@ -153,7 +156,7 @@ CSPP MemTable 直接转化成 SST，即便 SST 和 MemTable 同时被引用，�
 
 CSPP 为了实现高性能的多线程并发插入，使用了 Copy On Write，由此顺带获得了 Crash Safe 的效果，也就是说进程在任意时刻崩溃时，文件 mmap 上的 CSPP Trie 的状态都是一致的，实现了数据库 ACID 中的 ACD 三项。
 
-不过 MemTable 直接转化 SST 尚未用到 Crash Safe。
+这里的底层 KV 结构保证还不等于 DB 的 WriteBatch 原子性。正常 Flush/Close 的 ConvertToSST 与崩溃恢复是独立功能；DB 层如何复用遗留的 MemTable 文件，见 [Crash-Safe Recovery](Crash-Safe-Recovery)。
 </details>
 <details>
 <summary>(点击展开)<strong>早期设想的改进计划(2024年3月已实现)</strong></summary>

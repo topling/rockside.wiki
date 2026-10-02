@@ -5,6 +5,8 @@
 
 [编译、安装 ToplingDB](Compile-And-Install)
 
+[MemTable Crash-Safe Recovery：恢复机制、配置与适用边界](Crash-Safe-Recovery)
+
 将现有使用 RocksDB 的代码迁移到 ToplingDB，请参考[从零开始使用 ToplingDB](101)。如果不想修改任何代码，可以使用 [Easy Migrate](SidePlugin-Seamless-Integration) 方式，只需设置环境变量 `TOPLINGDB_EASY_MIGRATE_CONF`。
 
 ## 1. **概要**
