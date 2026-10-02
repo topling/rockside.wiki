@@ -1,5 +1,7 @@
 # MemTable Crash-Safe Recovery
 
+[English version](https://github.com/topling/sideplugin-wiki-en/wiki/Crash-Safe-Recovery)
+
 ## （一）背景
 
 ### 1.1 故障模型：进程崩溃与硬件断电
@@ -267,6 +269,7 @@ ToplingDB 的 MemTable 支持廉价的毫秒级 ConvertToSST，成本条件变�
 - [CSPP MemTable：配置、ConvertToSST 与 memtable_as_log_index](CSPP-MemTable)
 - [Omit L0 Flush：复用 WAL value，省去传统 L0 Flush](https://github.com/topling/toplingdb/wiki/Omit-L0-Flush)
 - [Crash-Safe Parallel Patricia：底层数据结构背景](Crash-Safe-Parallel-Patricia)
+- [读侧无等待与 Crash-Safe 的同构性：底层结构的论证](Wait-Free-Reads-and-Crash-Safe)
 - [在线修改配置](Online-Change-Options)
 - [Easy Migrate：通过配置使用 ToplingDB](Easy-Migrate-Without-Code-Change)
 - [ToplingDB 主仓](https://github.com/topling/toplingdb)
