@@ -209,7 +209,7 @@ ToplingDB 的 MemTable 支持廉价的毫秒级 ConvertToSST，成本条件变�
 
 ## （十）把这些条件落实到配置
 
-主开关 `DBOptions::memtable_crash_safe_recover` 默认 `false`，不能通过 `SetDBOptions()` 在线修改。所有未被删除的 CF 都须使用 CSPP / OSL 的 `convert_to_sst: kFileMmap`，并配置与转换结果匹配的 SST reader。
+主开关 `DBOptions::memtable_crash_safe_recover` 默认 `false`，不能通过 `SetDBOptions()` 在线修改。启用后，所有未被删除的 CF 都须使用 CSPP / OSL 的 `convert_to_sst: kFileMmap`，并配置与转换结果匹配的 SST reader。
 
 ### 10.1 配置示例
 
@@ -219,7 +219,7 @@ ToplingDB 的 MemTable 支持廉价的毫秒级 ConvertToSST，成本条件变�
 
 启用后，开库自动将 `manual_wal_flush` 调为 `false`、`recycle_log_file_num` 调为 `0`、`wal_compression` 调为 `kNoCompression`；写入时忽略 `disableWAL`，仍使用 WAL。只读 Open 自动关闭快速恢复，并警告完整 WAL 重放可能很慢。
 
-在线修改 `convert_to_sst`，须在创建 factory 时开启 `allow_dangerous_update`；它默认 `false`，本身不可在线修改。修改后应检查恢复日志，确认是否仍走快速恢复，参见[在线修改配置](Online-Change-Options)。
+`convert_to_sst` 在创建 factory 时确定，不支持在线修改；其它支持在线修改的选项仍可调优，参见[在线修改配置](Online-Change-Options)。
 
 重启时修改 `memtable_as_log_index` 会改变 WAL 格式：旧格式可识别时，先按旧格式恢复并 Flush，再按新配置打开；有未决事务时，须先用旧配置完成提交或回滚。
 
