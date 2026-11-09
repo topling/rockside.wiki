@@ -23,18 +23,18 @@
 cfo 和 dbo 都是可选字段，将以上 json 保存为文件 mdb-cf-opt.txt，我们使用 `curl` 命令来修改配置：
 ```sh
 # 使用 -d 参数时，curl 默认使用 HTTP POST 方法
-curl -d @mdb-cf-opt.txt "http://somehost:port/db/strings?html=0"
+curl -d @mdb-cf-opt.txt "http://somehost:port/db/strings"
 ```
 还可以更简单直接地将配置 json 内容写在命令参数中：
 ```sh
-curl -d '{"cfo": {"default": "max_write_buffer_number=5"}}' "http://somehost:port/db/strings?html=0"
+curl -d '{"cfo": {"default": "max_write_buffer_number=5"}}' "http://somehost:port/db/strings"
 ```
 
 
 ## 1.2. 针对 DB (只有单个 CF 的 DB)，举例：
 注意：这个配置字符串必须加**双引号**，相应的 curl 命令如下：
 ```sh
-curl -d '"delayed_write_rate=8M;max_background_compactions=40"' 'http://somehost:port/db/strings?html=0'
+curl -d '"delayed_write_rate=8M;max_background_compactions=40"' 'http://somehost:port/db/strings'
 ```
 因为这个字符串是作为 json 来解析的，加双引号才能解析为 json string。
 
@@ -58,10 +58,10 @@ curl -d '"delayed_write_rate=8M;max_background_compactions=40"' 'http://somehost
 在线修改的时候：
 ```sh
 # 改为 cspp
-curl -d '{"real_fac": "${cspp}"}' "http://somehost:port/memtable_factory/dyna?html=0"
+curl -d '{"real_fac": "${cspp}"}' "http://somehost:port/memtable_factory/dyna"
 
 # 改为 skiplist
-curl -d '{"real_fac": "${skiplist}"}' "http://somehost:port/memtable_factory/dyna?html=0"
+curl -d '{"real_fac": "${skiplist}"}' "http://somehost:port/memtable_factory/dyna"
 ```
 
 理论上，我们也可以直接修改 RocksDB 的代码，把 memtable_factory 改成 Mutable 的，但我们没选择这样干，因为这样的修改是“霰弹式”修改，需要修改很多个地方，牵涉到很多文件，并且很可能跟上游 RocksDB 的某些后续修改产生冲突，不利于我们持续跟进上游 RocksDB。
@@ -69,11 +69,11 @@ curl -d '{"real_fac": "${skiplist}"}' "http://somehost:port/memtable_factory/dyn
 ## 2.2. 修改 DispatcherTableFactory
 [DispatcherTableFactory](https://github.com/topling/rockside/wiki#25-dispatchertable) 可以在线修改 LSM 各层使用的 TableFactory，并立即观察效果:
 ```sh
-curl -d '{"level_writers":["fast","fast","fast","fast"]}}' "http://somehost:port/table_factory/dispatch?html=0"
+curl -d '{"level_writers":["fast","fast","fast","fast"]}}' "http://somehost:port/table_factory/dispatch"
 ```
 以上命令将 LSM 前 4 层(L0\~L3)改为 `fast`，后面的 L4\~L6 不变。
 ```sh
-curl -d '{"level_writers":[null,null,null,"fast"]}}' "http://somehost:port/table_factory/dispatch?html=0"
+curl -d '{"level_writers":[null,null,null,"fast"]}}' "http://somehost:port/table_factory/dispatch"
 ```
 该命令与上一条命令等价，`null` 表示**跳过**，不改变原值
 
@@ -81,10 +81,10 @@ curl -d '{"level_writers":[null,null,null,"fast"]}}' "http://somehost:port/table
 所有的 Topling SST 都不需要 BlockCache，但 BlockBasedTable 需要，可以修改 Cache 的容量，或者清除 Cache 中没有正在使用的对象，例如针对[示例中的 lru_cache](https://github.com/topling/rockside/wiki#21-json-%E9%85%8D%E7%BD%AE%E7%A4%BA%E4%BE%8B):
 ### **设置容量**
 ```sh
-curl -d '{"capacity":"8G","strict_capacity":true}}' "http://somehost:port/cache/lru_cache?html=0"
+curl -d '{"capacity":"8G","strict_capacity":true}}' "http://somehost:port/cache/lru_cache"
 ```
 ### **清除没有正在使用的对象（引用计数为 0）**
 ```sh
 # json 对象中只要有 EraseUnRefEntries 即可，其值被忽略
-curl -d '{"EraseUnRefEntries":1}' "http://somehost:port/cache/lru_cache?html=0"
+curl -d '{"EraseUnRefEntries":1}' "http://somehost:port/cache/lru_cache"
 ```
