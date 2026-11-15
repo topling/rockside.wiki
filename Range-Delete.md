@@ -172,7 +172,7 @@ OffsetSkipList 那一路还多一条：它现在走转换，不走 BuildTable。
 
 ## 吐槽：上游的账
 
-这不是设计，是旧账。同一个 memtable 里，num_entries 含 Range Delete，num_deletes 不含；到了文件里，按上游口径，num_deletions 含 Range Delete（ToplingZipTable 例外，只记 num_range_deletions），num_entries 的最终值也含。名字与口径的错位，主要在 deletion 这一对上：memtable 的 num_deletes 只数 point delete，文件里的 num_deletions 连 Range Delete 一起数；flush 照名字抄，就少一笔。中途还有一层：TableProperties 的 num_entries 在个别 builder 里先只数 point key，到 Finish 才把 num_range_deletions 加回来——SimpleTopTable 就是这样；最终口径一样，中途的值不一样。
+这不是设计，是旧账。同一个 memtable 里，num_entries 含 Range Delete，num_deletes 不含；到了文件里，BlockBasedTable 的口径是 num_deletions 含 Range Delete，num_entries 的最终值也含。名字与口径的错位，主要在 deletion 这一对上：memtable 的 num_deletes 只数 point delete，BlockBasedTable 的 num_deletions 连 Range Delete 一起数；flush 照名字抄，就少一笔。
 
 这是上游 RocksDB 留下的历史账。这几个旧字段的名字和口径，不是为 Range Delete 设计的；后来补上 Range Delete，只能在旧账上打补丁。它不造成数据错误：这些数不参与定位 key，读路径不靠 num_entries 找数据；但名字不一致会制造混乱，抄错一处，统计和 compaction 的估算就偏。num_range_deletions 例外，它管着 tombstone 列表建不建，必须准。
 
