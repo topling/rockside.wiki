@@ -9,7 +9,7 @@
 
 [读侧无等待与 Crash-Safe 的同构性](Wait-Free-Reads-and-Crash-Safe)
 
-[Crash-Safe 与 Range Delete：一个池子，一个文件](Range-Delete)
+[Crash-Safe 与 Range Delete：一个池子，一个文件](Crash-Safe-Range-Delete)
 
 将现有使用 RocksDB 的代码迁移到 ToplingDB，请参考[从零开始使用 ToplingDB](101)。如果不想修改任何代码，可以使用 [Easy Migrate](SidePlugin-Seamless-Integration) 方式，只需设置环境变量 `TOPLINGDB_EASY_MIGRATE_CONF`。
 

@@ -1,6 +1,6 @@
 # ToplingDB: Crash-Safe 与 RangeDel
 
-[English version](https://github.com/topling/sideplugin-wiki-en/wiki/Range-Delete)
+[English version](https://github.com/topling/sideplugin-wiki-en/wiki/Crash-Safe-Range-Delete)
 
 ## 背景
 
